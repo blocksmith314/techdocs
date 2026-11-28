@@ -1,0 +1,12 @@
+# 本地个人配置（包含权限白名单，不随仓库提交）
+.claude/
+
+# 早期原型（本地保留，不随站点发布）
+demo/
+
+# 依赖与构建产物
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+.DS_Store

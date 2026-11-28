@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第一章 · 向量：内积、叉积与投影 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从点积的几何意义出发，建立正交分解的直觉——傅里叶变换的第一块基石。">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("fft-notes-theme");
+      document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+    } catch (e) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch01-vectors.html" class="active">第一章 向量</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☀ 浅色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#dot">1.1 点积</a>
+      <a href="#cross">1.2 叉积</a>
+      <a href="#magnitude">1.3 模长与距离</a>
+      <a href="#basis">1.4 线性相关与投影</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第一章 · 向量</span>
+      </nav>
+      <p class="eyebrow">第一章 · CHAPTER 01</p>
+      <h1>向量：内积、叉积与投影</h1>
+      <p class="lead">
+        傅里叶变换把"信号"当成向量，把"求系数"当成投影。这一章先把向量语言准备好：
+        点积为什么能测夹角、叉积为什么会给出面积、投影为什么是分解的基础。
+      </p>
+      <div class="callout">
+        本章内容改编自《傅里叶变换公式推导》笔记本的"一、向量"部分。
+        页面里的演示可以拖动，Python 代码可以在浏览器里直接运行。
+      </div>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>点积度量"投影"：$\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$，正交时为零。</li>
+          <li>叉积的模长给出面积；二维情形 $a_xb_y-a_yb_x$ 就是平行四边形的有向面积。</li>
+          <li>正交分解把向量拆成"平行 + 垂直"两部分——傅里叶级数就是这件事在函数空间里的推广。</li>
+        </ul>
+      </div>
+
+      <!-- ── 1.1 点积 ─────────────────────── -->
+      <h2 id="dot">1.1 点积</h2>
+
+      <h3>1.1.1 定义</h3>
+      <p>
+        对两个同维向量 $\vec a=(a_1,a_2,\dots,a_n)$ 与 $\vec b=(b_1,b_2,\dots,b_n)$，
+        点积（内积）定义为对应分量乘积之和：
+      </p>
+      $$\vec a\cdot\vec b=\sum_{i=1}^{n}a_i b_i=a_1b_1+a_2b_2+\cdots+a_nb_n$$
+      <p>
+        低维例子：$\vec a=(3,4)$、$\vec b=(5,-2)$，则
+        $\vec a\cdot\vec b=3\times5+4\times(-2)=7$。
+        工程里对复向量做内积时还会对第二个向量取共轭，这里先记住实数情形即可。
+      </p>
+
+      <h3>1.1.2 几何意义</h3>
+      <p>点积真正有用的地方在于它和夹角的关系：</p>
+      $$\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta$$
+      <p>
+        其中 $\theta$ 是两向量的夹角。这个式子把"代数上的乘加"翻译成"几何上的投影"：
+        点积等于 $\vec b$ 在 $\vec a$ 方向上的投影长度乘以 $|\vec a|$。
+        由此得到两个工程中天天在用的推论：
+      </p>
+      <ul>
+        <li><strong>正交判据</strong>：$\vec a\perp\vec b \iff \vec a\cdot\vec b=0$（非零向量）。</li>
+        <li><strong>同向判据</strong>：点积越大，两向量方向越接近；反向时点积为负。</li>
+      </ul>
+      <div class="callout">
+        <strong>和傅里叶变换的联系：</strong>傅里叶变换求系数的过程，本质上就是信号与复指数基
+        $e^{-j2\pi\mu t}$ 做内积——正交性保证"每一个频率只被它自己的基测到"。
+        这一章的点积，就是那个内积的原型。
+      </div>
+
+      <h3>1.1.3 核心性质</h3>
+      <ul>
+        <li><strong>交换律</strong>：$\vec a\cdot\vec b=\vec b\cdot\vec a$。</li>
+        <li><strong>分配律</strong>：$\vec a\cdot(\vec b+\vec c)=\vec a\cdot\vec b+\vec a\cdot\vec c$。</li>
+        <li><strong>数乘</strong>：$(k\vec a)\cdot\vec b=k(\vec a\cdot\vec b)$。</li>
+        <li><strong>自点积</strong>：$\vec a\cdot\vec a=|\vec a|^2$。</li>
+        <li><strong>柯西–施瓦茨不等式</strong>：$|\vec a\cdot\vec b|\le|\vec a|\,|\vec b|$，等号成立当且仅当两向量共线。</li>
+      </ul>
+
+      <div class="demo-card" id="vector-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 拖拽向量端点</span>
+          <div class="demo-actions">
+            <span>点积 · 投影 · 叉积面积</span>
+            <button class="btn-mini vec-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="vec-canvas" tabindex="0" role="img"
+          aria-label="可交互的二维向量画布：拖动端点，或用方向键微调向量 a，Shift 加方向键微调向量 b"></canvas>
+        <div class="vec-stats">
+          <div><span>点积 a · b</span><b data-stat="dot">—</b></div>
+          <div><span>模长 |a|</span><b data-stat="na">—</b></div>
+          <div><span>模长 |b|</span><b data-stat="nb">—</b></div>
+          <div><span>夹角 θ</span><b data-stat="angle">—</b></div>
+          <div><span>投影长度（b 在 a 上）</span><b data-stat="proj">—</b></div>
+          <div><span>平行四边形面积 |a×b|</span><b data-stat="area">—</b></div>
+        </div>
+        <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角、投影与面积如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
+      </div>
+
+      <!-- ── 1.2 叉积 ─────────────────────── -->
+      <h2 id="cross">1.2 叉积</h2>
+
+      <h3>1.2.1 定义</h3>
+      <p>
+        设 $\vec a=(a_1,a_2,a_3)$、$\vec b=(b_1,b_2,b_3)$，
+        叉积可以写成行列式形式（$\mathbf i,\mathbf j,\mathbf k$ 是三维单位正交基）：
+      </p>
+      $$
+      \vec a\times\vec b=
+      \begin{vmatrix}
+      \mathbf i & \mathbf j & \mathbf k\\
+      a_1 & a_2 & a_3\\
+      b_1 & b_2 & b_3
+      \end{vmatrix}
+      $$
+      <p>按第一行展开，三个分量为：</p>
+      $$\vec a\times\vec b=\left(a_2b_3-a_3b_2,\;a_3b_1-a_1b_3,\;a_1b_2-a_2b_1\right)$$
+      <p>记忆口诀："反对角相乘相减"——每个分量取对应平面的反对角乘积差。</p>
+
+      <h3>1.2.2 几何意义</h3>
+      <p>叉积的<strong>方向</strong>垂直于两向量所在平面，由右手定则判定；<strong>模长</strong>等于它们张成的平行四边形面积：</p>
+      $$|\vec a\times\vec b|=|\vec a|\,|\vec b|\sin\theta$$
+      <p>
+        当 $\theta=90^\circ$ 时面积最大；当两向量共线（$\theta=0^\circ$ 或 $180^\circ$）时叉积为零向量。
+        以两向量为邻边的三角形面积则是 $\frac{1}{2}|\vec a\times\vec b|$。
+      </p>
+      <p>
+        二维情形是三维的特例：$a_xb_y-a_yb_x$ 就是以两向量为邻边的平行四边形<strong>有向面积</strong>，
+        符号表示从 $\vec a$ 转向 $\vec b$ 的方向。上面的演示里那块半透明四边形面积，就是它。
+      </p>
+
+      <h3>1.2.3 核心性质</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>性质</th><th>表达式</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>反交换律</td><td>$\vec a\times\vec b=-\vec b\times\vec a$</td><td>交换顺序只改变方向，模长不变</td></tr>
+            <tr><td>分配律</td><td>$\vec a\times(\vec b+\vec c)=\vec a\times\vec b+\vec a\times\vec c$</td><td>力矩叠加计算的基础</td></tr>
+            <tr><td>不满足结合律</td><td>$(\vec a\times\vec b)\times\vec c\neq\vec a\times(\vec b\times\vec c)$</td><td>公式推导时容易误用</td></tr>
+            <tr><td>数乘结合</td><td>$(k\vec a)\times\vec b=k(\vec a\times\vec b)$</td><td>标量可以提到叉积外面</td></tr>
+            <tr><td>自身叉积为零</td><td>$\vec a\times\vec a=\vec 0$</td><td>判断共线的依据</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        点积与叉积还有一条漂亮的恒等式（拉格朗日恒等式），把"投影"和"面积"联系在一起：
+      </p>
+      $$|\vec a\times\vec b|^2+(\vec a\cdot\vec b)^2=|\vec a|^2|\vec b|^2$$
+      <div class="callout">
+        <strong>常见误区：</strong>点积的结果是<strong>标量</strong>，叉积的结果是<strong>向量</strong>
+        （二维时只剩垂直于平面的 z 分量，常直接写成有向面积）；叉积<strong>不满足结合律</strong>，
+        推导时不要随意换括号。
+      </div>
+
+      <!-- ── 1.3 模长与距离 ───────────────── -->
+      <h2 id="magnitude">1.3 模长与距离</h2>
+
+      <h3>1.3.1 模长</h3>
+      <p>向量的模长就是它的长度，可以用自点积计算：</p>
+      $$|\vec a|=\sqrt{a_1^2+a_2^2+\cdots+a_n^2}=\sqrt{\vec a\cdot\vec a}$$
+      <p>
+        例子：$\vec a=(3,4)$ 的模长为 $\sqrt{3^2+4^2}=5$；$\vec b=(1,2,2)$ 的模长为 $\sqrt{1+4+4}=3$。
+      </p>
+
+      <h3>1.3.2 两点间距离</h3>
+      <p>空间中两点 $P(x_1,y_1,z_1)$、$Q(x_2,y_2,z_2)$ 的距离，就是差向量的模长：</p>
+      $$d(\vec P,\vec Q)=|\vec P-\vec Q|=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$$
+      <p>
+        例子：$P(1,2,3)$ 与 $Q(4,6,8)$ 的距离为 $\sqrt{9+16+25}=\sqrt{50}=5\sqrt2$。
+      </p>
+
+      <h3>1.3.3 单位向量</h3>
+      <p>把向量除以自己的模长，就得到同方向的单位向量：</p>
+      $$\hat{\vec a}=\frac{\vec a}{|\vec a|}$$
+
+      <!-- ── 1.4 线性相关、基与投影 ───────── -->
+      <h2 id="basis">1.4 线性相关、基与投影</h2>
+
+      <h3>1.4.1 线性相关与线性无关</h3>
+      <p>
+        对向量组 $\vec a_1,\dots,\vec a_k$，若存在<strong>不全为零</strong>的标量
+        $\lambda_1,\dots,\lambda_k$，使得
+        $\lambda_1\vec a_1+\cdots+\lambda_k\vec a_k=\vec 0$，
+        则称该向量组<strong>线性相关</strong>；否则称为<strong>线性无关</strong>。
+      </p>
+      <ul>
+        <li>二维空间：两个向量线性相关 $\iff$ 两向量共线（叉积为零）。</li>
+        <li>三维空间：三个向量线性相关 $\iff$ 三向量共面。</li>
+        <li>$n$ 维空间中，线性无关向量组最多含 $n$ 个向量——这就是"维数"。</li>
+      </ul>
+
+      <h3>1.4.2 基与坐标</h3>
+      <p>
+        一组<strong>线性无关</strong>、且能通过线性组合表示空间中所有向量的向量组，称为这个空间的一组<strong>基</strong>。
+        最常用的基是标准正交基 $\{\mathbf i,\mathbf j\}$（二维）或 $\{\mathbf i,\mathbf j,\mathbf k\}$（三维）。
+        向量在各基向量上的系数就是它的<strong>坐标</strong>：例如 $\vec a=3\mathbf i+4\mathbf j$ 的坐标是 $(3,4)$。
+      </p>
+
+      <h3>1.4.3 投影与正交分解</h3>
+      <p>$\vec a$ 在 $\vec b$ 方向上的<strong>投影长度</strong>为：</p>
+      $$|\vec a|\cos\theta=\frac{\vec a\cdot\vec b}{|\vec b|}$$
+      <p>对应的<strong>投影向量</strong>为：</p>
+      $$\operatorname{proj}_{\vec b}\vec a=\frac{\vec a\cdot\vec b}{|\vec b|^2}\,\vec b$$
+      <p>于是任意向量都可以沿某个方向分解成"平行分量 + 垂直分量"：</p>
+      $$\vec a=\underbrace{\frac{\vec a\cdot\vec b}{|\vec b|^2}\,\vec b}_{\vec a_{\parallel}}+\underbrace{\left(\vec a-\frac{\vec a\cdot\vec b}{|\vec b|^2}\,\vec b\right)}_{\vec a_{\perp}}$$
+      <div class="callout">
+        <strong>下一章的引子：</strong>三角函数系
+        $\{1,\cos nx,\sin nx\}$ 恰好是一组正交基。
+        把任意周期信号表示成它们的线性组合、用点积求出系数——这就是傅里叶级数。
+      </div>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        下面的代码用 numpy 验证 1.1 节的例子。修改数值后按 <code>⌘/Ctrl + Enter</code>
+        即可重新运行；可以试试把 $\vec b$ 改成与 $\vec a$ 共线或垂直的向量，观察点积与叉积的变化。
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>
+        三道小题：可以先在演示里做实验，再展开答案对照。
+      </p>
+
+      <details class="exercise">
+        <summary>练习 1 · 用余弦定理证明点积的几何公式</summary>
+        <div class="answer">
+          由 $\vec a$、$\vec b$ 张成的三角形第三边为 $\vec a-\vec b$。由余弦定理
+          $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\theta$；
+          把左边用点积展开，得
+          $\vec a\cdot\vec a+\vec b\cdot\vec b-2\vec a\cdot\vec b$。
+          两式对比，即得 $\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 点积为 0 与面积最大能同时发生吗？</summary>
+        <div class="answer">
+          可以，而且正是同一时刻。当夹角 $\theta=90^\circ$ 时，$\cos\theta=0$，点积为零；
+          同时 $\sin\theta=1$，平行四边形面积 $|\vec a||\vec b|\sin\theta$ 达到最大。
+          在演示里把 $\vec b$ 拖到与 $\vec a$ 垂直，两个量会同时给出"正交"和"最大面积"的信号。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 判断 a=(3,4) 与 b=(6,8) 的线性相关性</summary>
+        <div class="answer">
+          二维叉积 $a_xb_y-a_yb_x=3\times8-4\times6=0$，所以两向量共线，
+          即线性相关（这里恰好 $\vec b=2\vec a$）。把这两个值代入上面的 Python 实验，
+          也能直接看到平行四边形面积为 0、投影长度等于 $|\vec b|$。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>三角函数与角速度</b>
+        <p>从单位圆出发，用动画观察角速度如何生成正弦波，再验证三角函数系的正交性——那是傅里叶级数的"基向量"。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第一章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initVectorDemo } from "../assets/vector-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const demo = document.getElementById("vector-demo");
+    if (demo) initVectorDemo(demo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+# 笔记本中的例子
+a = np.array([3.0, 4.0])
+b = np.array([5.0, -2.0])
+
+dot = a @ b
+na, nb = np.linalg.norm(a), np.linalg.norm(b)
+cos_theta = dot / (na * nb)
+theta = np.degrees(np.arccos(np.clip(cos_theta, -1, 1)))
+
+print(f"a · b      = {dot}")
+print(f"|a|, |b|   = {na:.3f}, {nb:.3f}")
+print(f"夹角 θ     = {theta:.2f}°")
+print(f"b 在 a 上的投影长度 = {dot / na:.3f}")
+
+cross = a[0] * b[1] - a[1] * b[0]
+print(f"二维叉积   = {cross}  →  平行四边形面积 = {abs(cross)}")
+
+# 试试改成共线 b = np.array([6.0, 8.0]) 或垂直 b = np.array([4.0, -3.0])`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of tocLinks) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  </script>
+
+</body>
+</html>

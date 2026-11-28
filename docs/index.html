@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>技术文档 · TechDocs</title>
+<meta name="description" content="可交互、可运行的技术教程：傅里叶变换、数字图像处理与更多主题">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("fft-notes-theme");
+      document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+    } catch (e) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="./index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="./index.html" class="active">目录</a>
+        <a href="./fourier/">傅里叶变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☀ 浅色</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">TECHDOCS</p>
+    <h1>技术文档：可交互、可运行的技术教程</h1>
+    <p>
+      这里的每篇教程都可以动手：公式用 KaTeX 排版，曲线和动画用 Canvas 实时绘制，
+      Python 示例通过 Pyodide 直接在浏览器里运行——不需要安装环境，也不需要后端。
+    </p>
+    <p class="meta"><span class="dot-ok"></span>1 个教程已上线 · 持续更新</p>
+  </section>
+
+  <main class="chapters">
+    <a class="chapter-card ready" href="./fourier/">
+      <span class="kicker">教程 01 · 可阅读</span>
+      <h2>傅里叶变换 · 交互式讲义</h2>
+      <p>从向量、三角级数到连续傅里叶变换。第一章已上线：可拖拽的向量演示 + 可运行的 Python 实验。</p>
+      <span class="go">进入教程 →</span>
+    </a>
+
+    <div class="chapter-card locked">
+      <span class="kicker">教程 02 · 筹备中</span>
+      <h2>数字图像处理</h2>
+      <p>频域滤波、采样与重建、图像增强——配合《数字图像处理》课程笔记。</p>
+      <span class="go">即将上线</span>
+    </div>
+
+    <div class="chapter-card locked">
+      <span class="kicker">规划中</span>
+      <h2>更多主题</h2>
+      <p>新的教程会以独立目录加入（如 <code>docs/&lt;topic&gt;/</code>），共享同一套主题与交互组件。</p>
+      <span class="go">待定</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>静态页面 · 无后端 · 基于 Pyodide / KaTeX / Canvas</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/theme.js"></script>
+</body>
+</html>
