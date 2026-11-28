@@ -51,4 +51,4 @@ docs/
 
 ## 主题
 
-深色 / 浅色（纸张风格）可切换，选择保存在浏览器 localStorage（键名 `fft-notes-theme`）。
+默认浅色（纸张风格），可切换深色；选择保存在浏览器 localStorage（键名 `fft-notes-theme`）。

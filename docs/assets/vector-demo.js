@@ -35,7 +35,7 @@ const PALETTES = {
 };
 
 function currentPalette() {
-  return PALETTES[document.documentElement.dataset.theme === "light" ? "light" : "dark"];
+  return PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
 }
 
 export function initVectorDemo(root) {

@@ -4,7 +4,7 @@
 const STORAGE_KEY = "fft-notes-theme";
 
 function getTheme() {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 function applyTheme(theme) {

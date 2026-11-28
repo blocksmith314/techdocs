@@ -10,7 +10,7 @@
   (function () {
     try {
       var t = localStorage.getItem("fft-notes-theme");
-      document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
     } catch (e) {
       document.documentElement.dataset.theme = "dark";
     }
@@ -30,7 +30,7 @@
         <a href="../index.html">目录</a>
         <a href="./index.html">傅里叶变换</a>
         <a href="./ch01-vectors.html" class="active">第一章 向量</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☀ 浅色</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
       </nav>
     </div>
   </header>
