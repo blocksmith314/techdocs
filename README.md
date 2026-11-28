@@ -6,7 +6,7 @@
 
 | 教程 | 状态 | 入口 |
 |---|---|---|
-| 傅里叶变换 · 交互式讲义 | 第一章已上线 | `docs/fourier/` |
+| 傅里叶变换 · 交互式讲义 | 第一、二章已上线 | `docs/fourier/` |
 
 ## 本地预览
 
@@ -24,7 +24,8 @@ docs/
 ├── assets/             # 共享主题与交互组件（site.css / theme.js / pyrunner.js / vector-demo.js）
 ├── fourier/            # 教程 01：傅里叶变换
 │   ├── index.html      # 章节目录
-│   └── ch01-vectors.html
+│   ├── ch01-vectors.html
+│   └── ch02-trig.html
 └── .nojekyll           # 让 GitHub Pages 按原样发布（不做 Jekyll 处理）
 ```
 

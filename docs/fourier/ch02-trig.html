@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第二章 · 三角函数与角速度 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从单位圆理解正弦波，用内积理解三角函数系的正交性——傅里叶级数的基向量。">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("fft-notes-theme");
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch02-trig.html" class="active">第二章 三角函数</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#unit">2.1 单位圆与正弦波</a>
+      <a href="#angular">2.2 角速度与频率</a>
+      <a href="#identities">2.3 常用三角公式</a>
+      <a href="#orthogonality">2.4 三角函数系正交性</a>
+      <a href="#series">2.5 三角级数的系数</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第二章 · 三角函数</span>
+      </nav>
+      <p class="eyebrow">第二章 · CHAPTER 02</p>
+      <h1>三角函数与角速度</h1>
+      <p class="lead">
+        傅里叶级数把信号拆成一组正弦和余弦。这一章先弄清两件事：
+        正弦波不过是"圆周运动的投影"，而不同频率的三角函数彼此<strong>正交</strong>——
+        正是后者让"求系数"变成了第一章里的投影。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>单位圆上角度 $\theta$ 的纵坐标就是 $\sin\theta$；$\theta=\omega t$ 让点匀速旋转，投影即正弦波。</li>
+          <li>角速度与频率的关系：$\omega=2\pi f$，周期 $T=1/f$。</li>
+          <li>三角函数系正交：不同频率的 $\sin$、$\cos$ 内积为 0；求傅里叶系数 = 做内积投影。</li>
+        </ul>
+      </div>
+
+      <!-- ── 2.1 单位圆 ───────────────────── -->
+      <h2 id="unit">2.1 单位圆与正弦波</h2>
+      <p>
+        在单位圆上取角度为 $\theta$ 的点，它的横、纵坐标分别是余弦和正弦：
+      </p>
+      $$(\cos\theta,\ \sin\theta)$$
+      <p>
+        如果这个点以角速度 $\omega$ 匀速旋转，即 $\theta=\omega t$，那么它的纵坐标随时间的变化就是一条正弦波：
+      </p>
+      $$x(t)=A\sin(\omega t+\varphi)$$
+      <p>
+        其中 $A$ 是振幅，$\varphi$ 是初相。下面的演示把"圆上的点"和"它生成的正弦波"画在一起：
+      </p>
+
+      <div class="demo-card" id="rotation-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 旋转向量生成正弦波</span>
+          <button class="btn-mini demo-play" type="button">暂停</button>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>频率 f</span>
+            <input type="range" min="0.25" max="2" step="0.25" value="0.5" data-ctrl="f" aria-label="频率（赫兹）">
+            <output data-out="f">0.50 Hz</output>
+          </label>
+          <label class="ctrl-row">
+            <span>振幅 A</span>
+            <input type="range" min="0.5" max="1.5" step="0.1" value="1" data-ctrl="a" aria-label="振幅">
+            <output data-out="a">1.00</output>
+          </label>
+        </div>
+        <canvas id="rotation-canvas" role="img" aria-label="单位圆上的旋转向量，以及它投影生成的正弦波形动画"></canvas>
+        <div class="demo-stats">
+          <div><span>频率 f</span><b data-stat="f">—</b></div>
+          <div><span>角速度 ω</span><b data-stat="w">—</b></div>
+          <div><span>周期 T</span><b data-stat="t">—</b></div>
+          <div><span>当前相位 θ</span><b data-stat="phase">—</b></div>
+        </div>
+        <p class="demo-note">
+          圆上点的纵坐标就是 $\sin\theta$，右侧是它随时间的轨迹。拖动频率，圆转得更快、波更密；拖动振幅，圆和波的幅度一起变化。
+        </p>
+      </div>
+
+      <!-- ── 2.2 角速度与频率 ─────────────── -->
+      <h2 id="angular">2.2 角速度与频率</h2>
+      <p>
+        角速度 $\omega$ 描述"每秒转过多少弧度"，频率 $f$ 描述"每秒转多少圈"。一圈是 $2\pi$ 弧度，所以：
+      </p>
+      $$\omega=2\pi f,\qquad T=\frac{1}{f}=\frac{2\pi}{\omega}$$
+      <p>
+        例子：市电频率 $f=50\ \text{Hz}$，则角速度
+        $\omega=2\pi\times50=100\pi\ \text{rad/s}$，周期 $T=1/50=20\ \text{ms}$。
+      </p>
+      <div class="callout">
+        <strong>和傅里叶变换的联系：</strong>傅里叶变换里常见的两种写法
+        $e^{-j\omega t}$ 和 $e^{-j2\pi\mu t}$ 描述的是同一个东西——
+        $\omega$ 是角频率（rad/s），$\mu$ 是线性频率（Hz），二者相差一个 $2\pi$。
+      </div>
+
+      <!-- ── 2.3 三角公式 ─────────────────── -->
+      <h2 id="identities">2.3 常用三角公式</h2>
+      <p>和差角公式是所有三角恒等式的源头：</p>
+      $$\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta$$
+      $$\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta$$
+      <p>令 $\beta=\alpha$ 得到二倍角公式：</p>
+      $$\sin 2\alpha=2\sin\alpha\cos\alpha,\qquad \cos 2\alpha=\cos^2\alpha-\sin^2\alpha$$
+      <p>
+        对傅里叶级数最重要的，是把"乘积"化成"和差"的<strong>积化和差</strong>公式：
+      </p>
+      $$\sin\alpha\sin\beta=\tfrac12\left[\cos(\alpha-\beta)-\cos(\alpha+\beta)\right]$$
+      $$\cos\alpha\cos\beta=\tfrac12\left[\cos(\alpha-\beta)+\cos(\alpha+\beta)\right]$$
+      $$\sin\alpha\cos\beta=\tfrac12\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]$$
+      <div class="callout">
+        这三条是下一节证明正交性的全部工具：两个三角函数的乘积会变成两个不同频率的余弦（或正弦），
+        而它们在一个完整周期上的积分都是 0——正好互相抵消。
+      </div>
+
+      <!-- ── 2.4 正交性 ───────────────────── -->
+      <h2 id="orthogonality">2.4 三角函数系的正交性</h2>
+      <p>
+        把函数也当作"向量"，就可以定义内积（函数在一个周期上的乘积积分）：
+      </p>
+      $$\langle f,g\rangle=\int_{0}^{T} f(t)\,g(t)\,dt$$
+      <p>
+        三角函数的奇妙之处在于：不同频率的基函数之间，内积恰好为 0。取基频
+        $\omega_0=2\pi/T$：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>内积</th><th>结果</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$\int_0^T \cos n\omega_0 t \cos m\omega_0 t\,dt$</td>
+              <td>$T/2$（$n=m\neq0$）；$0$（$n\neq m$）</td>
+            </tr>
+            <tr>
+              <td>$\int_0^T \sin n\omega_0 t \sin m\omega_0 t\,dt$</td>
+              <td>$T/2$（$n=m\neq0$）；$0$（$n\neq m$）</td>
+            </tr>
+            <tr>
+              <td>$\int_0^T \sin n\omega_0 t \cos m\omega_0 t\,dt$</td>
+              <td>$0$（任意 $n,m$）</td>
+            </tr>
+            <tr>
+              <td>$\int_0^T 1\cdot\cos n\omega_0 t\,dt$，$\int_0^T 1\cdot\sin n\omega_0 t\,dt$</td>
+              <td>$0$（$n\neq0$）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        下面选两个频率 $m,n$，看它们的乘积曲线——正负面积如何互相抵消：
+      </p>
+
+      <div class="demo-card" id="ortho-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 内积与正负面积</span>
+          <div class="seg" role="group" aria-label="函数组合">
+            <button type="button" data-mode="ss" class="active">sin·sin</button>
+            <button type="button" data-mode="cc">cos·cos</button>
+            <button type="button" data-mode="sc">sin·cos</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>m</span>
+            <input type="range" min="1" max="6" step="1" value="2" data-ctrl="m" aria-label="m">
+            <output data-out="m">2</output>
+          </label>
+          <label class="ctrl-row">
+            <span>n</span>
+            <input type="range" min="1" max="6" step="1" value="3" data-ctrl="n" aria-label="n">
+            <output data-out="n">3</output>
+          </label>
+        </div>
+        <canvas id="ortho-canvas" role="img" aria-label="两个三角函数的乘积曲线，以及正负面积的填充可视化"></canvas>
+        <div class="demo-stats">
+          <div><span>内积 ∫ f·g dx（0→2π）</span><b data-stat="value">—</b></div>
+          <div><span>结论</span><b data-stat="verdict">—</b></div>
+          <div><span>理论值</span><b data-stat="theory">—</b></div>
+        </div>
+        <p class="demo-note">
+          曲线是 $f\cdot g$，绿色/红色区域分别是正、负面积。$m\neq n$ 时正负面积恰好抵消，内积为 0——这就是"正交"。
+          把 $n$ 拖到与 $m$ 相同，内积会变成 $\pi$（基函数自身的内积）。
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>与第一章的联系：</strong>正交意味着"每个基函数只被它自己测到"。
+        所以求系数时，只需让信号与对应基函数做内积——和第一章用点积求投影完全一样。
+      </div>
+
+      <!-- ── 2.5 三角级数 ─────────────────── -->
+      <h2 id="series">2.5 三角级数的系数</h2>
+      <p>
+        有了正交基，就可以把任意周期为 $T$ 的信号展开成三角级数：
+      </p>
+      $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos n\omega_0 t+b_n\sin n\omega_0 t\right)$$
+      <p>两边分别与 $\cos n\omega_0 t$、$\sin n\omega_0 t$ 做内积，利用正交性消去其他项，就得到系数公式：</p>
+      $$a_0=\frac{2}{T}\int_{0}^{T} f(t)\,dt$$
+      $$a_n=\frac{2}{T}\int_{0}^{T} f(t)\cos n\omega_0 t\,dt,\qquad b_n=\frac{2}{T}\int_{0}^{T} f(t)\sin n\omega_0 t\,dt$$
+      <p>
+        分母里的 $T/2$ 不是凭空出现的——它正是基函数自身的内积
+        $\langle\cos n\omega_0 t,\cos n\omega_0 t\rangle$。换成向量语言：
+        系数 = 内积 ÷ 基向量的模长平方，就是投影公式的分子分母。
+      </p>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用数值积分验证上面的结论。修改 $m,n$ 或信号表达式后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 频率 f = 2 Hz 的角速度与周期是多少？</summary>
+        <div class="answer">
+          $\omega=2\pi f=4\pi\approx12.57\ \text{rad/s}$，$T=1/f=0.5\ \text{s}$。
+          在演示里把频率拖到 2 Hz，可以看到圆每秒转两圈、波形每秒重复两次。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 用积化和差证明 ∫₀^{2π} sin 3x · sin 5x dx = 0</summary>
+        <div class="answer">
+          由积化和差：$\sin3x\sin5x=\tfrac12[\cos(3x-5x)-\cos(3x+5x)]=\tfrac12[\cos2x-\cos8x]$。
+          而 $\cos2x$、$\cos8x$ 在 $[0,2\pi]$ 上的积分都为 0，所以整个积分为 0——两个不同频率的正弦正交。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · f(t) = sin 3t + 0.5 sin 5t 的 b₃、b₅ 是多少？</summary>
+        <div class="answer">
+          利用内积公式 $b_n=\frac{1}{\pi}\int_0^{2\pi} f(t)\sin nt\,dt$（这里 $T=2\pi$）：
+          $b_3=1$，$b_5=0.5$。页面上的 Python 实验正是这样验证的——
+          信号由哪几个频率组成，对应系数就会"亮"出来。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>三角级数与方波展开</b>
+        <p>把本章的系数公式用到矩形波上，用 n 项谐波逐步逼近它，观察 Gibbs 现象。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第二章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initRotationDemo } from "../assets/rotation-demo.js";
+    import { initOrthogonalityDemo } from "../assets/orthogonality-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const rotation = document.getElementById("rotation-demo");
+    if (rotation) initRotationDemo(rotation);
+
+    const ortho = document.getElementById("ortho-demo");
+    if (ortho) initOrthogonalityDemo(ortho);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+x = np.linspace(0, 2 * np.pi, 200001)
+_trapz = getattr(np, "trapezoid", np.trapz)
+
+def inner(f, g):
+    return _trapz(f * g, x)
+
+print("∫ sin(x)·sin(x) dx   =", round(inner(np.sin(x), np.sin(x)), 4))
+print("∫ sin(x)·sin(2x) dx  =", round(inner(np.sin(x), np.sin(2*x)), 4))
+print("∫ cos(2x)·cos(3x) dx =", round(inner(np.cos(2*x), np.cos(3*x)), 4))
+print("∫ sin(x)·cos(x) dx   =", round(inner(np.sin(x), np.cos(x)), 4))
+
+# 角速度与周期
+f = 0.5
+print(f"f={f} Hz → ω={2*np.pi*f:.3f} rad/s, T={1/f:.2f} s")
+
+# 用内积求系数：f(t) = sin(3t) + 0.5·sin(5t)
+sig = np.sin(3 * x) + 0.5 * np.sin(5 * x)
+for k in (3, 5):
+    b_k = inner(sig, np.sin(k * x)) / np.pi
+    print(f"b_{k} = {b_k:.3f}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of tocLinks) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  </script>
+
+</body>
+</html>

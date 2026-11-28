@@ -559,3 +559,103 @@ html[data-theme="light"] .next-chapter {
   .site-header-inner { flex-wrap: wrap; }
   .theme-toggle { padding: 4px 9px; }
 }
+
+/* ─────────────────────────────────────────────
+   第二章：演示控件 / 统计面板
+   ───────────────────────────────────────────── */
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.ctrl-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  flex: 1 1 280px;
+  min-width: 240px;
+}
+.ctrl-row > span { white-space: nowrap; }
+.ctrl-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.ctrl-row output {
+  font: 12px var(--mono);
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 12px -apple-system, "PingFang SC", sans-serif;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button:hover { color: var(--text); }
+.seg button.active { background: rgba(76, 201, 240, .14); color: var(--accent); }
+
+#rotation-canvas,
+#ortho-canvas { width: 100%; height: 380px; display: block; }
+@media (max-width: 900px) {
+  #rotation-canvas,
+  #ortho-canvas { height: 340px; }
+}
+
+.demo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+.demo-stats > div {
+  background: rgba(139, 160, 192, .05);
+  border: 1px solid rgba(34, 48, 79, .8);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.demo-stats span { font-size: 11px; color: var(--muted); }
+.demo-stats b { font: 600 14px var(--mono); color: var(--text); }
+
+.demo-note {
+  margin: 0;
+  padding: 10px 14px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+a.next-chapter { display: block; color: var(--muted); text-decoration: none; }
+a.next-chapter:hover { border-color: rgba(76, 201, 240, .5); }
+a.next-chapter .kicker { color: var(--accent); }
+
+html[data-theme="light"] .demo-stats > div {
+  background: #fbf8f1;
+  border-color: #e7e0d2;
+  box-shadow: 0 1px 2px rgba(31, 41, 55, .04);
+}
+html[data-theme="light"] .seg button.active {
+  background: rgba(14, 116, 144, .12);
+  color: var(--accent);
+}
