@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>第二章 · 三角函数与角速度 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="从单位圆理解正弦波，用内积理解三角函数系的正交性，推导傅里叶系数并展开矩形波与三角波。">
+<meta name="description" content="从单位圆理解正弦波，用内积理解三角函数系的正交性——为傅里叶级数准备正交基。">
 <script>
   (function () {
     try {
@@ -42,9 +42,6 @@
       <a href="#angular">2.2 角速度与频率</a>
       <a href="#identities">2.3 常用三角公式</a>
       <a href="#orthogonality">2.4 三角函数系与正交性</a>
-      <a href="#series">2.5 三角级数与傅里叶系数</a>
-      <a href="#rectangle">2.6 矩形波展开</a>
-      <a href="#triangle">2.7 三角波展开</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -62,14 +59,14 @@
       <p class="lead">
         傅里叶级数把信号拆成一组正弦和余弦。这一章先说明正弦波是"圆周运动的投影"，
         再证明不同频率的三角函数彼此<strong>正交</strong>；正是正交性让"求系数"变成了第一章里的投影，
-        最后用它展开矩形波和三角波。
+        下一章就用它展开周期信号。
       </p>
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
           <li>单位圆上角度 $\theta$ 的纵坐标就是 $\sin\theta$；$\theta=\omega t$ 让点匀速旋转，投影即正弦波。</li>
           <li>角速度与频率的关系：$\omega=2\pi f$，周期 $T=1/f$。</li>
-          <li>三角函数系正交，所以傅里叶系数就是信号在基函数上的投影；奇偶性决定用正弦还是余弦，波形越光滑系数衰减越快（矩形波 $1/n$，三角波 $1/n^2$）。</li>
+          <li>三角函数系正交：不同频率的 $\sin$、$\cos$ 内积为 0；求傅里叶系数 = 做内积投影（下一章展开）。</li>
         </ul>
       </div>
 
@@ -420,7 +417,7 @@
       </p>
       <div class="callout">
         <strong>注意：</strong>这是"正交基"，但一般不是"单位正交基"。
-        每个基函数与自身的内积一般不等于 $1$；下一步推导系数时，分母会出现它们的内积。
+        每个基函数与自身的内积一般不等于 $1$；下一章推导系数时，分母会出现它们的内积。
       </div>
 
       <h3>2.4.3 正交性证明</h3>
@@ -570,416 +567,11 @@
         所以求系数时，只需让信号与对应基函数做内积——和第一章用点积求投影完全一样。
       </div>
 
-      <!-- ── 2.5 三角级数 ─────────────────── -->
-      <h2 id="series">2.5 三角级数与傅里叶系数</h2>
-      <h3>2.5.1 三角级数的定义</h3>
-      <p>
-        本节取周期 $T=2\pi$，所以 $\omega_0=1$，自变量写作 $x$。
-        对常见的分段光滑周期信号，可以把它写成三角级数。
-        把常数项单独记作 $A_0$，有两种等价写法：
-      </p>
-      $$\begin{aligned}
-      f(x) &= A_0+\sum_{n\ge1}(a_n\cos nx+b_n\sin nx) \\
-      &= \frac{a_0}{2}+\sum_{n\ge1}(a_n\cos nx+b_n\sin nx)
-      \end{aligned}$$
-      <p>
-        其中 $A_0=a_0/2$。两种写法都是<strong>三角级数</strong>（trigonometric series），
-        通常采用常数项为 $a_0/2$ 的形式。
-        如果系数由下面的内积公式确定，它就是 $f$ 的<strong>傅里叶级数</strong>
-        （Fourier series），这些系数称为<strong>傅里叶系数</strong>（Fourier coefficients）。
-      </p>
-      <p>
-        如果想把常数项并入 $n=0$ 的余弦项，那么该项是
-        $\frac{a_0}{2}\cos0=\frac{a_0}{2}$，而不是 $a_0$。
-      </p>
-
-      <div class="callout">
-        <strong>小结 · 正交展开的直觉：</strong>
-        正交就像三维空间里 $\mathbf i,\mathbf j,\mathbf k$ 互相垂直：
-        <ul>
-          <li>
-            向量：$\mathbf v=a\mathbf i+b\mathbf j+c\mathbf k$，
-            系数 = 向量与基向量的内积（投影）。
-          </li>
-          <li>
-            函数空间：周期为 $2\pi$ 的函数 $f(x)$ 是"无穷维空间里的向量"，
-            常数 $1$ 与 $\cos nx,\sin nx$ 是一组正交基；
-            三角级数就是这个函数在这组基下的展开。
-            三角函数基不是单位基，所以系数还要除以基函数的范数平方。
-          </li>
-        </ul>
-      </div>
-
-      <h3>2.5.2 常数项为什么写成 $a_0/2$</h3>
-      <p>
-        如果写成 $A_0+\sum(\cdots)$，常数项系数就是
-        $A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$。令 $a_0=2A_0$，则
-        $a_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$。为了与 $a_n,b_n$ 的公式统一，
-        常数项就写成 $a_0/2$；这是记号约定，不是数学上的特殊要求。
-      </p>
-
-      <h3>2.5.3 系数公式的推导</h3>
-      <p>
-        下面推导系数时，先假设级数可以逐项积分。以下积分都在 $[-\pi,\pi]$ 上进行。
-      </p>
-
-      <h4>2.5.3.1 求常数项 $a_0$</h4>
-      <p>
-        把级数两边在一个周期上积分；由 2.4 节，所有 $\cos nx$、$\sin nx$ 的积分都为 $0$：
-      </p>
-      $$\begin{aligned}
-      \int_{-\pi}^{\pi} f(x)\,dx
-      &=\frac{a_0}{2}\int_{-\pi}^{\pi}1\,dx \\
-      &=\frac{a_0}{2}\cdot2\pi=\pi a_0
-      \end{aligned}$$
-      <p>因此</p>
-      $$a_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$$
-
-      <h4>2.5.3.2 求余弦系数 $a_n$</h4>
-      <p>
-        两边乘 $\cos nx$ 后积分。正交性使除 $a_n$ 项外，其余余弦项、全部正弦项
-        以及常数项都消失，只剩 $a_n$ 项：
-      </p>
-      $$\begin{aligned}
-      \int_{-\pi}^{\pi} f(x)\cos nx\,dx
-      &=a_n\int_{-\pi}^{\pi}\cos^2 nx\,dx \\
-      &=a_n\cdot\pi
-      \end{aligned}$$
-      <p>于是</p>
-      $$a_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx$$
-
-      <h4>2.5.3.3 求正弦系数 $b_n$</h4>
-      <p>同理，两边乘 $\sin nx$ 后积分，只剩 $b_n$ 项：</p>
-      $$\begin{aligned}
-      \int_{-\pi}^{\pi} f(x)\sin nx\,dx
-      &=b_n\int_{-\pi}^{\pi}\sin^2 nx\,dx \\
-      &=b_n\cdot\pi
-      \end{aligned}$$
-      <p>于是</p>
-      $$b_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx$$
-
-      <div class="callout">
-        <strong>小结 · 完整傅里叶级数：</strong>
-        由于 $f(x)$ 以 $2\pi$ 为周期，积分区间可以取任意长度为 $2\pi$ 的区间；
-        通常写成 $[-\pi,\pi]$：
-        $$\begin{aligned}
-        f(x) &= \frac{a_0}{2}+\sum_{n=1}^{\infty}(a_n\cos nx+b_n\sin nx) \\
-        a_0 &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx \\
-        a_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx \\
-        b_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx
-        \end{aligned}$$
-      </div>
-
-      <h3>2.5.4 推广到周期为 $2L$ 的函数</h3>
-      <p>
-        前面的公式是周期 $2\pi$ 的特例。若函数以 $2L$ 为周期，即
-        $f(x)=f(x+2L)$，基频变为 $\pi/L$，展开式为：
-      </p>
-      $$\begin{aligned}
-      f(x) &= \frac{a_0}{2} \\
-      &\quad+\sum_{n=1}^{\infty}\Bigl[
-      a_n\cos\left(\frac{n\pi x}{L}\right) + b_n\sin\left(\frac{n\pi x}{L}\right)\Bigr]
-      \end{aligned}$$
-      <p>系数分别为：</p>
-      $$\begin{aligned}
-      a_0 &= \frac{1}{L}\int_{-L}^{L} f(x)\,dx \\
-      a_n &= \frac{1}{L}\int_{-L}^{L} f(x)
-      \cos\left(\frac{n\pi x}{L}\right)dx \\
-      b_n &= \frac{1}{L}\int_{-L}^{L} f(x)
-      \sin\left(\frac{n\pi x}{L}\right)dx
-      \end{aligned}$$
-
-      <p>
-        在工程中，时间通常从 $0$ 开始。记周期 $T=2L$，则
-        $\omega=\frac{\pi}{L}=\frac{2\pi}{T}$。换成时间变量 $t$：
-      </p>
-      $$\begin{aligned}
-      f(t) &= \frac{a_0}{2} \\
-      &\quad+\sum_{n=1}^{\infty}\left[
-      a_n\cos n\omega t+b_n\sin n\omega t\right]
-      \end{aligned}$$
-      $$\begin{aligned}
-      a_0 &= \frac{2}{T}\int_0^T f(t)\,dt \\
-      a_n &= \frac{2}{T}\int_0^T f(t)\cos n\omega t\,dt \\
-      b_n &= \frac{2}{T}\int_0^T f(t)\sin n\omega t\,dt
-      \end{aligned}$$
-      <p>
-        当 $L=\pi$（即 $T=2\pi$）时，$\omega=1$，就回到 2.5.1 的形式。
-      </p>
-
-      <h3>2.5.5 几何意义：系数就是投影</h3>
-      <p>
-        回到有限维向量视角：若 $\mathbf e_i$ 是一组正交基，$\mathbf v$ 可以表示为
-      </p>
-      $$\mathbf v=\sum_i c_i\mathbf e_i$$
-      <p>它在 $\mathbf e_i$ 方向上的系数是</p>
-      $$c_i=\frac{\langle\mathbf v,\mathbf e_i\rangle}
-      {\langle\mathbf e_i,\mathbf e_i\rangle} $$
-      <p>
-        如果基向量是单位向量，分母为 $1$，系数就直接是内积；
-        三角函数基不是单位基，所以分母不能省略。
-      </p>
-      <p>把向量换成函数、点积换成积分，就得到同样的展开：</p>
-      $$f(x)=\sum_i c_i\phi_i(x),
-      \qquad c_i=\frac{\langle f,\phi_i\rangle}
-      {\langle\phi_i,\phi_i\rangle}$$
-      <p>对 $T=2\pi$ 的三组基函数分别计算分母：</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>基函数 $\phi$</th><th>$\langle\phi,\phi\rangle$</th><th>系数</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>$1$</td><td>$2\pi$</td>
-              <td>$A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$</td>
-            </tr>
-            <tr>
-              <td>$\cos nx$</td><td>$\pi$</td>
-              <td>$a_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx$</td>
-            </tr>
-            <tr>
-              <td>$\sin nx$</td><td>$\pi$</td>
-              <td>$b_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx$</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        注意：级数里的常数项是 $a_0/2$，所以表中的常数系数是
-        $A_0=a_0/2$。于是
-        $a_0=2A_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$，
-        这正是 2.5.3 得到的公式。
-      </p>
-
-      <!-- ── 2.6 矩形波 ───────────────────── -->
-      <h2 id="rectangle">2.6 矩形波展开例</h2>
-      <p>
-        把 2.5.4 的公式用到一个具体矩形波上。设周期 $T=20$：
-        前 $10$ 个时间单位取 $7$，后 $10$ 个时间单位取 $3$，即占空比 $50\%$：
-      </p>
-      $$f(t)=\begin{cases}
-      7, & 0\le t<10 \\
-      3, & 10\le t<20
-      \end{cases}$$
-      <p>且满足周期性条件 $f(t+20)=f(t)$。</p>
-      <p>基频为 $\omega=2\pi/T=\pi/10$。先算常数项：</p>
-      $$\begin{aligned}
-      a_0 &= \frac{2}{T}\int_0^T f(t)\,dt \\
-      &= \frac{1}{10}\left(\int_0^{10}7\,dt+\int_{10}^{20}3\,dt\right) \\
-      &= \frac{1}{10}(70+30)=10
-      \end{aligned}$$
-      <p>所以级数的常数项是 $a_0/2=5$。</p>
-
-      <p>再算余弦系数。把两个半区间的积分合在一起：</p>
-      $$\begin{aligned}
-      a_n &= \frac{2}{T}\int_0^T f(t)\cos n\omega t\,dt \\
-      &= \frac{1}{10}\Bigl(
-      7\int_0^{10}\cos\frac{n\pi t}{10}\,dt
-      +3\int_{10}^{20}\cos\frac{n\pi t}{10}\,dt\Bigr) \\
-      &= \frac{1}{10}\Bigl[
-      \frac{70}{n\pi}\sin\frac{n\pi t}{10}\Big|_0^{10}
-      +\frac{30}{n\pi}\sin\frac{n\pi t}{10}\Big|_{10}^{20}\Bigr] \\
-      &= \frac{1}{10}\Bigl[
-      \frac{70}{n\pi}(\sin n\pi-\sin0)
-      +\frac{30}{n\pi}(\sin2n\pi-\sin n\pi)\Bigr] \\
-      &= 0
-      \end{aligned}$$
-
-      <p>最后算正弦系数。同样把两个半区间的积分合在一起：</p>
-      $$\begin{aligned}
-      b_n &= \frac{2}{T}\int_0^T f(t)\sin n\omega t\,dt \\
-      &= \frac{1}{10}\Bigl(
-      7\int_0^{10}\sin\frac{n\pi t}{10}\,dt
-      +3\int_{10}^{20}\sin\frac{n\pi t}{10}\,dt\Bigr) \\
-      &= \frac{1}{10}\Bigl[
-      -\frac{70}{n\pi}\cos\frac{n\pi t}{10}\Big|_0^{10}
-      -\frac{30}{n\pi}\cos\frac{n\pi t}{10}\Big|_{10}^{20}\Bigr] \\
-      &= \frac{1}{10}\Bigl[
-      -\frac{70}{n\pi}(\cos n\pi-1)
-      -\frac{30}{n\pi}(1-\cos n\pi)\Bigr] \\
-      &= \frac{4(1-\cos n\pi)}{n\pi}
-      \end{aligned}$$
-      <p>
-        因为 $\cos n\pi=(-1)^n$：$n$ 为<strong>偶数</strong>时 $b_n=0$；
-        $n$ 为<strong>奇数</strong>时 $b_n=8/(n\pi)$。
-      </p>
-      <p>最终</p>
-      $$f(t)=5+\sum_{n=1,3,5,\dots}\frac{8}{n\pi}
-      \sin\left(\frac{n\pi t}{10}\right)$$
-
-      <p>下面的演示把有限项奇次谐波叠加起来，观察它如何逼近这个矩形波：</p>
-
-      <div class="demo-card" id="rectangle-demo">
-        <div class="demo-head">
-          <span><span class="tag">交互演示</span> · 矩形波的部分和与频谱</span>
-          <div class="demo-head-actions">
-            <label class="toggle-row">
-              <input type="checkbox" data-ctrl="showHarmonics">
-              显示各次谐波
-            </label>
-            <label class="toggle-row">
-              <input type="checkbox" data-ctrl="showPeak" checked>
-              标记峰值
-            </label>
-            <button class="btn-mini rect-reset" type="button">重置</button>
-          </div>
-        </div>
-        <div class="demo-controls">
-          <label class="ctrl-row">
-            <span>谐波上限 N</span>
-            <input type="range" min="1" max="31" step="2" value="5" data-ctrl="N" aria-label="最高谐波次数 N">
-            <output data-out="N">5</output>
-          </label>
-        </div>
-        <canvas id="rect-canvas" role="img" aria-label="矩形波与有限项奇次谐波叠加的对比曲线"></canvas>
-        <canvas id="rect-spectrum" role="img" aria-label="矩形波各奇次谐波的幅度谱"></canvas>
-        <div class="demo-stats">
-          <div class="stats-row">
-            <div><span>谐波项数</span><b data-stat="terms">—</b></div>
-            <div><span>最高谐波 n</span><b data-stat="maxn">—</b></div>
-            <div><span>峰值 max S_N</span><b data-stat="peak">—</b></div>
-            <div><span>过冲（峰值 − 7）</span><b data-stat="overshoot">—</b></div>
-          </div>
-        </div>
-        <p class="demo-note">
-          试一试：把 N 从 1 拖到 31，观察叠加波形如何逼近矩形波；
-          勾选“显示各次谐波”可以看每一项的贡献，频谱中高亮的柱子是当前已叠加的谐波。
-          跳变附近的过冲不会消失，峰值趋近 7.358（过冲约 0.358），而不是完全贴合高电平 7。
-        </p>
-      </div>
-
-      <p>
-        这个例子只含奇次谐波；第三章会解释这里跳变附近的过冲（Gibbs 现象）。
-      </p>
-
-      <!-- ── 2.7 三角波 ───────────────────── -->
-      <h2 id="triangle">2.7 三角波展开例</h2>
-      <p>
-        再看一个与矩形波形成对照的例子。仍取周期 $T=20$、均值 $5$、幅值 $2$，
-        但把跳变改成折线：
-      </p>
-      $$f(t)=\begin{cases}
-      7-\dfrac{2t}{5}, & 0\le t<10 \\[4pt]
-      \dfrac{2t}{5}-1, & 10\le t<20
-      \end{cases}$$
-      <p>
-        且 $f(t+20)=f(t)$。在 $t=0,20$ 处取最大值 $7$，在 $t=10$ 处取最小值 $3$，
-        波形连续。它是偶函数。
-      </p>
-
-      <h3>2.7.1 系数推导</h3>
-      <p>先算常数项：</p>
-      $$\begin{aligned}
-      a_0 &= \frac{2}{T}\int_0^{20} f(t)\,dt \\
-      &= \frac{1}{10}\Bigl(
-      \int_0^{10}\left(7-\frac{2t}{5}\right)dt \\
-      &\qquad+\int_{10}^{20}\left(\frac{2t}{5}-1\right)dt\Bigr) \\
-      &= \frac{1}{10}(50+50)=10
-      \end{aligned}$$
-      <p>所以常数项是 $a_0/2=5$。</p>
-
-      <p>
-        再算余弦系数。因为 $f$ 是偶函数，可以只积半个周期再乘 2；
-        常数 $7$ 与 $\cos(n\pi t/10)$ 在一个完整周期上的积分为 $0$：
-      </p>
-      $$\begin{aligned}
-      a_n &= \frac{4}{T}\int_0^{10} f(t)\cos\frac{n\pi t}{10}\,dt \\
-      &= \frac{1}{5}\int_0^{10}\left(7-\frac{2t}{5}\right)
-      \cos\frac{n\pi t}{10}\,dt \\
-      &= -\frac{2}{25}\int_0^{10}t\cos\frac{n\pi t}{10}\,dt \\
-      &= -\frac{2}{25}\Bigl[\frac{10t}{n\pi}\sin\frac{n\pi t}{10} \\
-      &\qquad+\frac{100}{n^2\pi^2}\cos\frac{n\pi t}{10}\Bigr]_0^{10} \\
-      &= -\frac{2}{25}\cdot\frac{100}{n^2\pi^2}\left[(-1)^n-1\right] \\
-      &= \frac{8\left[1-(-1)^n\right]}{n^2\pi^2}
-      \end{aligned}$$
-      <p>
-        因此 $n$ 为<strong>偶数</strong>时 $a_n=0$；$n$ 为<strong>奇数</strong>时
-        $a_n=16/(n^2\pi^2)$。
-      </p>
-
-      <p>
-        最后算正弦系数。$f$ 是偶函数、$\sin(n\pi t/10)$ 是奇函数，乘积为奇函数，
-        在对称区间 $[-10,10]$ 上积分为 $0$：
-      </p>
-      $$\begin{aligned}
-      b_n &= \frac{2}{T}\int_{-10}^{10} f(t)\sin\frac{n\pi t}{10}\,dt \\
-      &= 0
-      \end{aligned}$$
-      <p>最终</p>
-      $$f(t)=5+\frac{16}{\pi^2}\sum_{k=0}^{\infty}
-      \frac{\cos\left(\frac{(2k+1)\pi t}{10}\right)}{(2k+1)^2}$$
-
-      <p>下面的演示把有限项余弦谐波叠加起来，观察它如何逼近三角波：</p>
-
-      <div class="demo-card" id="triangle-demo">
-        <div class="demo-head">
-          <span><span class="tag">交互演示</span> · 三角波的部分和与频谱</span>
-          <div class="demo-head-actions">
-            <label class="toggle-row">
-              <input type="checkbox" data-ctrl="showHarmonics">
-              显示各次谐波
-            </label>
-            <button class="btn-mini triangle-reset" type="button">重置</button>
-          </div>
-        </div>
-        <div class="demo-controls">
-          <label class="ctrl-row">
-            <span>谐波上限 N</span>
-            <input type="range" min="1" max="31" step="2" value="5" data-ctrl="N" aria-label="最高谐波次数 N">
-            <output data-out="N">5</output>
-          </label>
-        </div>
-        <canvas id="triangle-canvas" role="img" aria-label="三角波与有限项余弦谐波叠加的对比曲线"></canvas>
-        <canvas id="triangle-spectrum" role="img" aria-label="三角波各奇次谐波的幅度谱"></canvas>
-        <div class="demo-stats">
-          <div class="stats-row cols-3">
-            <div><span>谐波项数</span><b data-stat="terms">—</b></div>
-            <div><span>最高谐波 n</span><b data-stat="maxn">—</b></div>
-            <div><span>最大误差 max|S_N−f|</span><b data-stat="error">—</b></div>
-          </div>
-        </div>
-        <p class="demo-note">
-          试一试：把 N 从 1 拖到 31，观察误差如何快速下降。
-          三角波连续、没有 Gibbs 过冲；频谱幅度按 1/n² 衰减，比矩形波的 1/n 更快。
-        </p>
-      </div>
-
-      <h3>2.7.2 与矩形波对比</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>波形</th><th>对称性</th><th>非零系数</th><th>衰减</th><th>收敛表现</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>矩形波</td>
-              <td>减去均值后为奇函数</td>
-              <td>正弦 $b_n$（奇次）</td>
-              <td>$1/n$</td>
-              <td>有跳变，Gibbs 过冲</td>
-            </tr>
-            <tr>
-              <td>三角波</td>
-              <td>偶函数</td>
-              <td>余弦 $a_n$（奇次）</td>
-              <td>$1/n^2$</td>
-              <td>连续，无 Gibbs 过冲</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        这两个例子说明：奇偶性决定用正弦还是余弦；函数越光滑，系数衰减越快；
-        没有跳变的连续波形不会出现 Gibbs 过冲。
-      </p>
-
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用数值积分验证正交性与系数公式。前半段在 $[0,2\pi]$ 上验证正交性和内积求系数；
-        后半段在 $[0,20]$ 上核对 2.6、2.7 的矩形波与三角波系数。修改代码后按
-        <code>⌘/Ctrl + Enter</code> 重新运行：
+        用数值积分验证 2.4 的正交性与基函数自身内积；下一章会用同样的内积求傅里叶系数。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
       <div class="py-runner" id="py-runner">
@@ -1016,18 +608,19 @@
       </details>
 
       <details class="exercise">
-        <summary>练习 3 · 矩形波和三角波的系数分别按什么速度衰减？为什么三角波没有 Gibbs 过冲？</summary>
+        <summary>练习 3 · 为什么三角函数系是正交基，却不是单位正交基？求系数时这个差别体现在哪里？</summary>
         <div class="answer">
-          矩形波有跳变，$b_n\sim 1/n$；三角波连续，$a_n\sim 1/n^2$。
-          衰减越快，部分和收敛越快；三角波没有跳变，级数一致收敛，所以不会出现 Gibbs 过冲。
-          在演示中把 $N$ 拖到 31：矩形波的峰值仍高于 7（过冲不会消失），三角波的最大误差已降到约 0.025。
+          因为基函数的自身内积不是 $1$：$\langle1,1\rangle=2\pi$，
+          $\langle\cos nx,\cos nx\rangle=\langle\sin nx,\sin nx\rangle=\pi$。
+          所以系数公式要除以范数平方，出现 $1/(2\pi)$、$1/\pi$ 这些因子；
+          下一章的傅里叶系数公式正是这样来的。
         </div>
       </details>
 
       <a class="next-chapter" href="./ch03-series.html">
         <span class="kicker">下一章 · 可阅读</span>
-        <b>三角级数与方波展开 →</b>
-        <p>本章已经用矩形波和三角波演示过展开；第三章回到标准 ±1 方波，重点定量分析部分和的收敛与 Gibbs 过冲（约跳变高度的 9%）。</p>
+        <b>三角级数与傅里叶展开 →</b>
+        <p>用正交的三角函数系展开周期信号：推导傅里叶系数，展开矩形波与三角波，再用标准方波分析部分和与 Gibbs 过冲。</p>
       </a>
     </article>
   </div>
@@ -1061,8 +654,6 @@
     import { initRotationDemo } from "../assets/rotation-demo.js";
     import { initOrthogonalityDemo } from "../assets/orthogonality-demo.js";
     import { initAngleDemo } from "../assets/angle-coord-demo.js";
-    import { initRectangleDemo } from "../assets/rectangle-demo.js";
-    import { initTriangleDemo } from "../assets/triangle-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const angleDemo = document.getElementById("angle-demo");
@@ -1074,12 +665,6 @@
     const ortho = document.getElementById("ortho-demo");
     if (ortho) initOrthogonalityDemo(ortho);
 
-    const rectDemo = document.getElementById("rectangle-demo");
-    if (rectDemo) initRectangleDemo(rectDemo);
-
-    const triangleDemo = document.getElementById("triangle-demo");
-    if (triangleDemo) initTriangleDemo(triangleDemo);
-
     const runner = document.getElementById("py-runner");
     if (runner) {
       initPyRunner(runner, `import numpy as np
@@ -1090,28 +675,13 @@ _trapz = getattr(np, "trapezoid", None) or np.trapz
 def inner(f, g):
     return _trapz(f * g, x)
 
-print("∫ sin(x)·sin(x) dx   =", round(inner(np.sin(x), np.sin(x)), 4))
+print("∫ 1·1 dx             =", round(inner(np.ones_like(x), np.ones_like(x)), 4), "（= 2π）")
+print("∫ sin(x)·sin(x) dx   =", round(inner(np.sin(x), np.sin(x)), 4), "（= π）")
+print("∫ cos(x)·cos(x) dx   =", round(inner(np.cos(x), np.cos(x)), 4), "（= π）")
 print("∫ sin(x)·sin(2x) dx  =", round(inner(np.sin(x), np.sin(2*x)), 4))
 print("∫ cos(2x)·cos(3x) dx =", round(inner(np.cos(2*x), np.cos(3*x)), 4))
 print("∫ sin(x)·cos(x) dx   =", round(inner(np.sin(x), np.cos(x)), 4))
-
-# 用内积求系数：f(t) = sin(3t) + 0.5·sin(5t)
-sig = np.sin(3 * x) + 0.5 * np.sin(5 * x)
-for k in (3, 5):
-    print(f"b_{k} = {inner(sig, np.sin(k * x)) / np.pi:.3f}")
-
-# 2.6/2.7 的例子：周期 T = 20 的矩形波与三角波
-t = np.linspace(0, 20, 200001)
-u = t % 20
-rect = np.where(u < 10, 7.0, 3.0)
-tri = 3 + 0.4 * np.abs(u - 10)
-
-def coeff(f, n, fn):
-    return 2 / 20 * _trapz(f * fn(n * np.pi * t / 10), t)
-
-print(f"矩形 b1={coeff(rect, 1, np.sin):.4f}，理论 {8/np.pi:.4f}")
-print(f"三角 a1={coeff(tri, 1, np.cos):.4f}，理论 {16/np.pi**2:.4f}")
-print(f"三角 b1={coeff(tri, 1, np.sin):.4f}，理论 0")`);
+print("∫ 1·cos(x) dx        =", round(inner(np.ones_like(x), np.cos(x)), 4))`);
     }
 
     // 侧边目录高亮
