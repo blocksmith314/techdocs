@@ -74,6 +74,15 @@
       <!-- ── 2.1 单位圆 ───────────────────── -->
       <h2 id="unit">2.1 单位圆与正弦波</h2>
 
+      <p>
+        在单位圆上取角度为 $\theta$ 的点，它的横、纵坐标分别是余弦和正弦：
+      </p>
+      $$(\cos\theta,\ \sin\theta)$$
+      <p>
+        如果这个点以角速度 $\omega$ 匀速旋转，即 $\theta=\omega t$，那么它的纵坐标随时间的变化就是一条正弦波：
+      </p>
+      $$x(t)=A\sin(\omega t+\varphi)$$
+
       <div class="definition">
         <p class="definition-title">定义 · 弧度</p>
         <p>
@@ -88,10 +97,12 @@
           换算关系为 $1\ \text{rad}\approx57.3^\circ$。
         </p>
         <figure class="radian-figure">
-          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的弧长等于半径">
+          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的扇形弧长等于半径">
             <circle cx="120" cy="120" r="80" class="svg-circle"></circle>
+            <path d="M120 120 L200 120 A80 80 0 0 0 163.21 52.70 Z" class="svg-sector"></path>
             <line x1="40" y1="120" x2="230" y2="120" class="svg-axis"></line>
             <line x1="120" y1="120" x2="200" y2="120" class="svg-radius"></line>
+            <line x1="120" y1="120" x2="163.21" y2="52.70" class="svg-radius"></line>
             <path d="M200 120 A80 80 0 0 0 163.21 52.70" class="svg-arc"></path>
             <path d="M144 120 A24 24 0 0 0 132.97 99.80" class="svg-angle"></path>
             <circle cx="120" cy="120" r="3" class="svg-dot"></circle>
@@ -104,15 +115,6 @@
           </figcaption>
         </figure>
       </div>
-
-      <p>
-        在单位圆上取角度为 $\theta$ 的点，它的横、纵坐标分别是余弦和正弦：
-      </p>
-      $$(\cos\theta,\ \sin\theta)$$
-      <p>
-        如果这个点以角速度 $\omega$ 匀速旋转，即 $\theta=\omega t$，那么它的纵坐标随时间的变化就是一条正弦波：
-      </p>
-      $$x(t)=A\sin(\omega t+\varphi)$$
 
       <div class="definition">
         <p class="definition-title">定义 · 相位与初相</p>

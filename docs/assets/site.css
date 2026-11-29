@@ -744,6 +744,7 @@ html[data-theme="light"] .seg button.active {
 }
 .radian-svg { width: 250px; max-width: 100%; height: auto; flex: 0 0 auto; }
 .svg-circle { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.svg-sector { fill: var(--accent); opacity: .10; stroke: none; }
 .svg-axis { stroke: var(--border); stroke-width: 1; }
 .svg-radius { stroke: var(--accent); stroke-width: 2; }
 .svg-arc { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
