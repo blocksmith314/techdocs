@@ -413,8 +413,7 @@
       $$\left\{1,\ \cos n\omega_0t,\ \sin n\omega_0t\right\}_{n=1}^{\infty}$$
       <p>
         它包含常数 $1$、所有整数倍频率的余弦和正弦，称为<strong>三角函数系</strong>
-        （trigonometric system）。如果这组函数两两正交，它就可以像第一章的基向量一样，
-        用来展开任意周期信号。
+        （trigonometric system）。这组函数是傅里叶级数的基；它的正交性下面证明。
       </p>
       <div class="callout">
         <strong>注意：</strong>这是"正交基"，但一般不是"单位正交基"。
@@ -571,74 +570,125 @@
       <h2 id="series">2.5 三角级数与傅里叶系数</h2>
       <h3>2.5.1 三角级数的定义</h3>
       <p>
-        有了正交的三角函数系，就可以把周期为 $T$ 的函数写成它们的线性组合：
+        本节取周期 $T=2\pi$，所以 $\omega_0=1$，自变量写作 $x$。
+        对常见的分段光滑周期信号，可以把它写成三角级数。
+        把常数项单独记作 $A_0$，有两种等价写法：
       </p>
-      $$f(t)=\frac{a_0}{2}+\sum_{n\ge1}(a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
+      $$\begin{aligned}
+      f(x) &= A_0+\sum_{n\ge1}(a_n\cos nx+b_n\sin nx) \\
+      &= \frac{a_0}{2}+\sum_{n\ge1}(a_n\cos nx+b_n\sin nx)
+      \end{aligned}$$
       <p>
-        这种形式的级数称为<strong>三角级数</strong>（trigonometric series）。
+        其中 $A_0=a_0/2$。两种写法都是<strong>三角级数</strong>（trigonometric series），
+        通常采用常数项为 $a_0/2$ 的形式。
         如果系数由下面的内积公式确定，它就是 $f$ 的<strong>傅里叶级数</strong>
         （Fourier series），这些系数称为<strong>傅里叶系数</strong>（Fourier coefficients）。
       </p>
+      <p>
+        如果想把常数项并入 $n=0$ 的余弦项，那么该项是
+        $\frac{a_0}{2}\cos0=\frac{a_0}{2}$，而不是 $a_0$。
+      </p>
+
       <div class="callout">
-        这里先假设级数收敛且可以逐项积分；收敛性、间断点和 Gibbs 现象留到第三章。
+        <strong>小结 · 正交展开的直觉：</strong>
+        正交就像三维空间里 $\mathbf i,\mathbf j,\mathbf k$ 互相垂直：
+        <ul>
+          <li>
+            向量：$\mathbf v=a\mathbf i+b\mathbf j+c\mathbf k$，
+            系数 = 向量与基向量的内积（投影）。
+          </li>
+          <li>
+            函数空间：周期为 $2\pi$ 的函数 $f(x)$ 是"无穷维空间里的向量"，
+            常数 $1$ 与 $\cos nx,\sin nx$ 是一组正交基；
+            三角级数就是这个函数在这组基下的展开。
+            三角函数基不是单位基，所以系数还要除以基函数的范数平方。
+          </li>
+        </ul>
       </div>
 
       <h3>2.5.2 常数项为什么写成 $a_0/2$</h3>
       <p>
         如果写成 $A_0+\sum(\cdots)$，常数项系数就是
-        $A_0=\frac{1}{T}\int_0^T f(t)\,dt$。令 $a_0=2A_0$，则
-        $a_0=\frac{2}{T}\int_0^T f(t)\,dt$。为了与 $a_n,b_n$ 的公式统一，
+        $A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$。令 $a_0=2A_0$，则
+        $a_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$。为了与 $a_n,b_n$ 的公式统一，
         常数项就写成 $a_0/2$；这是记号约定，不是数学上的特殊要求。
       </p>
 
       <h3>2.5.3 系数公式的推导</h3>
       <p>
-        先求 $a_0$。把级数两边在一个周期上积分；由 2.4 节，所有
-        $\cos n\omega_0t$、$\sin n\omega_0t$ 的积分都为 $0$：
+        下面推导系数时，先假设级数可以逐项积分。以下积分都在 $[-\pi,\pi]$ 上进行。
       </p>
-      $$\int_0^T f(t)\,dt=\frac{a_0}{2}\int_0^T1\,dt=\frac{a_0}{2}T$$
-      <p>因此</p>
-      $$a_0=\frac{2}{T}\int_0^T f(t)\,dt$$
+
+      <h4>2.5.3.1 求常数项 $a_0$</h4>
       <p>
-        再求 $a_k$。两边乘 $\cos k\omega_0t$ 后积分。正交性使 $n\neq k$ 的余弦项、
-        全部正弦项以及常数项都消失，只剩 $a_k$ 项：
+        把级数两边在一个周期上积分；由 2.4 节，所有 $\cos nx$、$\sin nx$ 的积分都为 $0$：
       </p>
       $$\begin{aligned}
-      \int_0^T f(t)\cos k\omega_0t\,dt
-      &=a_k\int_0^T\cos^2 k\omega_0t\,dt \\
-      &=a_k\cdot\frac{T}{2}
+      \int_{-\pi}^{\pi} f(x)\,dx
+      &=\frac{a_0}{2}\int_{-\pi}^{\pi}1\,dx \\
+      &=\frac{a_0}{2}\cdot2\pi=\pi a_0
+      \end{aligned}$$
+      <p>因此</p>
+      $$a_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$$
+
+      <h4>2.5.3.2 求余弦系数 $a_n$</h4>
+      <p>
+        两边乘 $\cos nx$ 后积分。正交性使除 $a_n$ 项外，其余余弦项、全部正弦项
+        以及常数项都消失，只剩 $a_n$ 项：
+      </p>
+      $$\begin{aligned}
+      \int_{-\pi}^{\pi} f(x)\cos nx\,dx
+      &=a_n\int_{-\pi}^{\pi}\cos^2 nx\,dx \\
+      &=a_n\cdot\pi
       \end{aligned}$$
       <p>于是</p>
-      $$a_k=\frac{2}{T}\int_0^T f(t)\cos k\omega_0t\,dt$$
-      <p>同理，乘 $\sin k\omega_0t$ 后积分，只剩 $b_k$ 项：</p>
+      $$a_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx$$
+
+      <h4>2.5.3.3 求正弦系数 $b_n$</h4>
+      <p>同理，两边乘 $\sin nx$ 后积分，只剩 $b_n$ 项：</p>
       $$\begin{aligned}
-      \int_0^T f(t)\sin k\omega_0t\,dt
-      &=b_k\int_0^T\sin^2 k\omega_0t\,dt \\
-      &=b_k\cdot\frac{T}{2}
+      \int_{-\pi}^{\pi} f(x)\sin nx\,dx
+      &=b_n\int_{-\pi}^{\pi}\sin^2 nx\,dx \\
+      &=b_n\cdot\pi
       \end{aligned}$$
-      $$b_k=\frac{2}{T}\int_0^T f(t)\sin k\omega_0t\,dt$$
+      <p>于是</p>
+      $$b_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx$$
+
+      <div class="callout">
+        <strong>小结 · 完整傅里叶级数：</strong>
+        由于 $f(x)$ 以 $2\pi$ 为周期，积分区间可以取任意长度为 $2\pi$ 的区间；
+        通常写成 $[-\pi,\pi]$：
+        $$\begin{aligned}
+        f(x) &= \frac{a_0}{2}+\sum_{n=1}^{\infty}(a_n\cos nx+b_n\sin nx) \\
+        a_0 &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx \\
+        a_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx \\
+        b_n &= \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx
+        \end{aligned}$$
+      </div>
 
       <h3>2.5.4 投影解释</h3>
       <p>如果借用"长度"的说法，可以定义函数的范数：</p>
       $$\|f\|=\sqrt{\langle f,f\rangle}
-      =\sqrt{\int_0^T f(t)^2\,dt}$$
+      =\sqrt{\int_{-\pi}^{\pi} f(x)^2\,dx}$$
       <p>于是基函数的范数平方就是它与自身的内积：</p>
       $$\|\phi\|^2=\langle\phi,\phi\rangle
-      =\int_0^T\phi(t)^2\,dt$$
+      =\int_{-\pi}^{\pi}\phi(x)^2\,dx$$
       <p>系数公式可以统一写成投影形式：</p>
       $$\text{系数}=\frac{\langle f,\phi\rangle}{\|\phi\|^2}$$
       <p>
         其中 $\phi$ 是对应的基函数。对常数基函数 $\phi=1$，
-        $\|\phi\|^2=T$，所以常数项系数是
-        $A_0=\frac{1}{T}\int_0^T f(t)\,dt$；定义 $a_0=2A_0$ 后得到上面的 $a_0$ 公式。
-        对 $\cos k\omega_0t$ 或 $\sin k\omega_0t$，范数平方为 <span class="nb">$T/2$，</span>
-        所以系数前面的因子是 $2/T$。
+        $\|\phi\|^2=2\pi$，所以常数项系数是
+        $A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$；定义 $a_0=2A_0$ 后得到上面的 $a_0$ 公式。
+        对 $\cos nx$ 或 $\sin nx$，范数平方为 <span class="nb">$\pi$，</span>
+        所以系数前面的因子是 $1/\pi$。
       </p>
 
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用数值积分验证正交性与系数公式。修改信号或频率后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+        用数值积分验证正交性与系数公式。下面的代码在 $[0,2\pi]$ 上积分；
+        由于周期性，这与 $[-\pi,\pi]$ 等价。修改信号或频率后按
+        <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
       <div class="py-runner" id="py-runner">
