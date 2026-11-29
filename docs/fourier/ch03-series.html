@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第三章 · 三角级数与方波展开 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="把方波展开成奇次正弦谐波，推导傅里叶系数，观察部分和逼近与 Gibbs 过冲。">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("fft-notes-theme");
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch03-series.html" class="active">第三章 三角级数</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#square">3.1 方波与奇次谐波</a>
+      <a href="#coefficients">3.2 系数推导</a>
+      <a href="#gibbs">3.3 部分和与 Gibbs</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第三章 · 三角级数</span>
+      </nav>
+      <p class="eyebrow">第三章 · CHAPTER 03</p>
+      <h1>三角级数与方波展开</h1>
+      <p class="lead">
+        第二章给出了系数公式，这一章把它真正用起来：把方波拆成一组奇次正弦谐波，
+        观察有限项部分和如何逼近它，以及跳变附近为什么总有一条消不掉的过冲。
+        这也是三角级数（trigonometric series）最直观的一次实战。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>方波是奇函数且半波对称，因此 $a_0=0$、$a_n=0$，只含奇次正弦项。</li>
+          <li>奇次系数 $b_n=\dfrac{4}{n\pi}$，谐波幅度按 $1/n$ 衰减。</li>
+          <li>部分和 $S_N$ 在跳变处收敛到中点；随着 $N$ 增大，Gibbs 过冲趋于跳变高度的 9%，不会消失。</li>
+        </ul>
+      </div>
+
+      <!-- ── 3.1 方波 ─────────────────────── -->
+      <h2 id="square">3.1 方波与奇次谐波</h2>
+      <p>
+        第二章的系数公式适用于任何周期信号。先取最容易画、也最能暴露收敛问题的信号——
+        幅值为 $\pm1$ 的方波。
+      </p>
+
+      <div class="definition">
+        <p class="definition-title">定义 · 标准方波（square wave）</p>
+        <p>
+          周期 $T=2\pi$，基频 $\omega_0=1$。在一个周期内：
+        </p>
+        $$f(t)=\begin{cases}
+        1, & 0\le t<\pi \\
+        -1, & \pi\le t<2\pi
+        \end{cases}$$
+        <p>
+          并令 $f(t+2\pi)=f(t)$。它是<strong class="nb">奇函数</strong>（odd function）
+          <span class="nb">$f(-t)=-f(t)$</span>，也满足<strong class="nb">半波对称</strong>（half-wave symmetry）
+          <span class="nb">$f(t+\pi)=-f(t)$</span>。
+          在跳变点 $t=0,\pi$ 处函数值不影响积分；傅里叶级数在这些点收敛到左右极限的中点 $0$。
+        </p>
+      </div>
+
+      <p>
+        "奇函数"意味着它的平均值为零，而且没有余弦成分；"半波对称"则会让所有偶次谐波消失。
+        下一节的积分会把这两条对称性变成具体的系数。
+      </p>
+
+      <!-- ── 3.2 系数推导 ─────────────────── -->
+      <h2 id="coefficients">3.2 系数推导</h2>
+      <p>把 $f(t)$ 代入第二章的三角级数：</p>
+      $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos nt+b_n\sin nt\right)$$
+      <p>这里 $T=2\pi$，所以 $\omega_0=2\pi/T=1$。先算直流项：</p>
+      $$\begin{aligned}
+      a_0 &= \frac{1}{\pi}\int_0^{2\pi} f(t)\,dt \\
+      &= \frac{1}{\pi}\left(\int_0^\pi 1\,dt+\int_\pi^{2\pi}(-1)\,dt\right) \\
+      &= \frac{1}{\pi}(\pi-\pi)=0
+      \end{aligned}$$
+      <p>
+        再算余弦项。$f$ 是奇函数、$\cos nt$ 是偶函数，乘积为奇函数，在一个完整周期上的积分为零：
+      </p>
+      $$a_n=\frac{1}{\pi}\int_0^{2\pi} f(t)\cos nt\,dt=0$$
+      <p>
+        正弦项不同：$f$ 与 $\sin nt$ 都是奇函数，乘积为偶函数，
+        所以整个周期的积分等于半个周期积分的两倍：
+      </p>
+      $$\begin{aligned}
+      b_n &= \frac{1}{\pi}\int_0^{2\pi} f(t)\sin nt\,dt \\
+      &= \frac{2}{\pi}\int_0^\pi \sin nt\,dt \\
+      &= \frac{2}{n\pi}\left[-\cos nt\right]_0^\pi \\
+      &= \frac{2(1-\cos n\pi)}{n\pi}
+      \end{aligned}$$
+      <p>因为 $\cos n\pi=(-1)^n$，所以</p>
+      $$b_n=\begin{cases}
+      \dfrac{4}{n\pi}, & n=1,3,5,\dots \\
+      0, & n=2,4,6,\dots
+      \end{cases}$$
+      <p>代回级数，得到方波的傅里叶展开：</p>
+      $$f(t)\sim \frac{4}{\pi}\sum_{k=0}^{\infty}\frac{\sin((2k+1)t)}{2k+1}$$
+      <p>
+        这里的 $\sim$ 表示"按傅里叶级数展开"；在跳变点，级数的和是左右极限的中点 $0$，
+        而不是 $f$ 在跳变点的某个指定取值。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>n</th><th>1</th><th>3</th><th>5</th><th>7</th><th>9</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>$b_n$</th><td>1.273</td><td>0.424</td><td>0.255</td><td>0.182</td><td>0.141</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>为什么没有偶次谐波？</strong>
+        偶次谐波 $\sin(2kt)$ 的周期是 $\pi$，在 $t\to t+\pi$ 时不变；
+        而方波满足 $f(t+\pi)=-f(t)$，会反号。两者无法匹配，所以偶次系数只能为零。
+      </div>
+
+      <!-- ── 3.3 Gibbs ─────────────────────── -->
+      <h2 id="gibbs">3.3 部分和与 Gibbs 现象</h2>
+      <p>实际计算只能取有限项。记前 $N$ 个奇次谐波（$N=1,3,5,\dots$）的部分和（partial sum）为</p>
+      $$S_N(t)=\frac{4}{\pi}\sum_{k=0}^{(N-1)/2}\frac{\sin((2k+1)t)}{2k+1}$$
+      <p>例如 $N=7$ 时：</p>
+      $$\begin{aligned}
+      S_7(t)=\frac{4}{\pi}\Bigl(&\sin t+\frac{\sin 3t}{3} \\
+      &+\frac{\sin 5t}{5}+\frac{\sin 7t}{7}\Bigr)
+      \end{aligned}$$
+      <p>
+        下面的演示把方波、部分和与幅度谱（amplitude spectrum）放在一起。拖动 $N$ 只叠加奇次谐波，
+        观察波形如何逐步逼近方波；勾选"显示各次谐波"可以看每一项的贡献。
+      </p>
+
+      <div class="demo-card" id="square-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 方波的部分和与频谱</span>
+          <div class="demo-head-actions">
+            <label class="toggle-row">
+              <input type="checkbox" data-ctrl="showHarmonics">
+              显示各次谐波
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" data-ctrl="showPeak" checked>
+              标记峰值
+            </label>
+            <button class="btn-mini square-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>谐波上限 N</span>
+            <input type="range" min="1" max="31" step="2" value="7" data-ctrl="N" aria-label="最高谐波次数 N">
+            <output data-out="N">7</output>
+          </label>
+        </div>
+        <canvas id="square-canvas" role="img" aria-label="方波与它的傅里叶部分和曲线，跳变附近显示 Gibbs 过冲"></canvas>
+        <canvas id="square-spectrum" role="img" aria-label="方波各奇次谐波的幅度谱，柱高按 4 除以 nπ 衰减"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>谐波项数</span><b data-stat="terms">—</b></div>
+            <div><span>最高谐波 n</span><b data-stat="maxn">—</b></div>
+            <div><span>峰值 max S_N</span><b data-stat="peak">—</b></div>
+            <div><span>峰值 − 1</span><b data-stat="overshoot">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          试一试：把 N 从 1 拖到 31，观察波形如何贴近方波、跳变处的过冲如何变窄，
+          而峰值始终趋近约 1.179（跳变高度 2 的 8.95%）；勾选“显示各次谐波”可以看每一项的贡献。
+          频谱中高亮的柱子是当前已叠加的谐波。
+        </p>
+      </div>
+
+      <p>
+        数值上，$N=7$ 时峰值约为 $1.184$，$N=15$ 时约为 $1.180$，$N=31$ 时约为 $1.179$；
+        随着 $N$ 增大，峰值趋近 $1.17898$。过冲并没有消失，只是被压缩到跳变点附近更窄的范围内。
+      </p>
+
+      <div class="callout">
+        <strong>Gibbs 现象（Gibbs phenomenon）：</strong>
+        方波在跳变点处不连续，傅里叶级数不可能一致收敛。
+        当 $N$ 较大时，跳变附近会出现约 9% 跳变高度的过冲；
+        增加 $N$ 只会让过冲更窄，峰值最终稳定在约 $1.179$，而不会消失。
+        这是用有限项逼近不连续信号时必须接受的代价。
+      </div>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用数值积分核对系数公式，再计算不同 $N$ 的峰值。修改代码后按
+        <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 从对称性说明 a₀ = aₙ = 0，并解释偶数 n 时 bₙ = 0</summary>
+        <div class="answer">
+          方波是奇函数，平均值为 0，所以 $a_0=0$；
+          $f(t)\cos nt$ 是奇函数，在一个完整周期上积分为 0，所以 $a_n=0$。
+          又因为 $f(t+\pi)=-f(t)$，而偶次谐波 $\sin(2kt)$ 在 $t+\pi$ 处不变号，
+          两者乘积在相邻半周期上正好相反，积分抵消，故 $b_{2k}=0$。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 若方波幅值改为 ±A，系数与 Gibbs 峰值如何变化？</summary>
+        <div class="answer">
+          信号变为 $A f(t)$，由线性性，所有系数都乘以 $A$：
+          $b_n=\dfrac{4A}{n\pi}$（$n$ 为奇数）。
+          跳变高度变为 $2A$，过冲约为跳变高度的 $8.95\%$，即约 $0.179A$；
+          因此峰值约为 $1.179A$，仍然不会随项数增加而消失。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 笔记本中的矩形波：周期 20，高电平 7、低电平 3，写出展开式</summary>
+        <div class="answer">
+          把它写成"直流 + 幅值为 2 的方波"：$f(t)=5+2s(t)$，
+          其中 $s(t)$ 在 $0\le t<10$ 时为 $1$，在 $10\le t<20$ 时为 $-1$。
+          标准方波的奇次系数是 $4/(n\pi)$，所以
+          $$f(t)=5+\frac{8}{\pi}\sum_{k=0}^{\infty}\frac{\sin\left(\frac{(2k+1)\pi t}{10}\right)}{2k+1}.$$
+          这正是笔记本中 $T=20$、高低电平 7/3 的矩形波展开式。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>欧拉公式与复指数</b>
+        <p>把正弦和余弦合并成旋转的复指数，进入复数形式的傅里叶变换。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第三章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initSquareDemo } from "../assets/square-wave-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const demo = document.getElementById("square-demo");
+    if (demo) initSquareDemo(demo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+T = 2 * np.pi
+t = np.linspace(0, T, 200001)
+
+def square(t):
+    return np.where((t % T) < np.pi, 1.0, -1.0)
+
+def trapz(y, x):
+    return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+
+print("n   b_n 数值   b_n 公式")
+for n in range(1, 8):
+    b = trapz(square(t) * np.sin(n * t), t) / np.pi
+    b = 0.0 if abs(b) < 1e-12 else b
+    exact = 4 / (n * np.pi) if n % 2 else 0.0
+    print(f"{n:<2d}  {b:9.4f}  {exact:9.4f}")
+
+a0 = trapz(square(t), t) / np.pi
+a1 = trapz(square(t) * np.cos(t), t) / np.pi
+print(f"a0={a0:.4f}, a1={a1:.4f}")
+
+for N in (1, 3, 7, 15, 31):
+    s = sum((4 / (k * np.pi)) * np.sin(k * t) for k in range(1, N + 1, 2))
+    print(f"N={N:2d}: 峰值={s.max():.4f}, 峰值-1={s.max()-1:.4f}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of tocLinks) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  </script>
+
+</body>
+</html>

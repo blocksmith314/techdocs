@@ -12,7 +12,7 @@
       var t = localStorage.getItem("fft-notes-theme");
       document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
     } catch (e) {
-      document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.theme = "light";
     }
   })();
 </script>
@@ -39,7 +39,7 @@
       曲线和动画在浏览器里实时绘制，示例代码可以在页面里直接运行——
       不需要安装任何东西，也不需要后端。
     </p>
-    <p class="meta"><span class="dot-ok"></span>第一、二章已上线 · 后续章节持续更新</p>
+    <p class="meta"><span class="dot-ok"></span>第一至三章已上线 · 后续章节持续更新</p>
   </section>
 
   <main class="chapters">
@@ -53,16 +53,16 @@
     <a class="chapter-card ready" href="./ch02-trig.html">
       <span class="kicker">第 2 章 · 可阅读</span>
       <h2>三角函数与角速度</h2>
-      <p>单位圆与旋转动画、角速度、三角函数系的正交性——为傅里叶级数准备"基向量"。含两个交互演示与可运行 Python 实验。</p>
+      <p>单位圆与旋转动画、角速度、三角函数系的正交性——为傅里叶级数准备"基向量"。含三个交互演示与可运行 Python 实验。</p>
       <span class="go">开始阅读 →</span>
     </a>
 
-    <div class="chapter-card locked">
-      <span class="kicker">第 3 章 · 筹备中</span>
+    <a class="chapter-card ready" href="./ch03-series.html">
+      <span class="kicker">第 3 章 · 可阅读</span>
       <h2>三角级数与方波展开</h2>
-      <p>用 n 项谐波逼近矩形波，观察频谱与 Gibbs 现象。</p>
-      <span class="go">即将上线</span>
-    </div>
+      <p>把方波拆成奇次正弦谐波，推导系数并观察部分和逼近与 Gibbs 过冲。含交互演示与可运行的 Python 实验。</p>
+      <span class="go">开始阅读 →</span>
+    </a>
 
     <div class="chapter-card locked">
       <span class="kicker">第 4 章 · 筹备中</span>
