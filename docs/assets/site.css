@@ -668,6 +668,8 @@ html[data-theme="light"] .next-chapter {
   display: block;
   border-top: 1px solid var(--border);
 }
+.formula-left .katex-display,
+.formula-left .katex-display > .katex { text-align: left; }
 @media (max-width: 900px) {
   #rotation-canvas { height: 400px; }
   #spectrum-canvas { height: 170px; }

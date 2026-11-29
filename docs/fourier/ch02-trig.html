@@ -43,6 +43,7 @@
       <a href="#identities">2.3 常用三角公式</a>
       <a href="#orthogonality">2.4 三角函数系与正交性</a>
       <a href="#series">2.5 三角级数与傅里叶系数</a>
+      <a href="#rectangle">2.6 矩形波展开</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -666,22 +667,148 @@
         \end{aligned}$$
       </div>
 
-      <h3>2.5.4 投影解释</h3>
-      <p>如果借用"长度"的说法，可以定义函数的范数：</p>
-      $$\|f\|=\sqrt{\langle f,f\rangle}
-      =\sqrt{\int_{-\pi}^{\pi} f(x)^2\,dx}$$
-      <p>于是基函数的范数平方就是它与自身的内积：</p>
-      $$\|\phi\|^2=\langle\phi,\phi\rangle
-      =\int_{-\pi}^{\pi}\phi(x)^2\,dx$$
-      <p>系数公式可以统一写成投影形式：</p>
-      $$\text{系数}=\frac{\langle f,\phi\rangle}{\|\phi\|^2}$$
+      <h3>2.5.4 推广到周期为 $2L$ 的函数</h3>
       <p>
-        其中 $\phi$ 是对应的基函数。对常数基函数 $\phi=1$，
-        $\|\phi\|^2=2\pi$，所以常数项系数是
-        $A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$；定义 $a_0=2A_0$ 后得到上面的 $a_0$ 公式。
-        对 $\cos nx$ 或 $\sin nx$，范数平方为 <span class="nb">$\pi$，</span>
-        所以系数前面的因子是 $1/\pi$。
+        前面的公式是周期 $2\pi$ 的特例。若函数以 $2L$ 为周期，即
+        $f(x)=f(x+2L)$，基频变为 $\pi/L$，展开式为：
       </p>
+      $$\begin{aligned}
+      f(x) &= \frac{a_0}{2} \\
+      &\quad+\sum_{n=1}^{\infty}\Bigl[
+      a_n\cos\left(\frac{n\pi x}{L}\right) \\
+      &\qquad+b_n\sin\left(\frac{n\pi x}{L}\right)\Bigr]
+      \end{aligned}$$
+      <p>系数分别为：</p>
+      $$\begin{aligned}
+      a_0 &= \frac{1}{L}\int_{-L}^{L} f(x)\,dx \\
+      a_n &= \frac{1}{L}\int_{-L}^{L} f(x)
+      \cos\left(\frac{n\pi x}{L}\right)dx \\
+      b_n &= \frac{1}{L}\int_{-L}^{L} f(x)
+      \sin\left(\frac{n\pi x}{L}\right)dx
+      \end{aligned}$$
+
+      <p>
+        在工程中，时间通常从 $0$ 开始。记周期 $T=2L$，则
+        $\omega=\frac{\pi}{L}=\frac{2\pi}{T}$。换成时间变量 $t$：
+      </p>
+      $$\begin{aligned}
+      f(t) &= \frac{a_0}{2} \\
+      &\quad+\sum_{n=1}^{\infty}\left[
+      a_n\cos n\omega t+b_n\sin n\omega t\right]
+      \end{aligned}$$
+      $$\begin{aligned}
+      a_0 &= \frac{2}{T}\int_0^T f(t)\,dt \\
+      a_n &= \frac{2}{T}\int_0^T f(t)\cos n\omega t\,dt \\
+      b_n &= \frac{2}{T}\int_0^T f(t)\sin n\omega t\,dt
+      \end{aligned}$$
+      <p>
+        当 $L=\pi$（即 $T=2\pi$）时，$\omega=1$，就回到 2.5.1 的形式。
+      </p>
+
+      <h3>2.5.5 几何意义：系数就是投影</h3>
+      <p>
+        回到有限维向量视角：若 $\mathbf e_i$ 是一组正交基，$\mathbf v$ 可以记为
+              $$\qquad \mathbf v=\sum_i c_i\mathbf e_i$$
+        它在 $\mathbf e_i$ 方向上的系数是
+      </p>
+      $$c_i=\frac{\langle\mathbf v,\mathbf e_i\rangle}
+      {\langle\mathbf e_i,\mathbf e_i\rangle} $$
+      <p>
+        如果基向量是单位向量，分母为 $1$，系数就直接是内积；
+        三角函数基不是单位基，所以分母不能省略。
+      </p>
+      <p>把向量换成函数、点积换成积分，就得到同样的展开：</p>
+      $$f(x)=\sum_i c_i\phi_i(x),
+      \qquad c_i=\frac{\langle f,\phi_i\rangle}
+      {\langle\phi_i,\phi_i\rangle}$$
+      <p>对 $T=2\pi$ 的三组基函数分别计算分母：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>基函数 $\phi$</th><th>$\langle\phi,\phi\rangle$</th><th>系数</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$1$</td><td>$2\pi$</td>
+              <td>$A_0=\frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx$</td>
+            </tr>
+            <tr>
+              <td>$\cos nx$</td><td>$\pi$</td>
+              <td>$a_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx$</td>
+            </tr>
+            <tr>
+              <td>$\sin nx$</td><td>$\pi$</td>
+              <td>$b_n=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        注意：级数里的常数项是 $a_0/2$，所以表中的常数系数是
+        $A_0=a_0/2$。于是
+        $a_0=2A_0=\frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx$，
+        这正是 2.5.3 得到的公式。
+      </p>
+
+      <!-- ── 2.6 矩形波 ───────────────────── -->
+      <div class="formula-left">
+      <h2 id="rectangle">2.6 矩形波展开例</h2>
+      <p>
+        把 2.5.4 的公式用到一个具体矩形波上。设周期 $T=20$：
+        前 $10$ 个单位取 $7$，后 $10$ 个单位取 $3$，即占空比 $50\%$：
+      </p>
+      $$f(t)=\begin{cases}
+      7, & 0\le t<10 \\
+      3, & 10\le t<20
+      \end{cases}$$
+      <p>且满足周期性条件 $f(t+20)=f(t)$。</p>
+      <p>基频为 $\omega=2\pi/T=\pi/10$。先算常数项：</p>
+      $$\begin{aligned}
+      a_0 &= \frac{2}{T}\int_0^T f(t)\,dt \\
+      &= \frac{1}{10}\left(\int_0^{10}7\,dt+\int_{10}^{20}3\,dt\right) \\
+      &= \frac{1}{10}(70+30)=10
+      \end{aligned}$$
+      <p>所以级数的常数项是 $a_0/2=5$。</p>
+
+      <p>再算余弦系数。把两个半区间的积分合在一起：</p>
+      $$\begin{aligned}
+      a_n &= \frac{2}{T}\int_0^T f(t)\cos n\omega t\,dt \\
+      &= \frac{1}{10}\Bigl(
+      7\int_0^{10}\cos\frac{n\pi t}{10}\,dt
+      +3\int_{10}^{20}\cos\frac{n\pi t}{10}\,dt\Bigr) \\
+      &= \frac{1}{10}\Bigl[
+      \frac{70}{n\pi}\sin\frac{n\pi t}{10}\Big|_0^{10}
+      +\frac{30}{n\pi}\sin\frac{n\pi t}{10}\Big|_{10}^{20}\Bigr] \\
+      &= \frac{1}{10}\Bigl[
+      \frac{70}{n\pi}(\sin n\pi-\sin0)
+      +\frac{30}{n\pi}(\sin2n\pi-\sin n\pi)\Bigr]=0
+      \end{aligned}$$
+
+      <p>最后算正弦系数。同样把两个半区间的积分合在一起：</p>
+      $$\begin{aligned}
+      b_n &= \frac{2}{T}\int_0^T f(t)\sin n\omega t\,dt \\
+      &= \frac{1}{10}\Bigl(
+      7\int_0^{10}\sin\frac{n\pi t}{10}\,dt
+      +3\int_{10}^{20}\sin\frac{n\pi t}{10}\,dt\Bigr) \\
+      &= \frac{1}{10}\Bigl[
+      -\frac{70}{n\pi}\cos\frac{n\pi t}{10}\Big|_0^{10}
+      -\frac{30}{n\pi}\cos\frac{n\pi t}{10}\Big|_{10}^{20}\Bigr] \\
+      &= \frac{1}{10}\Bigl[
+      -\frac{70}{n\pi}(\cos n\pi-1)
+      -\frac{30}{n\pi}(1-\cos n\pi)\Bigr] \\
+      &= \frac{4(1-\cos n\pi)}{n\pi}
+      \end{aligned}$$
+      <p>
+        因为 $\cos n\pi=(-1)^n$：$n$ 为偶数时 $b_n=0$；
+        $n$ 为奇数时 $b_n=8/(n\pi)$。
+      </p>
+      <p>最终</p>
+      $$f(t)=5+\sum_{n=1,3,5,\dots}\frac{8}{n\pi}
+      \sin\left(\frac{n\pi t}{10}\right)$$
+      <p>
+        这个例子只含奇次谐波；第三章会用它的部分和观察逼近过程和 Gibbs 现象。
+      </p>
+      </div>
 
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
