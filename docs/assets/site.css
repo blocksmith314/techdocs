@@ -656,10 +656,12 @@ html[data-theme="light"] .next-chapter {
   border-top: 1px solid var(--border);
 }
 #ortho-canvas { width: 100%; height: 380px; display: block; }
+#angle-canvas { width: 100%; height: 440px; display: block; }
 @media (max-width: 900px) {
   #rotation-canvas { height: 400px; }
   #spectrum-canvas { height: 170px; }
   #ortho-canvas { height: 340px; }
+  #angle-canvas { height: 380px; }
   .demo-controls.controls-3 { grid-template-columns: 1fr; }
   .demo-controls.controls-3 .ctrl-row {
     grid-template-columns: 64px minmax(0, 1fr) 76px;
@@ -719,7 +721,8 @@ html[data-theme="light"] .seg button.active {
 }
 
 /* ── 定义框与弧度图示 ── */
-.definition {
+.definition,
+.proof-block {
   margin: 20px 0;
   padding: 16px 18px;
   border: 1px solid var(--border);
@@ -733,7 +736,10 @@ html[data-theme="light"] .seg button.active {
   letter-spacing: 1px;
   color: var(--accent);
 }
-.definition p { margin: 8px 0; }
+.definition p,
+.proof-block p { margin: 8px 0; }
+.proof-block > h3:first-child { margin: 0 0 10px; }
+.nb { white-space: nowrap; }
 
 .radian-figure {
   margin: 14px 0 4px;
@@ -759,6 +765,31 @@ html[data-theme="light"] .seg button.active {
   line-height: 1.7;
 }
 
-html[data-theme="light"] .definition {
+/* ── 三角公式证明图示 ── */
+.proof-figure {
+  margin: 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.proof-svg { width: 300px; max-width: 100%; height: auto; flex: 0 0 auto; }
+.proof-figure figcaption {
+  flex: 1 1 190px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.svg-ray { stroke: var(--accent); stroke-width: 2; }
+.svg-vec2 { stroke: var(--accent2); stroke-width: 2; }
+.svg-arrow-u { fill: var(--accent); stroke: none; }
+.svg-arrow-v { fill: var(--accent2); stroke: none; }
+.svg-label.accent2 { fill: var(--accent2); }
+.svg-perp { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.svg-dash { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
+.svg-right-angle { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+
+html[data-theme="light"] .definition,
+html[data-theme="light"] .proof-block {
   background: rgba(14, 116, 144, .05);
 }

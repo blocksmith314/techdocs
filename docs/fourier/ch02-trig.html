@@ -78,70 +78,38 @@
         在单位圆上取角度为 $\theta$ 的点，它的横、纵坐标分别是余弦和正弦：
       </p>
       $$(\cos\theta,\ \sin\theta)$$
+
+      <div class="demo-card" id="angle-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 角度、坐标与垂线</span>
+          <button class="btn-mini angle-reset" type="button">重置</button>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>角度 θ</span>
+            <input type="range" min="0" max="360" step="1" value="40" data-ctrl="theta" aria-label="角度（度）">
+            <output data-out="theta">40°</output>
+          </label>
+        </div>
+        <canvas id="angle-canvas" role="img" aria-label="单位圆上可拖动的点，显示角度、坐标以及到两条坐标轴的垂线"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>角度 θ</span><b data-stat="deg">—</b></div>
+            <div><span>弧度</span><b data-stat="rad">—</b></div>
+            <div><span>横坐标 x = cos θ</span><b data-stat="x">—</b></div>
+            <div><span>纵坐标 y = sin θ</span><b data-stat="y">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          拖动圆上的点（或使用角度滑块）：θ 是相对 x 轴正方向的角；
+          点的坐标是 $(\cos\theta,\ \sin\theta)$，两条虚线分别是它在 y 轴与 x 轴上的垂线（投影）。
+        </p>
+      </div>
+
       <p>
         如果这个点以角速度 $\omega$ 匀速旋转，即 $\theta=\omega t$，那么它的纵坐标随时间的变化就是一条正弦波：
       </p>
       $$x(t)=A\sin(\omega t+\varphi)$$
-
-      <div class="definition">
-        <p class="definition-title">定义 · 弧度</p>
-        <p>
-          在半径为 $r$ 的圆上，圆心角 $\theta$ 所对的弧长为 $s$。
-          $\theta$ 的<strong>弧度数</strong>定义为弧长与半径之比：
-        </p>
-        $$\theta=\frac{s}{r}\ \text{(rad)}$$
-        <p>
-          $\theta$ 仍然表示角度本身，"弧度"只是它的单位；弧度数是一个无量纲的比值（长度 ÷ 长度）。
-          当弧长恰好等于半径（$s=r$）时，圆心角就是 <strong>1 弧度</strong>。
-          整圈弧长是 $2\pi r$，所以一整圈等于 $2\pi$ 弧度，即 $360^\circ$；
-          换算关系为 $1\ \text{rad}\approx57.3^\circ$。
-        </p>
-        <figure class="radian-figure">
-          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的扇形弧长等于半径">
-            <circle cx="120" cy="120" r="80" class="svg-circle"></circle>
-            <path d="M120 120 L200 120 A80 80 0 0 0 163.21 52.70 Z" class="svg-sector"></path>
-            <line x1="40" y1="120" x2="230" y2="120" class="svg-axis"></line>
-            <line x1="120" y1="120" x2="200" y2="120" class="svg-radius"></line>
-            <line x1="120" y1="120" x2="163.21" y2="52.70" class="svg-radius"></line>
-            <path d="M200 120 A80 80 0 0 0 163.21 52.70" class="svg-arc"></path>
-            <path d="M144 120 A24 24 0 0 0 132.97 99.80" class="svg-angle"></path>
-            <circle cx="120" cy="120" r="3" class="svg-dot"></circle>
-            <text x="156" y="113" class="svg-label">r</text>
-            <text x="148" y="94" class="svg-label">1 rad</text>
-            <text x="203" y="72" class="svg-label accent">s = r</text>
-          </svg>
-          <figcaption>
-            1 弧度：弧长 $s$ 恰好等于半径 $r$。整圈弧长为 $2\pi r$，因此一整圈是 $2\pi$ 弧度（约 6.283），即 $360^\circ$。
-          </figcaption>
-        </figure>
-      </div>
-
-      <div class="definition">
-        <p class="definition-title">定义 · 相位与初相</p>
-        <p>
-          正弦波 $x(t)=A\sin(\omega t+\varphi)$ 中，括号内的整个角度称为<strong>相位</strong>（phase）：
-        </p>
-        $$\Phi(t)=\omega t+\varphi\ \text{(rad)}$$
-        <p>
-          相位是角度量，通常用弧度（rad）表示，也可以换算成度（°）；严格来说，弧度是无量纲的导出单位，
-          "rad"只是标注采用的角度制。计算时要保证 $\omega$ 与 $\varphi$ 的单位一致——
-          $\omega$ 用 rad/s 时，$\varphi$ 也必须是弧度，例如 $\pi/2\ \text{rad}=90^\circ$。
-        </p>
-        <p>
-          $t=0$ 时的相位就是<strong>初相</strong> $\varphi$。相位决定波形此刻处于一个周期中的哪个位置：
-          $\Phi=0$ 在零点，$\Phi=\pi/2$ 在波峰，$\Phi=\pi$ 回到零点，$\Phi=3\pi/2$ 在波谷。
-          对两个同频信号，相位差 $\Delta\Phi=\varphi_1-\varphi_2$ 不随时间改变，对应的时间平移为 $\Delta t=\Delta\varphi/\omega$。
-        </p>
-        <p>
-          例子：$\sin(\omega t+\pi/2)=\cos(\omega t)$——初相加 $\pi/2$，正弦就变成了余弦。
-          下方演示中的 $\theta$ 表示成分 1 的相位（叠加模式下成分 2 的相位记为 $\theta_2$）；暂停后拖动圆上的点，改变的就是相位。
-        </p>
-      </div>
-
-      <div class="callout">
-        <strong>与频域的联系：</strong>傅里叶变换得到的 $F(\mu)$ 是复数——模长 $|F(\mu)|$ 给出该频率分量的幅度，
-        辐角 $\arg F(\mu)$ 给出它的相位。相位决定各频率分量在叠加时如何对齐。
-      </div>
 
       <p>
         其中 $A$ 是振幅。下面的演示把"圆上的点"和"它生成的正弦波"画在一起：
@@ -218,6 +186,66 @@
         </p>
       </div>
 
+      <div class="definition">
+        <p class="definition-title">定义 · 弧度</p>
+        <p>
+          在半径为 $r$ 的圆上，圆心角 $\theta$ 所对的弧长为 $s$。
+          $\theta$ 的<strong>弧度数</strong>定义为弧长与半径之比：
+        </p>
+        $$\theta=\frac{s}{r}\ \text{(rad)}$$
+        <p>
+          $\theta$ 仍然表示角度本身，"弧度"只是它的单位；弧度数是一个无量纲的比值（长度 ÷ 长度）。
+          当弧长恰好等于半径（$s=r$）时，圆心角就是 <strong>1 弧度</strong>。
+          整圈弧长是 $2\pi r$，所以一整圈等于 $2\pi$ 弧度，即 $360^\circ$；
+          换算关系为 $1\ \text{rad}\approx57.3^\circ$。
+        </p>
+        <figure class="radian-figure">
+          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的扇形弧长等于半径">
+            <circle cx="120" cy="120" r="80" class="svg-circle"></circle>
+            <path d="M120 120 L200 120 A80 80 0 0 0 163.21 52.70 Z" class="svg-sector"></path>
+            <line x1="40" y1="120" x2="230" y2="120" class="svg-axis"></line>
+            <line x1="120" y1="120" x2="200" y2="120" class="svg-radius"></line>
+            <line x1="120" y1="120" x2="163.21" y2="52.70" class="svg-radius"></line>
+            <path d="M200 120 A80 80 0 0 0 163.21 52.70" class="svg-arc"></path>
+            <path d="M144 120 A24 24 0 0 0 132.97 99.80" class="svg-angle"></path>
+            <circle cx="120" cy="120" r="3" class="svg-dot"></circle>
+            <text x="156" y="113" class="svg-label">r</text>
+            <text x="148" y="94" class="svg-label">1 rad</text>
+            <text x="203" y="72" class="svg-label accent">s = r</text>
+          </svg>
+          <figcaption>
+            1 弧度：弧长 $s$ 恰好等于半径 $r$。整圈弧长为 $2\pi r$，因此一整圈是 $2\pi$ 弧度（约 6.283），即 $360^\circ$。
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="definition">
+        <p class="definition-title">定义 · 相位与初相</p>
+        <p>
+          正弦波 $x(t)=A\sin(\omega t+\varphi)$ 中，括号内的整个角度称为<strong>相位</strong>（phase）：
+        </p>
+        $$\Phi(t)=\omega t+\varphi\ \text{(rad)}$$
+        <p>
+          相位是角度量，通常用弧度（rad）表示，也可以换算成度（°）；严格来说，弧度是无量纲的导出单位，
+          "rad"只是标注采用的角度制。计算时要保证 $\omega$ 与 $\varphi$ 的单位一致——
+          $\omega$ 用 rad/s 时，$\varphi$ 也必须是弧度，例如 $\pi/2\ \text{rad}=90^\circ$。
+        </p>
+        <p>
+          $t=0$ 时的相位就是<strong>初相</strong> $\varphi$。相位决定波形此刻处于一个周期中的哪个位置：
+          $\Phi=0$ 在零点，$\Phi=\pi/2$ 在波峰，$\Phi=\pi$ 回到零点，$\Phi=3\pi/2$ 在波谷。
+          对两个同频信号，相位差 $\Delta\Phi=\varphi_1-\varphi_2$ 不随时间改变，对应的时间平移为 $\Delta t=\Delta\varphi/\omega$。
+        </p>
+        <p>
+          例子：$\sin(\omega t+\pi/2)=\cos(\omega t)$——初相加 $\pi/2$，正弦就变成了余弦。
+          演示中的 $\theta$ 表示成分 1 的相位（叠加模式下成分 2 的相位记为 $\theta_2$）；暂停后拖动圆上的点，改变的就是相位。
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>与频域的联系：</strong>傅里叶变换得到的 $F(\mu)$ 是复数——模长 $|F(\mu)|$ 给出该频率分量的幅度，
+        辐角 $\arg F(\mu)$ 给出它的相位。相位决定各频率分量在叠加时如何对齐。
+      </div>
+
       <!-- ── 2.2 角速度与频率 ─────────────── -->
       <h2 id="angular">2.2 角速度与频率</h2>
       <p>
@@ -237,16 +265,126 @@
       <!-- ── 2.3 三角公式 ─────────────────── -->
       <h2 id="identities">2.3 常用三角公式</h2>
       <p>和差角公式是所有三角恒等式的源头：</p>
-      $$\sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta$$
-      $$\cos(\alpha\pm\beta)=\cos\alpha\cos\beta\mp\sin\alpha\sin\beta$$
+      $$\begin{aligned}
+      \sin(\alpha\pm\beta) &= \sin\alpha\cos\beta\pm\cos\alpha\sin\beta \\
+      \cos(\alpha\pm\beta) &= \cos\alpha\cos\beta\mp\sin\alpha\sin\beta
+      \end{aligned}$$
+
+      <div class="proof-block">
+        <h3>2.3.1 方法一：几何法证明 sin(α+β)</h3>
+        <p>
+          在单位圆上，取角度为 $\alpha$ 的射线 $OA$，以及角度为 $\alpha+\beta$ 的点 $P$。
+          从 $P$ 向 $OA$ 作垂线，垂足记为 $R$：
+        </p>
+        <figure class="proof-figure">
+          <svg class="proof-svg" viewBox="0 0 320 300" role="img" aria-label="单位圆中角度 α 与 α+β 的几何关系，P 到 OA 的垂足为 R">
+            <circle cx="150" cy="170" r="110" class="svg-circle"></circle>
+            <line x1="20" y1="170" x2="295" y2="170" class="svg-axis"></line>
+            <line x1="150" y1="25" x2="150" y2="290" class="svg-axis"></line>
+            <line x1="150" y1="170" x2="240.11" y2="106.91" class="svg-radius"></line>
+            <line x1="150" y1="170" x2="196.49" y2="70.30" class="svg-radius"></line>
+            <line x1="150" y1="170" x2="86.90" y2="79.90" class="svg-vec2"></line>
+            <path d="M240.11 106.91 L234.16 115.92 L229.55 109.29 Z" class="svg-arrow-u"></path>
+            <path d="M86.90 79.90 L95.90 85.79 L89.40 90.37 Z" class="svg-arrow-v"></path>
+            <path d="M159.83 163.11 L152.94 153.28 L143.11 160.17" class="svg-right-angle"></path>
+            <line x1="196.49" y1="70.30" x2="228.04" y2="115.36" class="svg-perp"></line>
+            <line x1="196.49" y1="70.30" x2="196.49" y2="170" class="svg-dash"></line>
+            <line x1="228.04" y1="115.36" x2="150" y2="115.36" class="svg-dash"></line>
+            <line x1="196.49" y1="70.30" x2="150" y2="70.30" class="svg-dash"></line>
+            <path d="M219.85 121.10 L214.11 112.90 L222.31 107.17" class="svg-right-angle"></path>
+            <path d="M186 170 A36 36 0 0 0 179.49 149.35" class="svg-angle"></path>
+            <path d="M192.60 140.17 A52 52 0 0 0 171.98 122.88" class="svg-angle"></path>
+            <circle cx="150" cy="170" r="2.6" class="svg-dot"></circle>
+            <circle cx="196.49" cy="70.30" r="4" class="svg-dot"></circle>
+            <circle cx="228.04" cy="115.36" r="3.2" class="svg-dot"></circle>
+            <text x="204" y="64" class="svg-label">P</text>
+            <text x="234" y="119" class="svg-label">R</text>
+            <text x="236" y="97" class="svg-label">A</text>
+            <text x="136" y="186" class="svg-label">O</text>
+            <text x="208" y="154" class="svg-label">α</text>
+            <text x="186" y="124" class="svg-label">β</text>
+            <text x="250" y="113" class="svg-label accent">u</text>
+            <text x="70" y="74" class="svg-label accent2">v</text>
+          </svg>
+          <figcaption>
+            从 $P$ 向 $OA$ 作垂线：$OR=\cos\beta$、$RP=\sin\beta$；
+            $P$ 的纵坐标由 $R$ 的高度与 $RP$ 的纵向分量相加得到。
+            $u$ 沿 $OA$ 方向，$v$ 与 $u$ 垂直、指向 $P$ 一侧，二者都是单位向量（图中长度为 1，端点落在圆上）。
+          </figcaption>
+        </figure>
+        <p>
+          因为 $OP=1$、$\angle AOP=\beta$，所以 $OR=\cos\beta$、$RP=\sin\beta$。
+          记 $OA$ 方向的单位向量为 $u=(\cos\alpha,\ \sin\alpha)$，
+          与它垂直且指向 $P$ 一侧的单位向量为 <span class="nb">$v=(-\sin\alpha,\ \cos\alpha)$，</span>
+          把点 $R$、$P$ 与它们从 $O$ 出发的位置向量 $\overrightarrow{OR}$、$\overrightarrow{OP}$ 等同看待，则
+        </p>
+        $$\begin{aligned}
+        \overrightarrow{OR} &= \cos\beta\cdot u \\
+        \overrightarrow{OP} &= \overrightarrow{OR}+\sin\beta\cdot v
+        \end{aligned}$$
+        <p>
+          代入 $u=(\cos\alpha,\ \sin\alpha)$、$v=(-\sin\alpha,\ \cos\alpha)$，两条位置向量的坐标分别为：
+        </p>
+        $$\begin{aligned}
+        \overrightarrow{OR} &= \cos\beta\,(\cos\alpha,\ \sin\alpha) \\
+        &= (\cos\alpha\cos\beta,\ \sin\alpha\cos\beta) \\
+        \overrightarrow{OP} &= \overrightarrow{OR}+\sin\beta\cdot v \\
+        &= \overrightarrow{OR} + (-\sin\alpha\sin\beta, \\
+        &\qquad \cos\alpha\sin\beta) \\
+        &= (\cos\alpha\cos\beta,\ \sin\alpha\cos\beta) \\
+        &\quad + (-\sin\alpha\sin\beta,\ \cos\alpha\sin\beta) \\
+        &= (\cos\alpha\cos\beta-\sin\alpha\sin\beta, \\
+        &\qquad \sin\alpha\cos\beta+\cos\alpha\sin\beta)
+        \end{aligned}$$
+        <p>
+          而 $P$ 是单位圆上角度为 $\alpha+\beta$ 的点，其坐标应为
+        </p>
+        $$\overrightarrow{OP}=(\cos(\alpha+\beta),\ \sin(\alpha+\beta))$$
+        <p>比较两式的纵坐标与横坐标，分别得到</p>
+        $$\begin{aligned}
+        \sin(\alpha+\beta) &= \sin\alpha\cos\beta+\cos\alpha\sin\beta \\
+        \cos(\alpha+\beta) &= \cos\alpha\cos\beta-\sin\alpha\sin\beta
+        \end{aligned}$$
+      </div>
+
+      <div class="proof-block">
+        <h3>2.3.2 方法二：欧拉公式证明 sin(α+β)</h3>
+        <p>
+          由欧拉公式 $e^{i\theta}=\cos\theta+i\sin\theta$（第四章会详细讨论），
+          把 $e^{i(\alpha+\beta)}$ 拆成两个复指数相乘：
+        </p>
+        $$\begin{aligned}
+        e^{i(\alpha+\beta)} &= e^{i\alpha}e^{i\beta} \\
+        &= (\cos\alpha+i\sin\alpha)\cdot \\
+        &\quad (\cos\beta+i\sin\beta) \\
+        &= (\cos\alpha\cos\beta-\sin\alpha\sin\beta) \\
+        &\quad + i(\sin\alpha\cos\beta+\cos\alpha\sin\beta)
+        \end{aligned}$$
+        <p>左边按欧拉公式展开，比较两边的实部与虚部，得到</p>
+        $$\begin{aligned}
+        \sin(\alpha+\beta) &= \sin\alpha\cos\beta+\cos\alpha\sin\beta \\
+        \cos(\alpha+\beta) &= \cos\alpha\cos\beta-\sin\alpha\sin\beta
+        \end{aligned}$$
+      </div>
+
+      <div class="callout">
+        两种方法得到同一结论：几何法只用长度与投影，欧拉法把三角恒等式转化为复数乘法。
+        后者在傅里叶分析中更常用，因为复指数处理相位平移最方便。
+      </div>
+
       <p>令 $\beta=\alpha$ 得到二倍角公式：</p>
-      $$\sin 2\alpha=2\sin\alpha\cos\alpha,\qquad \cos 2\alpha=\cos^2\alpha-\sin^2\alpha$$
+      $$\begin{aligned}
+      \sin 2\alpha &= 2\sin\alpha\cos\alpha \\
+      \cos 2\alpha &= \cos^2\alpha-\sin^2\alpha
+      \end{aligned}$$
       <p>
         对傅里叶级数最重要的，是把"乘积"化成"和差"的<strong>积化和差</strong>公式：
       </p>
-      $$\sin\alpha\sin\beta=\tfrac12\left[\cos(\alpha-\beta)-\cos(\alpha+\beta)\right]$$
-      $$\cos\alpha\cos\beta=\tfrac12\left[\cos(\alpha-\beta)+\cos(\alpha+\beta)\right]$$
-      $$\sin\alpha\cos\beta=\tfrac12\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]$$
+      $$\begin{aligned}
+      \sin\alpha\sin\beta &= \tfrac12\left[\cos(\alpha-\beta)-\cos(\alpha+\beta)\right] \\
+      \cos\alpha\cos\beta &= \tfrac12\left[\cos(\alpha-\beta)+\cos(\alpha+\beta)\right] \\
+      \sin\alpha\cos\beta &= \tfrac12\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]
+      \end{aligned}$$
       <div class="callout">
         这三条是下一节证明正交性的全部工具：两个三角函数的乘积会变成两个不同频率的余弦（或正弦），
         而它们在一个完整周期上的积分都是 0——正好互相抵消。
@@ -430,7 +568,11 @@
   <script type="module">
     import { initRotationDemo } from "../assets/rotation-demo.js";
     import { initOrthogonalityDemo } from "../assets/orthogonality-demo.js";
+    import { initAngleDemo } from "../assets/angle-coord-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
+
+    const angleDemo = document.getElementById("angle-demo");
+    if (angleDemo) initAngleDemo(angleDemo);
 
     const rotation = document.getElementById("rotation-demo");
     if (rotation) initRotationDemo(rotation);
