@@ -41,8 +41,8 @@
       <a href="#unit">2.1 单位圆与正弦波</a>
       <a href="#angular">2.2 角速度与频率</a>
       <a href="#identities">2.3 常用三角公式</a>
-      <a href="#orthogonality">2.4 三角函数系正交性</a>
-      <a href="#series">2.5 三角级数的系数</a>
+      <a href="#orthogonality">2.4 三角函数系与正交性</a>
+      <a href="#series">2.5 三角级数与傅里叶系数</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -390,41 +390,139 @@
         而它们在一个完整周期上的积分都是 0——正好互相抵消。
       </div>
 
-      <!-- ── 2.4 正交性 ───────────────────── -->
-      <h2 id="orthogonality">2.4 三角函数系的正交性</h2>
+      <!-- ── 2.4 三角函数系 ───────────────── -->
+      <h2 id="orthogonality">2.4 三角函数系与正交性</h2>
       <p>
-        把函数也当作"向量"，就可以定义内积（函数在一个周期上的乘积积分）：
+        到这里，三角函数一直以"波形"的身份出现。现在换一个视角：
+        把它们看成一组函数基向量，先定义函数的内积，再检查它们是否两两正交。
       </p>
-      $$\langle f,g\rangle=\int_{0}^{T} f(t)\,g(t)\,dt$$
+
+      <h3>2.4.1 从向量到函数：内积与正交</h3>
       <p>
-        三角函数的奇妙之处在于：不同频率的基函数之间，内积恰好为 0。取基频
-        $\omega_0=2\pi/T$：
+        第一章用点积衡量两个向量的夹角和投影。对周期为 $T$ 的函数，
+        把"逐项相乘再求和"换成"相乘再积分"，就得到函数的内积：
       </p>
+      $$\langle f,g\rangle=\int_0^T f(t)g(t)\,dt$$
+      <p>
+        如果 $\langle f,g\rangle=0$，就说 $f$ 与 $g$ <strong>正交</strong>（orthogonal）。
+        这和第一章"点积为 0 则垂直"是同一个思想，只是把向量换成了函数。
+      </p>
+
+      <h3>2.4.2 三角函数系</h3>
+      <p>取基频 $\omega_0=2\pi/T$，考虑下面这组函数：</p>
+      $$\left\{1,\ \cos n\omega_0t,\ \sin n\omega_0t\right\}_{n=1}^{\infty}$$
+      <p>
+        它包含常数 $1$、所有整数倍频率的余弦和正弦，称为<strong>三角函数系</strong>
+        （trigonometric system）。如果这组函数两两正交，它就可以像第一章的基向量一样，
+        用来展开任意周期信号。
+      </p>
+      <div class="callout">
+        <strong>注意：</strong>这是"正交基"，但一般不是"单位正交基"。
+        每个基函数与自身的内积一般不等于 $1$；下一步推导系数时，分母会出现它们的内积。
+      </div>
+
+      <h3>2.4.3 正交性证明</h3>
+      <p>
+        下面逐条证明。核心工具是 2.3 节的积化和差公式；$n=m$ 的情况则用倍角公式。
+        以下默认 $n,m\ge1$。
+      </p>
+
+      <p><strong>（1）常数与余弦、正弦正交。</strong> 在一个完整周期上：</p>
+      $$\begin{aligned}
+      \int_0^T \cos n\omega_0t\,dt &=0 \\
+      \int_0^T \sin n\omega_0t\,dt &=0
+      \end{aligned}$$
+      <p>所以 $\langle1,\cos n\omega_0t\rangle=\langle1,\sin n\omega_0t\rangle=0$。</p>
+
+      <p><strong>（2）余弦与余弦。</strong> 先写出积化和差，令 $\theta=\omega_0t$：</p>
+      $$\begin{aligned}
+      \cos n\theta\cos m\theta
+      &=\frac12\cos((n-m)\theta) \\
+      &\quad+\frac12\cos((n+m)\theta)
+      \end{aligned}$$
+      <p>
+        <strong>当 $n\neq m$ 时：</strong> 右边两项都是完整周期上的余弦，积分为 $0$，所以
+        $\langle\cos n\omega_0t,\cos m\omega_0t\rangle=0$。
+      </p>
+      <p><strong>当 $n=m$ 时：</strong> 用倍角公式 $\cos^2 n\theta=(1+\cos2n\theta)/2$：</p>
+      $$\begin{aligned}
+      \int_0^T \cos^2 n\omega_0t\,dt
+      &=\frac12\int_0^T 1\,dt \\
+      &\quad+\frac12\int_0^T\cos(2n\omega_0t)\,dt \\
+      &=\frac{T}{2}+0
+      \end{aligned}$$
+      <p>因此 $\langle\cos n\omega_0t,\cos n\omega_0t\rangle=T/2$。</p>
+
+      <p><strong>（3）正弦与正弦。</strong> 同样先写出积化和差：</p>
+      $$\begin{aligned}
+      \sin n\theta\sin m\theta
+      &=\frac12\cos((n-m)\theta) \\
+      &\quad-\frac12\cos((n+m)\theta)
+      \end{aligned}$$
+      <p>
+        <strong>当 $n\neq m$ 时：</strong> 右边两个余弦在完整周期上的积分都为 $0$，所以
+        $\langle\sin n\omega_0t,\sin m\omega_0t\rangle=0$。
+      </p>
+      <p><strong>当 $n=m$ 时：</strong> 用 $\sin^2 n\theta=(1-\cos2n\theta)/2$：</p>
+      $$\begin{aligned}
+      \int_0^T \sin^2 n\omega_0t\,dt
+      &=\frac12\int_0^T 1\,dt \\
+      &\quad-\frac12\int_0^T\cos(2n\omega_0t)\,dt \\
+      &=\frac{T}{2}
+      \end{aligned}$$
+      <p>因此 $\langle\sin n\omega_0t,\sin n\omega_0t\rangle=T/2$。</p>
+
+      <p><strong>（4）正弦与余弦。</strong> 积化和差给出：</p>
+      $$\begin{aligned}
+      \sin n\theta\cos m\theta
+      &=\frac12\sin((n+m)\theta) \\
+      &\quad+\frac12\sin((n-m)\theta)
+      \end{aligned}$$
+      <p>
+        <strong>当 $n\neq m$ 时：</strong> 两项都是完整周期上的正弦，积分都为 $0$，所以
+        $\langle\sin n\omega_0t,\cos m\omega_0t\rangle=0$。
+      </p>
+      <p>
+        <strong>当 $n=m$ 时：</strong> 第二项为 $\sin0=0$，第一项
+        $\sin(2n\theta)$ 在完整周期上的积分也为 $0$，所以内积仍为 $0$。
+      </p>
+      <p>因此，无论 $n,m$ 是否相等，正弦与余弦总是正交。</p>
+
+      <p>把结论汇总成表：</p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr><th>内积</th><th>结果</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td>$\int_0^T \cos n\omega_0 t \cos m\omega_0 t\,dt$</td>
-              <td>$T/2$（$n=m\neq0$）；$0$（$n\neq m$）</td>
-            </tr>
-            <tr>
-              <td>$\int_0^T \sin n\omega_0 t \sin m\omega_0 t\,dt$</td>
-              <td>$T/2$（$n=m\neq0$）；$0$（$n\neq m$）</td>
-            </tr>
-            <tr>
-              <td>$\int_0^T \sin n\omega_0 t \cos m\omega_0 t\,dt$</td>
-              <td>$0$（任意 $n,m$）</td>
-            </tr>
-            <tr>
-              <td>$\int_0^T 1\cdot\cos n\omega_0 t\,dt$，$\int_0^T 1\cdot\sin n\omega_0 t\,dt$</td>
-              <td>$0$（$n\neq0$）</td>
-            </tr>
+            <tr><td>$\langle 1,1\rangle$</td><td>$T$</td></tr>
+            <tr><td>$\langle\cos n\omega_0t,\cos m\omega_0t\rangle$</td><td>$T/2$（$n=m$）；$0$（$n\neq m$）</td></tr>
+            <tr><td>$\langle\sin n\omega_0t,\sin m\omega_0t\rangle$</td><td>$T/2$（$n=m$）；$0$（$n\neq m$）</td></tr>
+            <tr><td>$\langle\sin n\omega_0t,\cos m\omega_0t\rangle$</td><td>$0$（任意 $n,m$）</td></tr>
+            <tr><td>$\langle1,\cos n\omega_0t\rangle$、$\langle1,\sin n\omega_0t\rangle$</td><td>$0$（$n\ge1$）</td></tr>
           </tbody>
         </table>
       </div>
+
+      <div class="callout">
+        <strong>小结 · 正交性与自身内积：</strong>
+        <ul>
+          <li>不同频率的 $\sin$ 与 $\sin$，内积为 $0$。</li>
+          <li>不同频率的 $\cos$ 与 $\cos$，内积为 $0$。</li>
+          <li>$\sin$ 与 $\cos$ 即使频率相同，内积也为 $0$。</li>
+          <li>常数 $1$ 与所有非零频率的 $\sin$、$\cos$ 都正交。</li>
+          <li>同一基函数与自身的内积是常数：
+            $$\begin{aligned}
+            \langle1,1\rangle &= T, \\
+            \langle\cos n\omega_0t,\cos n\omega_0t\rangle &= \frac{T}{2}, \\
+            \langle\sin n\omega_0t,\sin n\omega_0t\rangle &= \frac{T}{2}.
+            \end{aligned}$$
+          </li>
+        </ul>
+        <p>这些常数不是"归一化值"，而是未归一化基函数的自身内积；把基函数除以各自的长度后，才会变成单位正交基。</p>
+      </div>
+
+      <h3>2.4.4 几何解释与演示</h3>
       <p>
         下面选两个频率 $m,n$，看它们的乘积曲线——正负面积如何互相抵消：
       </p>
@@ -470,27 +568,77 @@
       </div>
 
       <!-- ── 2.5 三角级数 ─────────────────── -->
-      <h2 id="series">2.5 三角级数的系数</h2>
+      <h2 id="series">2.5 三角级数与傅里叶系数</h2>
+      <h3>2.5.1 三角级数的定义</h3>
       <p>
-        有了正交基，就可以把任意周期为 $T$ 的信号展开成三角级数：
+        有了正交的三角函数系，就可以把周期为 $T$ 的函数写成它们的线性组合：
       </p>
-      $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos n\omega_0 t+b_n\sin n\omega_0 t\right)$$
-      <p>两边分别与 $\cos n\omega_0 t$、$\sin n\omega_0 t$ 做内积，利用正交性消去其他项，就得到系数公式：</p>
-      $$a_0=\frac{2}{T}\int_{0}^{T} f(t)\,dt$$
-      $$\begin{aligned}
-      a_n &= \frac{2}{T}\int_{0}^{T} f(t)\cos n\omega_0 t\,dt \\
-      b_n &= \frac{2}{T}\int_{0}^{T} f(t)\sin n\omega_0 t\,dt
-      \end{aligned}$$
+      $$f(t)=\frac{a_0}{2}+\sum_{n\ge1}(a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
       <p>
-        分母里的 $T/2$ 不是凭空出现的——它正是基函数自身的内积
-        $\langle\cos n\omega_0 t,\cos n\omega_0 t\rangle$。换成向量语言：
-        系数 = 内积 ÷ 基向量的模长平方，就是投影公式的分子分母。
+        这种形式的级数称为<strong>三角级数</strong>（trigonometric series）。
+        如果系数由下面的内积公式确定，它就是 $f$ 的<strong>傅里叶级数</strong>
+        （Fourier series），这些系数称为<strong>傅里叶系数</strong>（Fourier coefficients）。
+      </p>
+      <div class="callout">
+        这里先假设级数收敛且可以逐项积分；收敛性、间断点和 Gibbs 现象留到第三章。
+      </div>
+
+      <h3>2.5.2 常数项为什么写成 $a_0/2$</h3>
+      <p>
+        如果写成 $A_0+\sum(\cdots)$，常数项系数就是
+        $A_0=\frac{1}{T}\int_0^T f(t)\,dt$。令 $a_0=2A_0$，则
+        $a_0=\frac{2}{T}\int_0^T f(t)\,dt$。为了与 $a_n,b_n$ 的公式统一，
+        常数项就写成 $a_0/2$；这是记号约定，不是数学上的特殊要求。
+      </p>
+
+      <h3>2.5.3 系数公式的推导</h3>
+      <p>
+        先求 $a_0$。把级数两边在一个周期上积分；由 2.4 节，所有
+        $\cos n\omega_0t$、$\sin n\omega_0t$ 的积分都为 $0$：
+      </p>
+      $$\int_0^T f(t)\,dt=\frac{a_0}{2}\int_0^T1\,dt=\frac{a_0}{2}T$$
+      <p>因此</p>
+      $$a_0=\frac{2}{T}\int_0^T f(t)\,dt$$
+      <p>
+        再求 $a_k$。两边乘 $\cos k\omega_0t$ 后积分。正交性使 $n\neq k$ 的余弦项、
+        全部正弦项以及常数项都消失，只剩 $a_k$ 项：
+      </p>
+      $$\begin{aligned}
+      \int_0^T f(t)\cos k\omega_0t\,dt
+      &=a_k\int_0^T\cos^2 k\omega_0t\,dt \\
+      &=a_k\cdot\frac{T}{2}
+      \end{aligned}$$
+      <p>于是</p>
+      $$a_k=\frac{2}{T}\int_0^T f(t)\cos k\omega_0t\,dt$$
+      <p>同理，乘 $\sin k\omega_0t$ 后积分，只剩 $b_k$ 项：</p>
+      $$\begin{aligned}
+      \int_0^T f(t)\sin k\omega_0t\,dt
+      &=b_k\int_0^T\sin^2 k\omega_0t\,dt \\
+      &=b_k\cdot\frac{T}{2}
+      \end{aligned}$$
+      $$b_k=\frac{2}{T}\int_0^T f(t)\sin k\omega_0t\,dt$$
+
+      <h3>2.5.4 投影解释</h3>
+      <p>如果借用"长度"的说法，可以定义函数的范数：</p>
+      $$\|f\|=\sqrt{\langle f,f\rangle}
+      =\sqrt{\int_0^T f(t)^2\,dt}$$
+      <p>于是基函数的范数平方就是它与自身的内积：</p>
+      $$\|\phi\|^2=\langle\phi,\phi\rangle
+      =\int_0^T\phi(t)^2\,dt$$
+      <p>系数公式可以统一写成投影形式：</p>
+      $$\text{系数}=\frac{\langle f,\phi\rangle}{\|\phi\|^2}$$
+      <p>
+        其中 $\phi$ 是对应的基函数。对常数基函数 $\phi=1$，
+        $\|\phi\|^2=T$，所以常数项系数是
+        $A_0=\frac{1}{T}\int_0^T f(t)\,dt$；定义 $a_0=2A_0$ 后得到上面的 $a_0$ 公式。
+        对 $\cos k\omega_0t$ 或 $\sin k\omega_0t$，范数平方为 <span class="nb">$T/2$，</span>
+        所以系数前面的因子是 $2/T$。
       </p>
 
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用数值积分验证上面的结论。修改 $m,n$ 或信号表达式后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+        用数值积分验证正交性与系数公式。修改信号或频率后按 <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
       <div class="py-runner" id="py-runner">
