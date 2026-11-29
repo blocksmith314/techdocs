@@ -668,6 +668,13 @@ html[data-theme="light"] .next-chapter {
   display: block;
   border-top: 1px solid var(--border);
 }
+#triangle-canvas { width: 100%; height: 440px; display: block; }
+#triangle-spectrum {
+  width: 100%;
+  height: 190px;
+  display: block;
+  border-top: 1px solid var(--border);
+}
 #square-canvas { width: 100%; height: 460px; display: block; }
 #square-spectrum {
   width: 100%;
@@ -682,6 +689,8 @@ html[data-theme="light"] .next-chapter {
   #angle-canvas { height: 380px; }
   #rect-canvas { height: 360px; }
   #rect-spectrum { height: 160px; }
+  #triangle-canvas { height: 360px; }
+  #triangle-spectrum { height: 160px; }
   #square-canvas { height: 380px; }
   #square-spectrum { height: 160px; }
   .demo-controls.controls-3 { grid-template-columns: 1fr; }
