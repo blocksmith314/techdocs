@@ -227,7 +227,10 @@ export function initOrthogonalityDemo(root) {
   for (const b of btns) {
     b.addEventListener("click", () => {
       mode = b.dataset.mode;
-      for (const x of btns) x.classList.toggle("active", x === b);
+      for (const x of btns) {
+        x.classList.toggle("active", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      }
       resizeAndRender();
     });
   }

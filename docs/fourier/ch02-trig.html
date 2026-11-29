@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>第二章 · 三角函数与角速度 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="从单位圆理解正弦波，用内积理解三角函数系的正交性——傅里叶级数的基向量。">
+<meta name="description" content="从单位圆理解正弦波，用内积理解三角函数系的正交性，推导傅里叶系数并展开矩形波与三角波。">
 <script>
   (function () {
     try {
@@ -60,16 +60,16 @@
       <p class="eyebrow">第二章 · CHAPTER 02</p>
       <h1>三角函数与角速度</h1>
       <p class="lead">
-        傅里叶级数把信号拆成一组正弦和余弦。这一章先弄清两件事：
-        正弦波不过是"圆周运动的投影"，而不同频率的三角函数彼此<strong>正交</strong>——
-        正是后者让"求系数"变成了第一章里的投影。
+        傅里叶级数把信号拆成一组正弦和余弦。这一章先说明正弦波是"圆周运动的投影"，
+        再证明不同频率的三角函数彼此<strong>正交</strong>；正是正交性让"求系数"变成了第一章里的投影，
+        最后用它展开矩形波和三角波。
       </p>
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
           <li>单位圆上角度 $\theta$ 的纵坐标就是 $\sin\theta$；$\theta=\omega t$ 让点匀速旋转，投影即正弦波。</li>
           <li>角速度与频率的关系：$\omega=2\pi f$，周期 $T=1/f$。</li>
-          <li>三角函数系正交：不同频率的 $\sin$、$\cos$ 内积为 0；求傅里叶系数 = 做内积投影。</li>
+          <li>三角函数系正交，所以傅里叶系数就是信号在基函数上的投影；奇偶性决定用正弦还是余弦，波形越光滑系数衰减越快（矩形波 $1/n$，三角波 $1/n^2$）。</li>
         </ul>
       </div>
 
@@ -114,7 +114,7 @@
       $$x(t)=A\sin(\omega t+\varphi)$$
 
       <p>
-        其中 $A$ 是振幅。下面的演示把"圆上的点"和"它生成的正弦波"画在一起：
+        其中 $A$ 是振幅，$x(t)$ 表示信号本身（不是点的横坐标）。下面的演示把"圆上的点"和"它生成的正弦波"画在一起：
       </p>
 
       <div class="demo-card" id="rotation-demo">
@@ -262,6 +262,7 @@
         <strong>和傅里叶变换的联系：</strong>傅里叶变换里常见的两种写法
         $e^{-j\omega t}$ 和 $e^{-j2\pi\mu t}$ 描述的是同一个东西——
         $\omega$ 是角频率（rad/s），$\mu$ 是线性频率（Hz），二者相差一个 $2\pi$。
+        本书用 $j$ 表示虚数单位。
       </div>
 
       <!-- ── 2.3 三角公式 ─────────────────── -->
@@ -352,15 +353,15 @@
       <div class="proof-block">
         <h3>2.3.2 方法二：欧拉公式证明 sin(α+β)</h3>
         <p>
-          由欧拉公式 $e^{i\theta}=\cos\theta+i\sin\theta$（第四章会详细讨论），
-          把 $e^{i(\alpha+\beta)}$ 拆成两个复指数相乘：
+          由欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$（第四章会详细讨论），
+          把 $e^{j(\alpha+\beta)}$ 拆成两个复指数相乘：
         </p>
         $$\begin{aligned}
-        e^{i(\alpha+\beta)} &= e^{i\alpha}e^{i\beta} \\
-        &= (\cos\alpha+i\sin\alpha)\cdot \\
-        &\quad (\cos\beta+i\sin\beta) \\
+        e^{j(\alpha+\beta)} &= e^{j\alpha}e^{j\beta} \\
+        &= (\cos\alpha+j\sin\alpha)\cdot \\
+        &\quad (\cos\beta+j\sin\beta) \\
         &= (\cos\alpha\cos\beta-\sin\alpha\sin\beta) \\
-        &\quad + i(\sin\alpha\cos\beta+\cos\alpha\sin\beta)
+        &\quad + j(\sin\alpha\cos\beta+\cos\alpha\sin\beta)
         \end{aligned}$$
         <p>左边按欧拉公式展开，比较两边的实部与虚部，得到</p>
         $$\begin{aligned}
@@ -532,9 +533,9 @@
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 内积与正负面积</span>
           <div class="seg" role="group" aria-label="函数组合">
-            <button type="button" data-mode="ss" class="active">sin·sin</button>
-            <button type="button" data-mode="cc">cos·cos</button>
-            <button type="button" data-mode="sc">sin·cos</button>
+            <button type="button" data-mode="ss" class="active" aria-pressed="true">sin·sin</button>
+            <button type="button" data-mode="cc" aria-pressed="false">cos·cos</button>
+            <button type="button" data-mode="sc" aria-pressed="false">sin·cos</button>
           </div>
         </div>
         <div class="demo-controls">
@@ -559,7 +560,8 @@
         </div>
         <p class="demo-note">
           曲线是 $f\cdot g$，绿色/红色区域分别是正、负面积。$m\neq n$ 时正负面积恰好抵消，内积为 0——这就是"正交"。
-          把 $n$ 拖到与 $m$ 相同，内积会变成 $\pi$（基函数自身的内积）。
+          在 sin·sin 或 cos·cos 模式下，把 $n$ 拖到与 $m$ 相同，内积会变成 $\pi$（基函数自身的内积）；
+          sin·cos 模式则无论 $n,m$ 是否相同，内积始终为 0。
         </p>
       </div>
 
@@ -707,10 +709,10 @@
 
       <h3>2.5.5 几何意义：系数就是投影</h3>
       <p>
-        回到有限维向量视角：若 $\mathbf e_i$ 是一组正交基，$\mathbf v$ 可以记为
-              $$\qquad \mathbf v=\sum_i c_i\mathbf e_i$$
-        它在 $\mathbf e_i$ 方向上的系数是
+        回到有限维向量视角：若 $\mathbf e_i$ 是一组正交基，$\mathbf v$ 可以表示为
       </p>
+      $$\mathbf v=\sum_i c_i\mathbf e_i$$
+      <p>它在 $\mathbf e_i$ 方向上的系数是</p>
       $$c_i=\frac{\langle\mathbf v,\mathbf e_i\rangle}
       {\langle\mathbf e_i,\mathbf e_i\rangle} $$
       <p>
@@ -754,7 +756,7 @@
       <h2 id="rectangle">2.6 矩形波展开例</h2>
       <p>
         把 2.5.4 的公式用到一个具体矩形波上。设周期 $T=20$：
-        前 $10$ 个单位取 $7$，后 $10$ 个单位取 $3$，即占空比 $50\%$：
+        前 $10$ 个时间单位取 $7$，后 $10$ 个时间单位取 $3$，即占空比 $50\%$：
       </p>
       $$f(t)=\begin{cases}
       7, & 0\le t<10 \\
@@ -837,13 +839,13 @@
             <div><span>谐波项数</span><b data-stat="terms">—</b></div>
             <div><span>最高谐波 n</span><b data-stat="maxn">—</b></div>
             <div><span>峰值 max S_N</span><b data-stat="peak">—</b></div>
-            <div><span>峰值 − 7</span><b data-stat="overshoot">—</b></div>
+            <div><span>过冲（峰值 − 7）</span><b data-stat="overshoot">—</b></div>
           </div>
         </div>
         <p class="demo-note">
           试一试：把 N 从 1 拖到 31，观察叠加波形如何逼近矩形波；
           勾选“显示各次谐波”可以看每一项的贡献，频谱中高亮的柱子是当前已叠加的谐波。
-          跳变附近的过冲不会消失，峰值趋近 7.358，而不是完全贴合高电平 7。
+          跳变附近的过冲不会消失，峰值趋近 7.358（过冲约 0.358），而不是完全贴合高电平 7。
         </p>
       </div>
 
@@ -975,8 +977,8 @@
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用数值积分验证正交性与系数公式。下面的代码在 $[0,2\pi]$ 上积分；
-        由于周期性，这与 $[-\pi,\pi]$ 等价。修改信号或频率后按
+        用数值积分验证正交性与系数公式。前半段在 $[0,2\pi]$ 上验证正交性和内积求系数；
+        后半段在 $[0,20]$ 上核对 2.6、2.7 的矩形波与三角波系数。修改代码后按
         <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
@@ -1006,7 +1008,7 @@
       </details>
 
       <details class="exercise">
-        <summary>练习 2 · 用积化和差证明 ∫₀^{2π} sin 3x · sin 5x dx = 0</summary>
+        <summary>练习 2 · 用积化和差证明 $\int_0^{2\pi}\sin 3x\sin 5x\,dx=0$</summary>
         <div class="answer">
           由积化和差：$\sin3x\sin5x=\tfrac12[\cos(3x-5x)-\cos(3x+5x)]=\tfrac12[\cos2x-\cos8x]$。
           而 $\cos2x$、$\cos8x$ 在 $[0,2\pi]$ 上的积分都为 0，所以整个积分为 0——两个不同频率的正弦正交。
@@ -1014,18 +1016,18 @@
       </details>
 
       <details class="exercise">
-        <summary>练习 3 · f(t) = sin 3t + 0.5 sin 5t 的 b₃、b₅ 是多少？</summary>
+        <summary>练习 3 · 矩形波和三角波的系数分别按什么速度衰减？为什么三角波没有 Gibbs 过冲？</summary>
         <div class="answer">
-          利用内积公式 $b_n=\frac{1}{\pi}\int_0^{2\pi} f(t)\sin nt\,dt$（这里 $T=2\pi$）：
-          $b_3=1$，$b_5=0.5$。页面上的 Python 实验正是这样验证的——
-          信号由哪几个频率组成，对应系数就会"亮"出来。
+          矩形波有跳变，$b_n\sim 1/n$；三角波连续，$a_n\sim 1/n^2$。
+          衰减越快，部分和收敛越快；三角波没有跳变，级数一致收敛，所以不会出现 Gibbs 过冲。
+          在演示中把 $N$ 拖到 31：矩形波的峰值仍高于 7（过冲不会消失），三角波的最大误差已降到约 0.025。
         </div>
       </details>
 
       <a class="next-chapter" href="./ch03-series.html">
         <span class="kicker">下一章 · 可阅读</span>
         <b>三角级数与方波展开 →</b>
-        <p>把本章的系数公式用到矩形波上，用 n 项谐波逐步逼近它，观察 Gibbs 现象。</p>
+        <p>本章已经用矩形波和三角波演示过展开；第三章回到标准 ±1 方波，重点定量分析部分和的收敛与 Gibbs 过冲（约跳变高度的 9%）。</p>
       </a>
     </article>
   </div>
@@ -1083,7 +1085,7 @@
       initPyRunner(runner, `import numpy as np
 
 x = np.linspace(0, 2 * np.pi, 200001)
-_trapz = getattr(np, "trapezoid", np.trapz)
+_trapz = getattr(np, "trapezoid", None) or np.trapz
 
 def inner(f, g):
     return _trapz(f * g, x)
@@ -1093,15 +1095,23 @@ print("∫ sin(x)·sin(2x) dx  =", round(inner(np.sin(x), np.sin(2*x)), 4))
 print("∫ cos(2x)·cos(3x) dx =", round(inner(np.cos(2*x), np.cos(3*x)), 4))
 print("∫ sin(x)·cos(x) dx   =", round(inner(np.sin(x), np.cos(x)), 4))
 
-# 角速度与周期
-f = 0.5
-print(f"f={f} Hz → ω={2*np.pi*f:.3f} rad/s, T={1/f:.2f} s")
-
 # 用内积求系数：f(t) = sin(3t) + 0.5·sin(5t)
 sig = np.sin(3 * x) + 0.5 * np.sin(5 * x)
 for k in (3, 5):
-    b_k = inner(sig, np.sin(k * x)) / np.pi
-    print(f"b_{k} = {b_k:.3f}")`);
+    print(f"b_{k} = {inner(sig, np.sin(k * x)) / np.pi:.3f}")
+
+# 2.6/2.7 的例子：周期 T = 20 的矩形波与三角波
+t = np.linspace(0, 20, 200001)
+u = t % 20
+rect = np.where(u < 10, 7.0, 3.0)
+tri = 3 + 0.4 * np.abs(u - 10)
+
+def coeff(f, n, fn):
+    return 2 / 20 * _trapz(f * fn(n * np.pi * t / 10), t)
+
+print(f"矩形 b1={coeff(rect, 1, np.sin):.4f}，理论 {8/np.pi:.4f}")
+print(f"三角 a1={coeff(tri, 1, np.cos):.4f}，理论 {16/np.pi**2:.4f}")
+print(f"三角 b1={coeff(tri, 1, np.sin):.4f}，理论 0")`);
     }
 
     // 侧边目录高亮

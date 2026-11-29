@@ -148,6 +148,8 @@ article hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
   padding: 2px 0;
   overflow-x: auto;
   overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 .katex { font-size: 1.05em; }
 
@@ -823,4 +825,9 @@ html[data-theme="light"] .seg button.active {
 html[data-theme="light"] .definition,
 html[data-theme="light"] .proof-block {
   background: rgba(14, 116, 144, .05);
+}
+
+@media (max-width: 720px) {
+  .definition,
+  .proof-block { padding: 14px; }
 }
