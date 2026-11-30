@@ -558,15 +558,107 @@
 
       <!-- ── 3.4.3 Gibbs ───────────────────── -->
       <h3 id="gibbs">3.4.3 部分和与 Gibbs 现象</h3>
-      <p>实际计算只能取有限项。记前 $N$ 个奇次谐波（$N=1,3,5,\dots$）的部分和（partial sum）为</p>
+      <div class="callout">
+        <strong>Gibbs 现象（Gibbs phenomenon）：</strong>
+        方波在跳变点处不连续，傅里叶级数不可能一致收敛。
+        用有限项部分和逼近时，跳变附近会出现约 9% 跳变高度的过冲；
+        增加项数只会让过冲更窄，峰值最终稳定在约 $1.179$，而不会消失。
+        这是用有限项逼近不连续信号时必须接受的代价。
+      </div>
+
+      <p>先写出部分和。实际计算只能取有限项，记前 $N$ 个奇次谐波（$N=1,3,5,\dots$）的部分和（partial sum）为</p>
       $$S_N(t)=\frac{4}{\pi}\sum_{k=0}^{(N-1)/2}\frac{\sin((2k+1)t)}{2k+1}$$
-      <p>例如 $N=7$ 时：</p>
+      <p>
+        $S_N(t)$ 是一个函数；下表列出它在整个周期上的峰值（也就是过冲的最高点）：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N</th>
+              <th>峰值 ($\max (S_N)$)</th>
+              <th>过冲量（$\max(S_N-1)$）</th>
+              <th>占比（过冲量/2）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>1.2732</td><td>0.2732</td><td>13.66%</td></tr>
+            <tr><td>3</td><td>1.2004</td><td>0.2004</td><td>10.02%</td></tr>
+            <tr><td>5</td><td>1.1884</td><td>0.1884</td><td>9.42%</td></tr>
+            <tr><td>7</td><td>1.1842</td><td>0.1842</td><td>9.21%</td></tr>
+            <tr><td>15</td><td>1.1803</td><td>0.1803</td><td>9.02%</td></tr>
+            <tr><td>31</td><td>1.1793</td><td>0.1793</td><td>8.97%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        随着 $N$ 增大，峰值从 $1.2732$ 下降到 $1.1793$，趋近 $1.17898$；
+        占比从 13.66% 降到 8.97%，趋近 8.95%。
+        过冲没有消失，只是被压缩到跳变点附近更窄的范围内。
+      </p>
+
+      <p>
+        <strong>为什么恰好是 8.95%？</strong>
+      </p>
+      <p>
+        可以从部分和的第一个极大值算出来。
+        为方便推导，记 $M$ 为项数，把部分和写成
+      </p>
+      $$S_M(x)=\frac{4}{\pi}\sum_{k=1}^{M}
+      \frac{\sin((2k-1)x)}{2k-1}$$
+      <p>
+        前面 $S_N$ 里的 $N$ 是最高谐波；这里 $M$ 是项数，
+        $M=(N+1)/2$，两者在 $M\to\infty$ 时等价。
+      </p>
+      <p>先找跳变点附近的第一个极大值，对 $x$ 求导：</p>
       $$\begin{aligned}
-      S_7(t)=\frac{4}{\pi}\Bigl(&\sin t+\frac{\sin 3t}{3} \\
-      &+\frac{\sin 5t}{5}+\frac{\sin 7t}{7}\Bigr)
+      S_M'(x)
+      &=\frac{4}{\pi}\sum_{k=1}^{M}\cos((2k-1)x) \\
+      &=\frac{4}{\pi}\cdot\frac{\sin(2Mx)}{2\sin x} \\
+      &=\frac{2\sin(2Mx)}{\pi\sin x}
       \end{aligned}$$
       <p>
-        下面的演示把方波、部分和与幅度谱（amplitude spectrum）放在一起。拖动 $N$ 只叠加奇次谐波，
+        在 $x>0$ 且靠近 $0$ 的一侧，第一个零点出现在
+        $\sin(2Mx)=0$，即 $x_M=\pi/(2M)$；导数在这里由正变负，
+        所以它是第一个极大值点。
+      </p>
+      <p>
+        把 $x_M$ 代入，并令 $t_k=(2k-1)x_M$、$\Delta t=\pi/M=2x_M$：
+      </p>
+      $$\begin{aligned}
+      S_M(x_M)
+      &=\frac{4}{\pi}\sum_{k=1}^{M}
+      \frac{\sin((2k-1)x_M)}{2k-1} \\
+      &=\frac{4}{\pi}\sum_{k=1}^{M}
+      \frac{\sin t_k}{t_k}\,x_M
+      \end{aligned}$$
+      <p>
+        括号里的求和是 $\frac12\int_0^\pi \frac{\sin t}{t}\,dt$ 的黎曼和，
+        因此
+      </p>
+      $$\begin{aligned}
+      \lim_{M\to\infty}S_M(x_M)
+      &=\frac{4}{\pi}\cdot\frac12\int_0^\pi
+      \frac{\sin t}{t}\,dt \\
+      &=\frac{2G}{\pi}\approx 1.17898
+      \end{aligned}$$
+      <p>
+        其中 $G=\int_0^\pi \frac{\sin t}{t}\,dt=\operatorname{Si}(\pi)
+        \approx 1.85194$。标准方波跳变高度为 $2$，所以过冲为
+        $2G/\pi-1\approx 0.17898$，占跳变高度的
+      </p>
+      $$\begin{aligned}
+      \frac{2G/\pi-1}{2}
+      &=\frac{G}{\pi}-\frac12 \\
+      &\approx 0.08949=8.95\%
+      \end{aligned}$$
+      <p>
+        对跳变高度为 $h$ 的一般波形，过冲约为 $0.0895h$。
+        3.2 的矩形波跳变高度是 $4$，所以过冲约 $0.358$，峰值 $7.358$。
+      </p>
+
+      <p>
+        最后，下面的演示把方波、部分和与幅度谱（amplitude spectrum）放在一起。拖动 $N$ 只叠加奇次谐波，
         观察波形如何逐步逼近方波；勾选"显示各次谐波"可以看每一项的贡献。
       </p>
 
@@ -607,19 +699,6 @@
           而峰值始终趋近约 1.179（跳变高度 2 的 8.95%）；勾选“显示各次谐波”可以看每一项的贡献。
           频谱中高亮的柱子是当前已叠加的谐波。
         </p>
-      </div>
-
-      <p>
-        数值上，$N=7$ 时峰值约为 $1.184$，$N=15$ 时约为 $1.180$，$N=31$ 时约为 $1.179$；
-        随着 $N$ 增大，峰值趋近 $1.17898$。过冲并没有消失，只是被压缩到跳变点附近更窄的范围内。
-      </p>
-
-      <div class="callout">
-        <strong>Gibbs 现象（Gibbs phenomenon）：</strong>
-        方波在跳变点处不连续，傅里叶级数不可能一致收敛。
-        当 $N$ 较大时，跳变附近会出现约 9% 跳变高度的过冲；
-        增加 $N$ 只会让过冲更窄，峰值最终稳定在约 $1.179$，而不会消失。
-        这是用有限项逼近不连续信号时必须接受的代价。
       </div>
 
       <!-- ── Python 实验 ───────────────────── -->
@@ -750,7 +829,7 @@ print(f"b1={coeff(tri, 1, np.sin):.4f}，理论 0")
 s = np.linspace(0, 2 * np.pi, 200001)
 sq = np.where((s % (2 * np.pi)) < np.pi, 1.0, -1.0)
 print(f"3.4 标准方波 b1={trapz(sq * np.sin(s), s) / np.pi:.4f}，理论 {4/np.pi:.4f}")
-for N in (7, 15, 31):
+for N in (1, 3, 5, 7, 15, 31):
     SN = sum(4 / (k * np.pi) * np.sin(k * s)
              for k in range(1, N + 1, 2))
     print(f"N={N:2d}: 峰值={SN.max():.4f}, 过冲={SN.max()-1:.4f}")`);
