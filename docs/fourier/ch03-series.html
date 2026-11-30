@@ -557,7 +557,7 @@
       </div>
 
       <!-- ── 3.4.3 Gibbs ───────────────────── -->
-      <h3 id="gibbs">3.4.3 部分和与 Gibbs 现象</h3>
+      <h3 id="gibbs">3.4.3 Gibbs 现象</h3>
       <div class="callout">
         <strong>Gibbs 现象（Gibbs phenomenon）：</strong>
         方波在跳变点处不连续，傅里叶级数不可能一致收敛。
@@ -610,50 +610,58 @@
         前面 $S_N$ 里的 $N$ 是最高谐波；这里 $M$ 是项数，
         $M=(N+1)/2$，两者在 $M\to\infty$ 时等价。
       </p>
-      <p>先找跳变点附近的第一个极大值，对 $x$ 求导：</p>
+      <p>先找跳变点附近的<strong>第一个极大值</strong>，对 $x$ 求导：</p>
       $$\begin{aligned}
       S_M'(x)
       &=\frac{4}{\pi}\sum_{k=1}^{M}\cos((2k-1)x) \\
       &=\frac{4}{\pi}\cdot\frac{\sin(2Mx)}{2\sin x} \\
       &=\frac{2\sin(2Mx)}{\pi\sin x}
       \end{aligned}$$
+
       <p>
-        在 $x>0$ 且靠近 $0$ 的一侧，第一个零点出现在
-        $\sin(2Mx)=0$，即 $x_M=\pi/(2M)$；导数在这里由正变负，
-        所以它是第一个极大值点。
+        $S_M'(x)$ 的第一个零点出现在 $\sin(2Mx)=0$，即 $x_M=\pi/(2M)$。
       </p>
+
+      <div class="callout">
+        <strong>为什么第一个零点是 $\pi/(2M)$？</strong> <br>
+        在 $0&lt;x&lt;\pi$ 内，$\sin x>0$，所以 $S_M'(x)=0$ 只能由
+        $\sin(2Mx)=0$ 提供。$\sin\theta=0$ 的解是
+        $\theta=k\pi$（$k\in\mathbb Z$），因此 $2Mx=k\pi$，
+        即 $x=k\pi/(2M)$。$k=0$ 对应跳变点 $x=0$；第一个正零点取
+        $k=1$，即 $x_M=\pi/(2M)$。在 $0&lt;x&lt;x_M$ 时导数正，
+        刚过 $x_M$ 时导数负，所以它是第一个极大值点。
+      </div>
       <p>
-        把 $x_M$ 代入，并令 $t_k=(2k-1)x_M$、$\Delta t=\pi/M=2x_M$：
-      </p>
-      $$\begin{aligned}
-      S_M(x_M)
-      &=\frac{4}{\pi}\sum_{k=1}^{M}
-      \frac{\sin((2k-1)x_M)}{2k-1} \\
-      &=\frac{4}{\pi}\sum_{k=1}^{M}
-      \frac{\sin t_k}{t_k}\,x_M
-      \end{aligned}$$
-      <p>
-        括号里的求和是 $\frac12\int_0^\pi \frac{\sin t}{t}\,dt$ 的黎曼和，
-        因此
+        把 $x_M=\pi/(2M)$ 代入，并把和式看作黎曼和：
       </p>
       $$\begin{aligned}
-      \lim_{M\to\infty}S_M(x_M)
+      \lim_{M\to\infty}S_M\left(\frac{\pi}{2M}\right)
+      &=\lim_{M\to\infty}\frac{4}{\pi}\sum_{k=1}^{M}
+      \frac{\sin\left((2k-1)\frac{\pi}{2M}\right)}
+      {(2k-1)\frac{\pi}{2M}}\cdot\frac{\pi}{2M} \\
       &=\frac{4}{\pi}\cdot\frac12\int_0^\pi
       \frac{\sin t}{t}\,dt \\
       &=\frac{2G}{\pi}\approx 1.17898
       \end{aligned}$$
       <p>
         其中 $G=\int_0^\pi \frac{\sin t}{t}\,dt=\operatorname{Si}(\pi)
-        \approx 1.85194$。标准方波跳变高度为 $2$，所以过冲为
-        $2G/\pi-1\approx 0.17898$，占跳变高度的
+        \approx 1.85194$ 是正弦积分。
+      </p>
+      <p>
+        标准方波跳变高度为 $2$，所以<strong>过冲量</strong>为
+        $2G/\pi-1\approx 0.17898$。
+      </p>
+      <p>
+        过冲量占跳变高度的比例为：
       </p>
       $$\begin{aligned}
       \frac{2G/\pi-1}{2}
       &=\frac{G}{\pi}-\frac12 \\
-      &\approx 0.08949=8.95\%
+      &\approx 0.08949 \\
+      &\approx 8.95\%
       \end{aligned}$$
       <p>
-        对跳变高度为 $h$ 的一般波形，过冲约为 $0.0895h$。
+        <strong>对跳变高度为 $h$ 的一般波形，过冲约为 $0.0895h$。</strong><br>
         3.2 的矩形波跳变高度是 $4$，所以过冲约 $0.358$，峰值 $7.358$。
       </p>
 
