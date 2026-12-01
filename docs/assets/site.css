@@ -684,6 +684,7 @@ html[data-theme="light"] .next-chapter {
   display: block;
   border-top: 1px solid var(--border);
 }
+#riemann-canvas { width: 100%; height: 380px; display: block; }
 @media (max-width: 900px) {
   #rotation-canvas { height: 400px; }
   #spectrum-canvas { height: 170px; }
@@ -695,6 +696,7 @@ html[data-theme="light"] .next-chapter {
   #triangle-spectrum { height: 160px; }
   #square-canvas { height: 380px; }
   #square-spectrum { height: 160px; }
+  #riemann-canvas { height: 300px; }
   .demo-controls.controls-3 { grid-template-columns: 1fr; }
   .demo-controls.controls-3 .ctrl-row {
     grid-template-columns: 64px minmax(0, 1fr) 76px;
