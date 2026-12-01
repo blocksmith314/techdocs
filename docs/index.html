@@ -9,7 +9,15 @@
 <script>
   (function () {
     try {
-      var t = localStorage.getItem("fft-notes-theme");
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
       document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
     } catch (e) {
       document.documentElement.dataset.theme = "light";

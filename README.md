@@ -1,5 +1,7 @@
 # 技术文档 · TechDocs
 
+**在线访问：<https://blocksmith314.github.io/techdocs/>**
+
 可交互、可运行的技术教程合集。纯静态站点，无后端依赖。
 
 ## 教程
@@ -34,23 +36,15 @@ docs/
 
 ## 部署到 GitHub Pages
 
-计划仓库名：`techdocs`（公开）。
-
-1. 创建仓库并推送（首次）：
-
-   ```bash
-   gh repo create techdocs --public --source=. --push
-   ```
-
-2. GitHub → 仓库 Settings → Pages：
+1. GitHub → 仓库 Settings → Pages：
    - Source 选择 **Deploy from a branch**
    - Branch 选 `main`，目录选 **/docs**
 
-3. 站点地址：<https://blocksmith314.github.io/techdocs/>
+2. 部署完成后访问：<https://blocksmith314.github.io/techdocs/>
 
 > 站点内全部使用相对路径，因此仓库名或子路径变化不影响页面。
 > 若以后改用 GitHub Actions 发布，再添加 workflow 即可；当前无需构建步骤。
 
 ## 主题
 
-默认浅色（纸张风格），可切换深色；选择保存在浏览器 localStorage（键名 `fft-notes-theme`）。
+默认浅色（纸张风格），可切换深色；选择保存在浏览器 localStorage（键名 `techdocs-theme`）。

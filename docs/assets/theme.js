@@ -1,7 +1,8 @@
-// 主题切换：深色（默认）/ 浅色纸张
+// 主题切换：浅色（默认，纸张风格）/ 深色
 // 通过 <html data-theme="..."> 驱动 CSS 变量，并通知 Canvas 演示重绘。
+// 旧键 fft-notes-theme 由各页 head 的内联脚本迁移到新键。
 
-const STORAGE_KEY = "fft-notes-theme";
+const STORAGE_KEY = "techdocs-theme";
 
 function getTheme() {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
