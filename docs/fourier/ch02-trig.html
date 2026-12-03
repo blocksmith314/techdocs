@@ -272,10 +272,14 @@
 
       <!-- ── 2.3 三角公式 ─────────────────── -->
       <h2 id="identities">2.3 常用三角公式</h2>
+      <p>
+        本节整理三组公式：和差角（2.3.1）、和差化积（2.3.2）和积化和差（2.3.3）；
+        最后一组是下一节证明正交性的主要工具。
+      </p>
       <h3>2.3.1 和差角公式</h3>
       <p>
         和差角公式把 $\alpha+\beta$、$\alpha-\beta$ 的正弦、余弦，
-        用 $\alpha$、$\beta$ 各自的正弦、余弦表示。它是所有三角恒等式的源头：
+        用 $\alpha$、$\beta$ 各自的正弦、余弦表示。它是许多三角恒等式的源头：
       </p>
       $$\begin{aligned}
       \sin(\alpha\pm\beta) &= \sin\alpha\cos\beta\pm\cos\alpha\sin\beta \\
@@ -287,7 +291,7 @@
       </p>
 
       <div class="proof-block">
-        <h4>方法一：几何法证明 sin(α+β)</h4>
+        <h4>方法一：几何法证明和差角公式</h4>
         <p>
           在单位圆上，取角度为 $\alpha$ 的射线 $OA$，以及角度为 $\alpha+\beta$ 的点 $P$。
           从 $P$ 向 $OA$ 作垂线，垂足记为 $R$：
@@ -364,7 +368,7 @@
       </div>
 
       <div class="proof-block">
-        <h4>方法二：欧拉公式证明 sin(α+β)</h4>
+        <h4>方法二：欧拉公式证明和差角公式</h4>
         <p>
           由欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$（第四章会详细讨论），
           把 $e^{j(\alpha+\beta)}$ 拆成两个复指数相乘：
@@ -388,7 +392,13 @@
         后者在傅里叶分析中更常用，因为复指数处理相位平移最方便。
       </div>
 
-      <p>令 $\beta=\alpha$ 得到二倍角公式：</p>
+      <p>
+        两个证明得到的都是和角公式。把 $\beta$ 换成 $-\beta$，并利用
+        $\sin(-\beta)=-\sin\beta$、$\cos(-\beta)=\cos\beta$，即得差角公式。
+      </p>
+
+      <h4>二倍角公式</h4>
+      <p>令 $\beta=\alpha$：</p>
       $$\begin{aligned}
       \sin 2\alpha &= 2\sin\alpha\cos\alpha \\
       \cos 2\alpha &= \cos^2\alpha-\sin^2\alpha
@@ -481,6 +491,13 @@
       <p>
         如果 $\langle f,g\rangle=0$，就说 $f$ 与 $g$ <strong>正交</strong>（orthogonal）。
         这和第一章"点积为 0 则垂直"是同一个思想，只是把向量换成了函数。
+      </p>
+      <p>
+        与向量长度类似，定义函数 $f$ 的<strong>范数</strong>（norm）为
+      </p>
+      $$\|f\|=\sqrt{\langle f,f\rangle}$$
+      <p>
+        范数衡量函数的"大小"；把非零函数除以自身的范数 $\|f\|$，就得到单位化的函数。
       </p>
 
       <h3>2.4.2 三角函数系</h3>
@@ -593,7 +610,7 @@
             \end{aligned}$$
           </li>
         </ul>
-        <p>这些常数不是"归一化值"，而是未归一化基函数的自身内积；把基函数除以各自的长度后，才会变成单位正交基。</p>
+        <p>这些常数不是"归一化值"，而是未归一化基函数的自身内积；把基函数除以各自的范数后，才会变成单位正交基。</p>
       </div>
 
       <h3>2.4.4 几何解释与演示</h3>
@@ -667,10 +684,10 @@
       <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
 
       <details class="exercise">
-        <summary>练习 1 · 频率 f = 2 Hz 的角速度与周期是多少？</summary>
+        <summary>练习 1 · 频率 f = 3 Hz 的角速度与周期是多少？</summary>
         <div class="answer">
-          $\omega=2\pi f=4\pi\approx12.57\ \text{rad/s}$，$T=1/f=0.5\ \text{s}$。
-          在演示里把频率拖到 2 Hz，可以看到圆每秒转两圈、波形每秒重复两次。
+          $\omega=2\pi f=6\pi\approx18.85\ \text{rad/s}$，$T=1/f\approx0.33\ \text{s}$。
+          在演示里把频率拖到 3 Hz，可以看到圆每秒转三圈、波形每秒重复三次。
         </div>
       </details>
 
@@ -685,7 +702,7 @@
       <details class="exercise">
         <summary>练习 3 · 为什么三角函数系是正交基，却不是单位正交基？求系数时这个差别体现在哪里？</summary>
         <div class="answer">
-          因为基函数的自身内积不是 $1$：$\langle1,1\rangle=2\pi$，
+          取周期 $T=2\pi$。因为基函数的自身内积不是 $1$：$\langle1,1\rangle=2\pi$，
           $\langle\cos nx,\cos nx\rangle=\langle\sin nx,\sin nx\rangle=\pi$。
           所以系数公式要除以范数平方，出现 $1/(2\pi)$、$1/\pi$ 这些因子；
           下一章的傅里叶系数公式正是这样来的。
@@ -756,7 +773,13 @@ print("∫ cos(x)·cos(x) dx   =", round(inner(np.cos(x), np.cos(x)), 4), "（= 
 print("∫ sin(x)·sin(2x) dx  =", round(inner(np.sin(x), np.sin(2*x)), 4))
 print("∫ cos(2x)·cos(3x) dx =", round(inner(np.cos(2*x), np.cos(3*x)), 4))
 print("∫ sin(x)·cos(x) dx   =", round(inner(np.sin(x), np.cos(x)), 4))
-print("∫ 1·cos(x) dx        =", round(inner(np.ones_like(x), np.cos(x)), 4))`);
+print("∫ 1·cos(x) dx        =", round(inner(np.ones_like(x), np.cos(x)), 4))
+
+a, b = 0.7, 1.1
+print("和差化积误差 =", abs(np.sin(a) + np.sin(b)
+      - 2 * np.sin((a + b) / 2) * np.cos((a - b) / 2)))
+print("积化和差误差 =", abs(np.sin(a) * np.sin(b)
+      - 0.5 * (np.cos(a - b) - np.cos(a + b))))`);
     }
 
     // 侧边目录高亮
