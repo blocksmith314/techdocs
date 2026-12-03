@@ -272,14 +272,22 @@
 
       <!-- ── 2.3 三角公式 ─────────────────── -->
       <h2 id="identities">2.3 常用三角公式</h2>
-      <p>和差角公式是所有三角恒等式的源头：</p>
+      <h3>2.3.1 和差角公式</h3>
+      <p>
+        和差角公式把 $\alpha+\beta$、$\alpha-\beta$ 的正弦、余弦，
+        用 $\alpha$、$\beta$ 各自的正弦、余弦表示。它是所有三角恒等式的源头：
+      </p>
       $$\begin{aligned}
       \sin(\alpha\pm\beta) &= \sin\alpha\cos\beta\pm\cos\alpha\sin\beta \\
       \cos(\alpha\pm\beta) &= \cos\alpha\cos\beta\mp\sin\alpha\sin\beta
       \end{aligned}$$
+      <p>
+        式中 $\pm$ 表示上下符号一致，$\mp$ 表示与上方符号相反。
+        例如左边取 $\alpha+\beta$ 时，正弦式为两项相加，余弦式为两项相减。
+      </p>
 
       <div class="proof-block">
-        <h3>2.3.1 方法一：几何法证明 sin(α+β)</h3>
+        <h4>方法一：几何法证明 sin(α+β)</h4>
         <p>
           在单位圆上，取角度为 $\alpha$ 的射线 $OA$，以及角度为 $\alpha+\beta$ 的点 $P$。
           从 $P$ 向 $OA$ 作垂线，垂足记为 $R$：
@@ -356,7 +364,7 @@
       </div>
 
       <div class="proof-block">
-        <h3>2.3.2 方法二：欧拉公式证明 sin(α+β)</h3>
+        <h4>方法二：欧拉公式证明 sin(α+β)</h4>
         <p>
           由欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$（第四章会详细讨论），
           把 $e^{j(\alpha+\beta)}$ 拆成两个复指数相乘：
@@ -385,6 +393,39 @@
       \sin 2\alpha &= 2\sin\alpha\cos\alpha \\
       \cos 2\alpha &= \cos^2\alpha-\sin^2\alpha
       \end{aligned}$$
+      <h3>2.3.2 和差化积</h3>
+      <p>反过来，把两个三角函数的和或差写成乘积，就是和差化积：</p>
+      $$\begin{aligned}
+      \sin\alpha+\sin\beta &= 2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2} \\
+      \sin\alpha-\sin\beta &= 2\cos\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2} \\
+      \cos\alpha+\cos\beta &= 2\cos\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2} \\
+      \cos\alpha-\cos\beta &= -2\sin\frac{\alpha+\beta}{2}\sin\frac{\alpha-\beta}{2}
+      \end{aligned}$$
+
+      <div class="proof-block">
+        <h4>证明 $\sin\alpha+\sin\beta$</h4>
+        <p>
+          令 $\alpha=A+B$、$\beta=A-B$，则
+          $A=(\alpha+\beta)/2$、$B=(\alpha-\beta)/2$。
+          由和差角公式，
+          $\sin(A+B)=\sin A\cos B+\cos A\sin B$，
+          $\sin(A-B)=\sin A\cos B-\cos A\sin B$，两式相加：
+        </p>
+        $$\begin{aligned}
+        &\sin\alpha+\sin\beta \\
+        &\quad=\sin(A+B)+\sin(A-B) \\
+        &\quad=\sin A\cos B+\cos A\sin B \\
+        &\quad\quad+\sin A\cos B-\cos A\sin B \\
+        &\quad=2\sin A\cos B \\
+        &\quad=2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2}.
+        \end{aligned}$$
+        <p>
+          其余三式同理：对 $\cos(A+B)$ 与 $\cos(A-B)$ 作和、差，
+          再把两个正弦的和差角公式相减，即可得到对应的和差化积公式。
+        </p>
+      </div>
+
+      <h3>2.3.3 积化和差</h3>
       <p>
         对傅里叶级数最重要的，是把"乘积"化成"和差"的<strong>积化和差</strong>公式：
       </p>
@@ -393,6 +434,32 @@
       \cos\alpha\cos\beta &= \tfrac12\left[\cos(\alpha-\beta)+\cos(\alpha+\beta)\right] \\
       \sin\alpha\cos\beta &= \tfrac12\left[\sin(\alpha+\beta)+\sin(\alpha-\beta)\right]
       \end{aligned}$$
+
+      <div class="proof-block">
+        <h4>证明 $\sin\alpha\sin\beta$</h4>
+        <p>
+          由和差角公式，
+          $\cos(\alpha-\beta)=\cos\alpha\cos\beta+\sin\alpha\sin\beta$，
+          $\cos(\alpha+\beta)=\cos\alpha\cos\beta-\sin\alpha\sin\beta$。
+          两式相减：
+        </p>
+        $$\begin{aligned}
+        &\cos(\alpha-\beta)-\cos(\alpha+\beta) \\
+        &\quad=(\cos\alpha\cos\beta+\sin\alpha\sin\beta) \\
+        &\quad\quad-(\cos\alpha\cos\beta-\sin\alpha\sin\beta) \\
+        &\quad=2\sin\alpha\sin\beta
+        \end{aligned}$$
+        <p>两边除以 $2$，即得</p>
+        $$\begin{aligned}
+        &\sin\alpha\sin\beta \\
+        &\quad=\tfrac12\left[\cos(\alpha-\beta)-\cos(\alpha+\beta)\right]
+        \end{aligned}$$
+        <p>
+          其余两式同理：把 $\cos(\alpha-\beta)$ 与 $\cos(\alpha+\beta)$ 相加得到余弦乘积，
+          把 $\sin(\alpha+\beta)$ 与 $\sin(\alpha-\beta)$ 相加得到正弦与余弦的乘积。
+        </p>
+      </div>
+
       <div class="callout">
         这三条是下一节证明正交性的全部工具：两个三角函数的乘积会变成两个不同频率的余弦（或正弦），
         而它们在一个完整周期上的积分都是 0——正好互相抵消。
@@ -430,7 +497,7 @@
 
       <h3>2.4.3 正交性证明</h3>
       <p>
-        下面逐条证明。核心工具是 2.3 节的积化和差公式；$n=m$ 的情况则用倍角公式。
+        下面逐条证明。核心工具是 2.3.3 节的积化和差公式；$n=m$ 的情况则用 2.3.1 节的二倍角公式。
         以下默认 $n,m\ge1$。
       </p>
 

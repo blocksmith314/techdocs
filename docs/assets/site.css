@@ -773,7 +773,8 @@ html[data-theme="light"] .seg button.active {
 }
 .definition p,
 .proof-block p { margin: 8px 0; }
-.proof-block > h3:first-child { margin: 0 0 10px; }
+.proof-block > h3:first-child,
+.proof-block > h4:first-child { margin: 0 0 10px; }
 .nb { white-space: nowrap; }
 
 .radian-figure {
