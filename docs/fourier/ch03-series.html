@@ -311,9 +311,13 @@
       &= \frac{4(1-\cos n\pi)}{n\pi}
       \end{aligned}$$
       <p>
-        因为 $\cos n\pi=(-1)^n$：$n$ 为<strong>偶数</strong>时 $b_n=0$；
-        $n$ 为<strong>奇数</strong>时 $b_n=8/(n\pi)$。
+        因为 $\cos n\pi=(-1)^n$，所以 $1-\cos n\pi$ 在 $n$ 为偶数时为 $0$、为奇数时为 $2$。
+        代回 $b_n=4(1-\cos n\pi)/(n\pi)$：
       </p>
+      $$b_n=\begin{cases}
+      0, & n=2,4,6,\dots \\
+      \dfrac{8}{n\pi}, & n=1,3,5,\dots
+      \end{cases}$$
       <p>最终</p>
       $$f(t)=5+\sum_{n=1,3,5,\dots}\frac{8}{n\pi}
       \sin\left(\frac{n\pi t}{10}\right)$$
@@ -404,9 +408,12 @@
       &= \frac{8\left[1-(-1)^n\right]}{n^2\pi^2}
       \end{aligned}$$
       <p>
-        因此 $n$ 为<strong>偶数</strong>时 $a_n=0$；$n$ 为<strong>奇数</strong>时
-        $a_n=16/(n^2\pi^2)$。
+        因为 $1-(-1)^n$ 在 $n$ 为偶数时为 $0$、为奇数时为 $2$：
       </p>
+      $$a_n=\begin{cases}
+      0, & n=2,4,6,\dots \\
+      \dfrac{16}{n^2\pi^2}, & n=1,3,5,\dots
+      \end{cases}$$
 
       <p>
         最后算正弦系数。$f$ 是偶函数、$\sin(n\pi t/10)$ 是奇函数，乘积为奇函数，
