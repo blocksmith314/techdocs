@@ -443,7 +443,7 @@ export function initRotationDemo(root) {
     ctx.font = "600 12.5px -apple-system, 'PingFang SC', sans-serif";
     ctx.fillStyle = p.text;
     ctx.textAlign = "center";
-    ctx.fillText("单位圆 · 旋转向量", cx, 20);
+    ctx.fillText("旋转向量 · 半径按 A 缩放", cx, 20);
     ctx.fillText(
       dual ? "时域波形：两个分量 + 合成" : "时域波形 x(t) = A·sin(θ)",
       (waveStart + waveEnd) / 2,

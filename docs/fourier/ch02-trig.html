@@ -174,17 +174,17 @@
             <div><span>成分 1 · 频率 f</span><b data-stat="f">—</b></div>
             <div><span>成分 1 · 角速度 ω</span><b data-stat="w">—</b></div>
             <div><span>成分 1 · 周期 T</span><b data-stat="t">—</b></div>
-            <div><span>成分 1 · 当前相位 θ₁</span><b data-stat="phase">—</b></div>
+            <div><span>成分 1 · 当前相位 θ₁（度）</span><b data-stat="phase">—</b></div>
           </div>
           <div class="stats-row dual-only" hidden>
             <div><span>成分 2 · 频率 f₂</span><b data-stat="f2">—</b></div>
             <div><span>成分 2 · 角速度 ω₂</span><b data-stat="w2">—</b></div>
             <div><span>成分 2 · 周期 T₂</span><b data-stat="t2">—</b></div>
-            <div><span>成分 2 · 当前相位 θ₂</span><b data-stat="phase2">—</b></div>
+            <div><span>成分 2 · 当前相位 θ₂（度）</span><b data-stat="phase2">—</b></div>
           </div>
         </div>
         <p class="demo-note">
-          圆上点的纵坐标就是 $\sin\theta$，右侧是它随时间的轨迹。拖动频率，圆转得更快、波更密；拖动振幅，圆和波的幅度一起变化；拖动初相 φ，波形会沿时间轴平移（$\theta=\omega t+\varphi$）。
+          旋转向量的纵坐标是 $A\sin\theta$（圆半径按振幅缩放），右侧是它随时间的轨迹。拖动频率，圆转得更快、波更密；拖动振幅，圆和波的幅度一起变化；拖动初相 φ，波形会沿时间轴平移（$\theta=\omega t+\varphi$）。初相滑杆与相位读数用度表示，代入公式时换算为弧度。
           <strong>暂停后，可以直接用鼠标拖动圆上的点，手动画出波形；点旁会实时显示它的坐标 $(A\cos\theta,\ A\sin\theta)$。</strong>
           最下方的幅度谱直接按当前频率与振幅绘制：一根位于 $f$、高度为 $A$ 的谱线；纵轴固定为振幅上限 1.5，便于比较不同振幅下的谱线高度。
           勾选「叠加第二个成分」可以再加一组自定义的 $f_2$、$A_2$，观察两个分量与合成波以及两根谱线。
@@ -461,8 +461,8 @@
       </div>
 
       <div class="callout">
-        这三条是下一节证明正交性的全部工具：两个三角函数的乘积会变成两个不同频率的余弦（或正弦），
-        而它们在一个完整周期上的积分都是 0——正好互相抵消。
+        这三条是下一节证明正交性的主要工具：两个三角函数的乘积通常会化成两个不同频率的三角函数，
+        它们在完整周期上的积分为 0，正负抵消；$n=m$ 的自身内积还要结合二倍角公式。
       </div>
 
       <!-- ── 2.4 三角函数系 ───────────────── -->
@@ -498,7 +498,7 @@
       <h3>2.4.3 正交性证明</h3>
       <p>
         下面逐条证明。核心工具是 2.3.3 节的积化和差公式；$n=m$ 的情况则用 2.3.1 节的二倍角公式。
-        以下默认 $n,m\ge1$。
+        以下默认 $n,m$ 为正整数（$n,m\ge1$）。
       </p>
 
       <p><strong>（1）常数与余弦、正弦正交。</strong> 在一个完整周期上：</p>
