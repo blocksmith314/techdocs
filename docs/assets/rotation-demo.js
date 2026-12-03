@@ -49,6 +49,7 @@ export function initRotationDemo(root) {
   const a2El = root.querySelector("[data-ctrl='a2']");
   const phi2El = root.querySelector("[data-ctrl='phi2']");
   const dualEl = root.querySelector("[data-ctrl='dual']");
+  const chainEl = root.querySelector("[data-ctrl='chain']");
   const fOut = root.querySelector("[data-out='f']");
   const aOut = root.querySelector("[data-out='a']");
   const phiOut = root.querySelector("[data-out='phi']");
@@ -78,8 +79,10 @@ export function initRotationDemo(root) {
   let samples = []; // { t, v1, v2 } 最近 WINDOW 秒
   let geom = null;
   let dual = false;
+  let chain = false;
   let dragging = false;
   let dragIdx = 0;
+  let dragCenter = { x: 0, y: 0 };
 
   const freq = () => parseFloat(fEl.value);
   const amp = () => parseFloat(aEl.value);
@@ -243,21 +246,37 @@ export function initRotationDemo(root) {
     return (geom.ampScale * 1.5) / Math.max(1.5, totalA);
   }
 
+  function componentCenter(which) {
+    if (which === 2 && dual && chain) {
+      const sc = visualScale();
+      return {
+        x: geom.cx + amp() * sc * Math.cos(theta),
+        y: geom.cy - amp() * sc * Math.sin(theta),
+      };
+    }
+    return { x: geom.cx, y: geom.cy };
+  }
+
   function handles() {
     if (!geom) return [];
     const sc = visualScale();
+    const c2 = componentCenter(2);
     const list = [{
       idx: 1,
       x: geom.cx + amp() * sc * Math.cos(theta),
       y: geom.cy - amp() * sc * Math.sin(theta),
       r: amp() * sc,
+      cx: geom.cx,
+      cy: geom.cy,
     }];
     if (dual) {
       list.push({
         idx: 2,
-        x: geom.cx + amp2() * sc * Math.cos(theta2),
-        y: geom.cy - amp2() * sc * Math.sin(theta2),
+        x: c2.x + amp2() * sc * Math.cos(theta2),
+        y: c2.y - amp2() * sc * Math.sin(theta2),
         r: amp2() * sc,
+        cx: c2.x,
+        cy: c2.y,
       });
     }
     return list;
@@ -315,15 +334,17 @@ export function initRotationDemo(root) {
     ctx.textAlign = "left";
     ctx.fillText(dual ? "θ₁" : "θ", cx + 8, cy - 10);
 
-    function drawVector(angle, radius, color) {
-      const vx = cx + radius * Math.cos(angle);
-      const vy = cy - radius * Math.sin(angle);
+    function drawVector(angle, radius, color, start = { x: cx, y: cy }, projections = true) {
+      const vx = start.x + radius * Math.cos(angle);
+      const vy = start.y - radius * Math.sin(angle);
 
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = p.connect;
-      line(vx, vy, vx, cy);
-      line(vx, vy, waveEnd, vy);
-      ctx.setLineDash([]);
+      if (projections) {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = p.connect;
+        line(vx, vy, vx, cy);
+        line(vx, vy, waveEnd, vy);
+        ctx.setLineDash([]);
+      }
 
       ctx.save();
       ctx.strokeStyle = color;
@@ -331,7 +352,7 @@ export function initRotationDemo(root) {
       ctx.lineJoin = "round";
       ctx.shadowColor = color;
       ctx.shadowBlur = 9;
-      line(cx, cy, vx, vy);
+      line(start.x, start.y, vx, vy);
       ctx.restore();
 
       ctx.beginPath();
@@ -342,9 +363,38 @@ export function initRotationDemo(root) {
       return { x: vx, y: vy };
     }
 
+    function drawSumVector(tip) {
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = p.wave;
+      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = 2.2;
+      line(cx, cy, tip.x, tip.y);
+      ctx.restore();
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = p.connect;
+      line(tip.x, tip.y, waveEnd, tip.y);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, 7, 0, Math.PI * 2);
+      ctx.strokeStyle = p.wave;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
     const p1 = drawVector(theta, r1, p.vec);
     let p2 = null;
-    if (dual) p2 = drawVector(theta2, r2, p.vec2);
+    if (dual) {
+      if (chain) {
+        p2 = drawVector(theta2, r2, p.vec2, p1, false);
+        drawSumVector(p2);
+      } else {
+        p2 = drawVector(theta2, r2, p.vec2);
+      }
+    }
 
     // 圆心
     ctx.beginPath();
@@ -358,13 +408,18 @@ export function initRotationDemo(root) {
       ctx.fillStyle = p.vec;
       ctx.fillText("1", p1.x + 8, p1.y - 8);
       if (p2) {
-        ctx.fillStyle = p.vec2;
-        ctx.fillText("2", p2.x + 8, p2.y - 8);
+        if (chain) {
+          ctx.fillStyle = p.wave;
+          ctx.fillText("1+2", p2.x + 10, p2.y - 10);
+        } else {
+          ctx.fillStyle = p.vec2;
+          ctx.fillText("2", p2.x + 8, p2.y - 8);
+        }
       }
     }
 
-    // 暂停时显示第一个点的坐标
-    if (!playing) {
+    // 暂停时显示第一个点的坐标（单成分模式）
+    if (!playing && !dual) {
       drawCoordLabel(p1.x, p1.y, A1 * Math.cos(theta), A1 * Math.sin(theta), p);
     }
 
@@ -619,11 +674,12 @@ export function initRotationDemo(root) {
 
     dragging = true;
     dragIdx = hit.idx;
+    dragCenter = { x: hit.cx, y: hit.cy };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = "grabbing";
     e.preventDefault();
 
-    const raw = Math.atan2(geom.cy - pt.y, pt.x - geom.cx);
+    const raw = Math.atan2(dragCenter.y - pt.y, pt.x - dragCenter.x);
     if (hit.idx === 1) theta += wrapDelta(raw - theta);
     else theta2 += wrapDelta(raw - theta2);
     samples.push({
@@ -641,11 +697,12 @@ export function initRotationDemo(root) {
 
     if (dragging) {
       const which = dragIdx;
-      const raw = Math.atan2(geom.cy - pt.y, pt.x - geom.cx);
+      const raw = Math.atan2(dragCenter.y - pt.y, pt.x - dragCenter.x);
       const startTheta = which === 1 ? theta : theta2;
       const delta = wrapDelta(raw - startTheta);
       const Fdrag = which === 1 ? freq() : freq2();
-      const Fother = which === 1 ? freq2() : freq();
+      // 首尾相接时冻结另一分量，保证被拖动向量绕固定的端点旋转
+      const Fother = chain ? 0 : (which === 1 ? freq2() : freq());
       const otherStart = which === 1 ? theta2 : theta;
       const steps = Math.max(1, Math.min(24, Math.ceil(Math.abs(delta) / 0.12)));
       const dtTotal = Fdrag > 0 ? Math.abs(delta) / (TAU * Fdrag) : 0;
@@ -797,6 +854,8 @@ export function initRotationDemo(root) {
   // 供自动化测试读取的只读钩子
   root._rotationDemo = {
     point: () => handlePos(),
+    handles: () => handles(),
+    chain: () => chain,
     theta: () => theta,
     theta2: () => theta2,
     offsets: () => ({ phi: parseFloat(phiEl.value), phi2: parseFloat(phi2El.value) }),
@@ -828,13 +887,35 @@ export function initRotationDemo(root) {
 
   if (dualEl) {
     dual = dualEl.checked;
+    if (chainEl) {
+      chainEl.disabled = !dual;
+      chainEl.checked = false;
+    }
     setDualUI(dual);
     dualEl.addEventListener("change", () => {
       dual = dualEl.checked;
+      if (!dual && chainEl) {
+        chain = false;
+        chainEl.checked = false;
+        chainEl.disabled = true;
+      } else if (chainEl) {
+        chainEl.disabled = false;
+      }
       setDualUI(dual);
       resetTrace();
       draw();
       updateStats();
+    });
+  }
+
+  if (chainEl) {
+    chainEl.addEventListener("change", () => {
+      chain = dual && chainEl.checked;
+      if (!dual) {
+        chain = false;
+        chainEl.checked = false;
+      }
+      draw();
     });
   }
 
