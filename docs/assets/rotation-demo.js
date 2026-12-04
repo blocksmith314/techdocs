@@ -211,6 +211,13 @@ export function initRotationDemo(root) {
     });
   }
 
+  function updateLegend() {
+    root.querySelectorAll("[data-legend]").forEach((el) => {
+      const key = el.dataset.legend;
+      el.hidden = key === "vec2" ? !dual : key === "sum" ? !(dual && chain) : false;
+    });
+  }
+
   /* ── 布局 ── */
   function resize() {
     const w = canvas.clientWidth;
@@ -402,22 +409,6 @@ export function initRotationDemo(root) {
     ctx.fillStyle = p.muted;
     ctx.fill();
 
-    // 双成分时标注向量编号
-    if (dual) {
-      ctx.font = "600 11px ui-monospace, Menlo, monospace";
-      ctx.fillStyle = p.vec;
-      ctx.fillText("1", p1.x + 8, p1.y - 8);
-      if (p2) {
-        if (chain) {
-          ctx.fillStyle = p.wave;
-          ctx.fillText("1+2", p2.x + 10, p2.y - 10);
-        } else {
-          ctx.fillStyle = p.vec2;
-          ctx.fillText("2", p2.x + 8, p2.y - 8);
-        }
-      }
-    }
-
     // 暂停时显示第一个点的坐标（单成分模式）
     if (!playing && !dual) {
       drawCoordLabel(p1.x, p1.y, A1 * Math.cos(theta), A1 * Math.sin(theta), p);
@@ -465,7 +456,7 @@ export function initRotationDemo(root) {
 
     if (dual) {
       curve((s) => s.v1, p.vec, 1.2, 0.35);
-      curve((s) => s.v2, p.vec2, 1.2, 0.35);
+      if (!chain) curve((s) => s.v2, p.vec2, 1.2, 0.35);
     }
     curve((s) => s.v1 + (dual ? s.v2 : 0), p.wave, 1.8, 1);
 
@@ -483,15 +474,17 @@ export function initRotationDemo(root) {
     // 分量在当前时刻的小点
     if (dual) {
       const y1 = cy - A1 * Math.sin(theta) * sc;
-      const y2 = cy - A2 * Math.sin(theta2) * sc;
       ctx.beginPath();
       ctx.arc(waveEnd, y1, 2.5, 0, Math.PI * 2);
       ctx.fillStyle = p.vec;
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(waveEnd, y2, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = p.vec2;
-      ctx.fill();
+      if (!chain) {
+        const y2 = cy - A2 * Math.sin(theta2) * sc;
+        ctx.beginPath();
+        ctx.arc(waveEnd, y2, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.vec2;
+        ctx.fill();
+      }
     }
 
     // 标题
@@ -500,7 +493,9 @@ export function initRotationDemo(root) {
     ctx.textAlign = "center";
     ctx.fillText("旋转向量 · 半径按 A 缩放", cx, 20);
     ctx.fillText(
-      dual ? "时域波形：两个分量 + 合成" : "时域波形 x(t) = A·sin(θ)",
+      dual
+        ? (chain ? "时域波形：成分 1 + 合成" : "时域波形：两个分量 + 合成")
+        : "时域波形 x(t) = A·sin(θ)",
       (waveStart + waveEnd) / 2,
       20
     );
@@ -892,6 +887,7 @@ export function initRotationDemo(root) {
       chainEl.checked = false;
     }
     setDualUI(dual);
+    updateLegend();
     dualEl.addEventListener("change", () => {
       dual = dualEl.checked;
       if (!dual && chainEl) {
@@ -902,6 +898,7 @@ export function initRotationDemo(root) {
         chainEl.disabled = false;
       }
       setDualUI(dual);
+      updateLegend();
       resetTrace();
       draw();
       updateStats();
@@ -915,6 +912,7 @@ export function initRotationDemo(root) {
         chain = false;
         chainEl.checked = false;
       }
+      updateLegend();
       draw();
     });
   }

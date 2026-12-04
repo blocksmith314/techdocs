@@ -172,30 +172,56 @@
           </label>
         </div>
         <canvas id="rotation-canvas" role="img" aria-label="单位圆上的旋转向量，以及它投影生成的正弦波形动画"></canvas>
+        <div class="demo-legend" aria-label="颜色图例">
+          <span data-legend="vec1"><i class="legend-line vec1" aria-hidden="true"></i>成分 1</span>
+          <span data-legend="vec2" hidden><i class="legend-line vec2" aria-hidden="true"></i>成分 2</span>
+          <span data-legend="sum" hidden><i class="legend-line sum" aria-hidden="true"></i>合成</span>
+        </div>
         <canvas id="spectrum-canvas" role="img" aria-label="可拖动的幅度谱：左右拖动改变频率，上下拖动改变振幅"></canvas>
         <div class="demo-stats">
           <div class="stats-row">
-            <div><span>成分 1 · 频率 f</span><b data-stat="f">—</b></div>
-            <div><span>成分 1 · 角速度 ω</span><b data-stat="w">—</b></div>
-            <div><span>成分 1 · 周期 T</span><b data-stat="t">—</b></div>
-            <div><span>成分 1 · 当前相位 θ₁（度）</span><b data-stat="phase">—</b></div>
+            <div><span>成分 1 · 频率 $f_1$ </span><b data-stat="f">—</b></div>
+            <div><span>成分 1 · 角速度 $\omega_1$</span><b data-stat="w">—</b></div>
+            <div><span>成分 1 · 周期 $T_1$</span><b data-stat="t">—</b></div>
+            <div><span>成分 1 · 当前相位 $\theta_1$（度）</span><b data-stat="phase">—</b></div>
           </div>
           <div class="stats-row dual-only" hidden>
-            <div><span>成分 2 · 频率 f₂</span><b data-stat="f2">—</b></div>
-            <div><span>成分 2 · 角速度 ω₂</span><b data-stat="w2">—</b></div>
-            <div><span>成分 2 · 周期 T₂</span><b data-stat="t2">—</b></div>
-            <div><span>成分 2 · 当前相位 θ₂（度）</span><b data-stat="phase2">—</b></div>
+            <div><span>成分 2 · 频率 $f_2$</span><b data-stat="f2">—</b></div>
+            <div><span>成分 2 · 角速度 $\omega_2$</span><b data-stat="w2">—</b></div>
+            <div><span>成分 2 · 周期 $T_2$</span><b data-stat="t2">—</b></div>
+            <div><span>成分 2 · 当前相位 $\theta_2$（度）</span><b data-stat="phase2">—</b></div>
           </div>
         </div>
-        <p class="demo-note">
-          旋转向量的纵坐标是 $A\sin\theta$（圆半径按振幅缩放），右侧是它随时间的轨迹。拖动频率，圆转得更快、波更密；拖动振幅，圆和波的幅度一起变化；拖动初相 φ，波形会沿时间轴平移（$\theta=\omega t+\varphi$）。初相滑杆与相位读数用度表示，代入公式时换算为弧度。
-          <strong>暂停后，可以直接用鼠标拖动圆上的点，手动画出波形；单成分模式下点旁会实时显示它的坐标 $(A\cos\theta,\ A\sin\theta)$。</strong>
-          最下方的幅度谱直接按当前频率与振幅绘制：一根位于 $f$、高度为 $A$ 的谱线；纵轴固定为振幅上限 1.5，便于比较不同振幅下的谱线高度。
-          勾选「叠加第二个成分」可以再加一组自定义的 $f_2$、$A_2$，观察两个分量与合成波以及两根谱线。
-          勾选「首尾相接 · 合成向量」后，第二个向量改从第一个向量端点出发，虚线表示它们的合成向量，其纵坐标与右侧合成波一致。此时拖动某个分量，另一个分量会暂时冻结，便于单独调整相位。
-          频域中的谱线也可以直接拖动：左右改频率、上下改振幅，时域波形会同步变化。
-          叠加模式下，标注 1 的向量和橙色向量分别对应两个成分；首尾相接时橙色向量从 1 的端点出发，并标出 1+2 的合成向量；统计栏分别列出它们的相位。
-        </p>
+        <div class="demo-note">
+          <ul>
+            <li>
+              默认情况下，只有一个点在绕原点旋转，它的纵坐标是 $A\sin\theta$（$A$ 是振幅），
+              右侧是它随时间的轨迹。可以通过调整<strong>频率、振幅、初相</strong>来控制波形。
+            </li>
+            <li>
+              <strong>暂停后</strong>，可以直接用鼠标拖动圆上的点来画出波形；
+              单成分模式下点旁会实时显示它的坐标 $(A\cos\theta,\ A\sin\theta)$。
+            </li>
+            <li>
+              <strong>频域 · 幅度谱</strong>面板绘制各成分的频率与振幅；
+              左右拖动谱线改频率、上下拖动改振幅，时域波形会同步变化。
+            </li>
+            <li>
+              勾选<strong>叠加第二个成分</strong>后，可以再加一组自定义的 $f_2$、$A_2$，
+              观察两个分量与合成波以及两根谱线。叠加模式下，蓝色向量是成分 1，橙色向量是成分 2。
+            </li>
+            <li>
+              勾选<strong>首尾相接 · 合成向量</strong>后，第二个向量改从第一个向量端点出发，
+              虚线表示它们的合成向量，其纵坐标与右侧合成波一致；右侧只保留成分 1 的淡色波形和合成波。
+            </li>
+          </ul>
+          <p>初相滑杆与相位读数用度表示，代入公式时换算为弧度。</p>
+          <p>
+            <strong>两个向量都从圆心出发，或第二个向量与第一个向量首尾相接，合成波形完全一致：</strong>
+          </p>
+          $$x(t)=A_1\sin(\omega_1t+\varphi_1)+A_2\sin(\omega_2t+\varphi_2)$$
+          <p>双成分时即为上式；单成分时第二项为零。</p>
+        </div>
       </div>
 
       <div class="definition">
