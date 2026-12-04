@@ -186,6 +186,11 @@ th { background: rgba(139, 160, 192, .07); color: var(--text); font-weight: 600;
   flex-wrap: wrap;
 }
 #vec-canvas { width: 100%; height: 440px; display: block; touch-action: none; }
+#cross3d-canvas {
+  width: 100%;
+  height: 380px;
+  display: block;
+}
 
 .vec-stats {
   display: grid;
@@ -368,6 +373,7 @@ th { background: rgba(139, 160, 192, .07); color: var(--text); font-weight: 600;
   article h2 { font-size: 19px; }
   .hero h1 { font-size: 30px; }
   #vec-canvas { height: 360px; }
+  #cross3d-canvas { height: 320px; }
   .vec-stats { grid-template-columns: repeat(2, 1fr); }
   .demo-head { flex-wrap: wrap; }
   .site-nav { gap: 14px; }
@@ -716,6 +722,7 @@ html[data-theme="light"] .next-chapter {
   gap: 8px;
 }
 .stats-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .demo-stats .stats-row > div {
   background: rgba(139, 160, 192, .05);
   border: 1px solid rgba(34, 48, 79, .8);
@@ -862,18 +869,6 @@ html[data-theme="light"] .seg button.active {
 .svg-perp { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
 .svg-dash { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
 .svg-right-angle { fill: none; stroke: var(--muted); stroke-width: 1.2; }
-.svg-arrow-axis { fill: var(--muted); }
-.svg-plane {
-  fill: var(--accent);
-  fill-opacity: .08;
-  stroke: var(--accent);
-  stroke-opacity: .35;
-  stroke-width: 1.2;
-  stroke-dasharray: 5 4;
-}
-.svg-vec3 { stroke: var(--ok); stroke-width: 2.2; }
-.svg-arrow-w { fill: var(--ok); }
-.svg-label.ok { fill: var(--ok); }
 
 html[data-theme="light"] .definition,
 html[data-theme="light"] .proof-block {

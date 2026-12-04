@@ -174,46 +174,49 @@
         当 $\theta=90^\circ$ 时面积最大；当两向量共线（$\theta=0^\circ$ 或 $180^\circ$）时叉积为零向量。
         以两向量为邻边的三角形面积则是 $\frac{1}{2}|\vec a\times\vec b|$。
       </p>
-      <p>下图把两个向量、它们张成的平行四边形和叉积方向画在一起：</p>
-      <figure class="proof-figure">
-        <svg class="proof-svg" viewBox="0 0 360 250" role="img" aria-label="三维叉积示意图：向量 a、b 张成平行四边形，叉积 a×b 垂直于该平面并指向上方">
-          <!-- 坐标轴 -->
-          <line x1="80" y1="210" x2="330" y2="210" class="svg-axis"></line>
-          <line x1="80" y1="210" x2="210" y2="100" class="svg-axis"></line>
-          <line x1="80" y1="210" x2="80" y2="30" class="svg-axis"></line>
-          <path d="M330 210 L322 206 L322 214 Z" class="svg-arrow-axis"></path>
-          <path d="M210 100 L203 111 L198 105 Z" class="svg-arrow-axis"></path>
-          <path d="M80 30 L75 42 L85 42 Z" class="svg-arrow-axis"></path>
-          <text x="338" y="214" class="svg-label">x</text>
-          <text x="216" y="96" class="svg-label">y</text>
-          <text x="70" y="18" class="svg-label">z</text>
-
-          <!-- a、b 张成的平行四边形 -->
-          <path d="M80 210 L255 200 L325 110 L150 120 Z" class="svg-plane"></path>
-
-          <!-- 向量 a -->
-          <line x1="80" y1="210" x2="255" y2="200" class="svg-ray"></line>
-          <path d="M255 200 L243 205 L243 197 Z" class="svg-arrow-u"></path>
-          <text x="262" y="196" class="svg-label accent">a</text>
-
-          <!-- 向量 b -->
-          <line x1="80" y1="210" x2="150" y2="120" class="svg-vec2"></line>
-          <path d="M150 120 L145.8 132 L139.4 127 Z" class="svg-arrow-v"></path>
-          <text x="136" y="110" class="svg-label accent2">b</text>
-
-          <!-- 叉积 a×b -->
-          <line x1="80" y1="210" x2="80" y2="55" class="svg-vec3"></line>
-          <path d="M80 55 L75 67 L85 67 Z" class="svg-arrow-w"></path>
-          <text x="92" y="50" class="svg-label ok">a × b</text>
-        </svg>
-        <figcaption>
-          <strong>右手定则：</strong>四指从 $\vec a$ 转向 $\vec b$，拇指指向 $\vec a\times\vec b$。
-          半透明区域是 $\vec a$、$\vec b$ 张成的平行四边形，$|\vec a\times\vec b|$ 等于它的面积。
-        </figcaption>
-      </figure>
+      <p>下面的演示把两个向量、它们张成的平行四边形和叉积方向放在同一个三维场景里：</p>
+      <div class="demo-card" id="cross3d-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 三维叉积与右手定则</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini cross3d-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls controls-3">
+          <label class="ctrl-row">
+            <span>a 长度</span>
+            <input type="range" min="0.6" max="1.8" step="0.1" value="1.8" data-ctrl="aLen" aria-label="向量 a 的长度">
+            <output data-out="aLen">1.80</output>
+          </label>
+          <label class="ctrl-row">
+            <span>b 长度</span>
+            <input type="range" min="0.6" max="1.8" step="0.1" value="1.7" data-ctrl="bLen" aria-label="向量 b 的长度">
+            <output data-out="bLen">1.70</output>
+          </label>
+          <label class="ctrl-row">
+            <span>夹角 θ</span>
+            <input type="range" min="0" max="360" step="5" value="60" data-ctrl="theta" aria-label="b 相对 a 的角度（0–360 度）">
+            <output data-out="theta">60°</output>
+          </label>
+        </div>
+        <canvas id="cross3d-canvas" role="img" aria-label="三维叉积示意图：调整 a、b 的长度与夹角，展示 a×b 与平行四边形"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row cols-2">
+            <div><span>a × b</span><b data-stat="cross">—</b></div>
+            <div><span>|a × b|（面积）</span><b data-stat="mag">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          调整 a、b 的长度和夹角 θ，观察 a×b 的方向和模长变化。
+          试试把 θ 调到 $0^\circ$、$180^\circ$ 或 $360^\circ$，a×b 会变为零；
+          调到 $90^\circ$ 或 $270^\circ$ 时模长最大。
+          半透明区域是 $\vec a$、$\vec b$ 张成的平行四边形，$\vec a\times\vec b$
+          垂直于该平面，方向由右手定则确定，模长等于平行四边形面积。
+        </p>
+      </div>
       <p>
         二维情形是三维的特例：$a_xb_y-a_yb_x$ 就是以两向量为邻边的平行四边形<strong>有向面积</strong>，
-        符号表示从 $\vec a$ 转向 $\vec b$ 的方向。上面的演示里那块半透明四边形面积，就是它。
+        符号表示从 $\vec a$ 转向 $\vec b$ 的方向。1.1 节的向量演示里那块半透明四边形面积，就是它。
       </p>
 
       <h3>1.2.3 核心性质</h3>
@@ -388,10 +391,14 @@
 
   <script type="module">
     import { initVectorDemo } from "../assets/vector-demo.js";
+    import { initCross3dDemo } from "../assets/cross3d-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const demo = document.getElementById("vector-demo");
     if (demo) initVectorDemo(demo);
+
+    const cross3d = document.getElementById("cross3d-demo");
+    if (cross3d) initCross3dDemo(cross3d);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
