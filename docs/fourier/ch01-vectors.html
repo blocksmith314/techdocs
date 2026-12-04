@@ -100,29 +100,17 @@
       <p>点积真正有用的地方在于它和夹角的关系：</p>
       $$\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta$$
       <p>
-        其中 $\theta$ 是两向量的夹角。这个式子把"代数上的乘加"翻译成"几何上的投影"：
-        点积等于 $\vec b$ 在 $\vec a$ 方向上的投影长度乘以 $|\vec a|$。
-        由此得到两个工程中天天在用的推论：
+        其中 $\theta$ 是两向量的夹角。这个式子把"代数上的乘加"翻译成<strong>几何上的投影</strong>：
+        点积等于 $\vec b$ 在 $\vec a$ 方向上的<strong>投影长度乘以 $|\vec a|$</strong>。
+        由此有如下推论：
       </p>
       <ul>
         <li><strong>正交判据</strong>：$\vec a\perp\vec b \iff \vec a\cdot\vec b=0$（非零向量）。</li>
-        <li><strong>同向判据</strong>：点积越大，两向量方向越接近；反向时点积为负。</li>
+        <li><strong>方向判据</strong>：非零向量满足
+          $\vec a\cdot\vec b>0$ 对应锐角，$\vec a\cdot\vec b=0$ 对应直角，
+          $\vec a\cdot\vec b<0$ 对应钝角；
+          同向时点积取最大值 $|\vec a|\,|\vec b|$，反向时取最小值 $-|\vec a|\,|\vec b|$。</li>
       </ul>
-      <div class="callout">
-        <strong>和傅里叶变换的联系：</strong>傅里叶变换求系数的过程，本质上就是信号与复指数基
-        $e^{-j2\pi\mu t}$ 做内积——正交性保证"每一个频率只被它自己的基测到"。
-        这一章的点积，就是那个内积的原型。
-      </div>
-
-      <h3>1.1.3 核心性质</h3>
-      <ul>
-        <li><strong>交换律</strong>：$\vec a\cdot\vec b=\vec b\cdot\vec a$。</li>
-        <li><strong>分配律</strong>：$\vec a\cdot(\vec b+\vec c)=\vec a\cdot\vec b+\vec a\cdot\vec c$。</li>
-        <li><strong>数乘</strong>：$(k\vec a)\cdot\vec b=k(\vec a\cdot\vec b)$。</li>
-        <li><strong>自点积</strong>：$\vec a\cdot\vec a=|\vec a|^2$。</li>
-        <li><strong>柯西–施瓦茨不等式</strong>：$|\vec a\cdot\vec b|\le|\vec a|\,|\vec b|$，等号成立当且仅当两向量共线。</li>
-      </ul>
-
       <div class="demo-card" id="vector-demo">
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 拖拽向量端点</span>
@@ -143,6 +131,21 @@
         </div>
         <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角、投影与面积如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
       </div>
+
+      <div class="callout">
+        <strong>和傅里叶变换的联系：</strong>傅里叶变换求系数的过程，本质上就是信号与复指数基
+        $e^{-j2\pi\mu t}$ 做内积——正交性保证"每一个频率只被它自己的基测到"。
+        这一章的点积，就是那个内积的原型。
+      </div>
+
+      <h3>1.1.3 核心性质</h3>
+      <ul>
+        <li><strong>交换律</strong>：$\vec a\cdot\vec b=\vec b\cdot\vec a$。</li>
+        <li><strong>分配律</strong>：$\vec a\cdot(\vec b+\vec c)=\vec a\cdot\vec b+\vec a\cdot\vec c$。</li>
+        <li><strong>数乘</strong>：$(k\vec a)\cdot\vec b=k(\vec a\cdot\vec b)$。</li>
+        <li><strong>自点积</strong>：$\vec a\cdot\vec a=|\vec a|^2$。</li>
+        <li><strong>柯西–施瓦茨不等式</strong>：$|\vec a\cdot\vec b|\le|\vec a|\,|\vec b|$，等号成立当且仅当两向量共线。</li>
+      </ul>
 
       <!-- ── 1.2 叉积 ─────────────────────── -->
       <h2 id="cross">1.2 叉积</h2>
@@ -171,6 +174,43 @@
         当 $\theta=90^\circ$ 时面积最大；当两向量共线（$\theta=0^\circ$ 或 $180^\circ$）时叉积为零向量。
         以两向量为邻边的三角形面积则是 $\frac{1}{2}|\vec a\times\vec b|$。
       </p>
+      <p>下图把两个向量、它们张成的平行四边形和叉积方向画在一起：</p>
+      <figure class="proof-figure">
+        <svg class="proof-svg" viewBox="0 0 360 250" role="img" aria-label="三维叉积示意图：向量 a、b 张成平行四边形，叉积 a×b 垂直于该平面并指向上方">
+          <!-- 坐标轴 -->
+          <line x1="80" y1="210" x2="330" y2="210" class="svg-axis"></line>
+          <line x1="80" y1="210" x2="210" y2="100" class="svg-axis"></line>
+          <line x1="80" y1="210" x2="80" y2="30" class="svg-axis"></line>
+          <path d="M330 210 L322 206 L322 214 Z" class="svg-arrow-axis"></path>
+          <path d="M210 100 L203 111 L198 105 Z" class="svg-arrow-axis"></path>
+          <path d="M80 30 L75 42 L85 42 Z" class="svg-arrow-axis"></path>
+          <text x="338" y="214" class="svg-label">x</text>
+          <text x="216" y="96" class="svg-label">y</text>
+          <text x="70" y="18" class="svg-label">z</text>
+
+          <!-- a、b 张成的平行四边形 -->
+          <path d="M80 210 L255 200 L325 110 L150 120 Z" class="svg-plane"></path>
+
+          <!-- 向量 a -->
+          <line x1="80" y1="210" x2="255" y2="200" class="svg-ray"></line>
+          <path d="M255 200 L243 205 L243 197 Z" class="svg-arrow-u"></path>
+          <text x="262" y="196" class="svg-label accent">a</text>
+
+          <!-- 向量 b -->
+          <line x1="80" y1="210" x2="150" y2="120" class="svg-vec2"></line>
+          <path d="M150 120 L145.8 132 L139.4 127 Z" class="svg-arrow-v"></path>
+          <text x="136" y="110" class="svg-label accent2">b</text>
+
+          <!-- 叉积 a×b -->
+          <line x1="80" y1="210" x2="80" y2="55" class="svg-vec3"></line>
+          <path d="M80 55 L75 67 L85 67 Z" class="svg-arrow-w"></path>
+          <text x="92" y="50" class="svg-label ok">a × b</text>
+        </svg>
+        <figcaption>
+          <strong>右手定则：</strong>四指从 $\vec a$ 转向 $\vec b$，拇指指向 $\vec a\times\vec b$。
+          半透明区域是 $\vec a$、$\vec b$ 张成的平行四边形，$|\vec a\times\vec b|$ 等于它的面积。
+        </figcaption>
+      </figure>
       <p>
         二维情形是三维的特例：$a_xb_y-a_yb_x$ 就是以两向量为邻边的平行四边形<strong>有向面积</strong>，
         符号表示从 $\vec a$ 转向 $\vec b$ 的方向。上面的演示里那块半透明四边形面积，就是它。
