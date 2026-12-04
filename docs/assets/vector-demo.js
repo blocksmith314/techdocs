@@ -54,7 +54,9 @@ export function initVectorDemo(root) {
     note: $("note"),
   };
 
-  const WORLD = { minX: -5, maxX: 5, minY: -3.2, maxY: 3.2 };
+  // 原点放在视口左下侧，给向量之和留出更多右上空间
+  const WORLD = { minX: -3.5, maxX: 6.5, minY: -1.92, maxY: 4.48 };
+  const ORIGIN_FRAC = { x: 0.35, y: 0.70 };
   const HANDLE_HIT = 22; // 屏幕像素
   const SNAP = 0.1;
 
@@ -74,6 +76,17 @@ export function initVectorDemo(root) {
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const snap = (v) => Math.round(v / SNAP) * SNAP;
+
+  // 保证向量本身和 a+b 都不越出可视世界
+  function constrainVector(v, other) {
+    const m = 0.2;
+    return {
+      x: clamp(v.x, Math.max(WORLD.minX + m, WORLD.minX + m - other.x),
+        Math.min(WORLD.maxX - m, WORLD.maxX - m - other.x)),
+      y: clamp(v.y, Math.max(WORLD.minY + m, WORLD.minY + m - other.y),
+        Math.min(WORLD.maxY - m, WORLD.maxY - m - other.y)),
+    };
+  }
 
   function fmt(v) {
     if (!Number.isFinite(v)) return "—";
@@ -105,7 +118,11 @@ export function initVectorDemo(root) {
       w / (WORLD.maxX - WORLD.minX),
       h / (WORLD.maxY - WORLD.minY)
     );
-    geom = { w, h, scale, ox: w / 2, oy: h / 2 };
+    geom = {
+      w, h, scale,
+      ox: w * ORIGIN_FRAC.x,
+      oy: h * ORIGIN_FRAC.y,
+    };
     draw();
   }
 
@@ -217,10 +234,25 @@ export function initVectorDemo(root) {
       ctx.strokeStyle = color;
       ctx.stroke();
 
+      const text = `${label} (${fmt(v.x)}, ${fmt(v.y)})`;
       ctx.font = "600 13px ui-monospace, Menlo, monospace";
+      const tw = ctx.measureText(text).width;
+      let tx = sx + 12;
+      let align = "left";
+      if (tx + tw > geom.w - 6) {
+        if (sx - 12 - tw >= 6) {
+          tx = sx - 12;
+          align = "right";
+        } else {
+          tx = Math.min(geom.w - tw - 6, Math.max(6, sx - tw / 2));
+        }
+      }
+      let ty = sy - 12;
+      if (align === "right") ty = sy - 26;
+      if (ty < 16) ty = Math.min(geom.h - 6, sy + 24);
       ctx.fillStyle = color;
-      ctx.textAlign = "left";
-      ctx.fillText(`${label} (${fmt(v.x)}, ${fmt(v.y)})`, sx + 12, sy - 12);
+      ctx.textAlign = align;
+      ctx.fillText(text, tx, ty);
     };
 
     drawVector(b, pal.b, "b", state.drag === "b" || state.hover === "b");
@@ -312,11 +344,9 @@ export function initVectorDemo(root) {
     const { sx, sy } = pointerPos(e);
     if (state.drag) {
       const p = toWorld(sx, sy);
-      const m = 0.2;
-      state[state.drag] = {
-        x: clamp(snap(p.x), WORLD.minX + m, WORLD.maxX - m),
-        y: clamp(snap(p.y), WORLD.minY + m, WORLD.maxY - m),
-      };
+      const which = state.drag;
+      const other = which === "a" ? state.b : state.a;
+      state[which] = constrainVector({ x: snap(p.x), y: snap(p.y) }, other);
       draw();
       updateStats();
       return;
@@ -361,11 +391,11 @@ export function initVectorDemo(root) {
     e.preventDefault();
     const which = e.shiftKey ? "b" : "a";
     const v = state[which];
-    const m = 0.2;
-    state[which] = {
-      x: clamp(snap(v.x + dir[0] * 0.1), WORLD.minX + m, WORLD.maxX - m),
-      y: clamp(snap(v.y + dir[1] * 0.1), WORLD.minY + m, WORLD.maxY - m),
-    };
+    const other = which === "a" ? state.b : state.a;
+    state[which] = constrainVector({
+      x: snap(v.x + dir[0] * 0.1),
+      y: snap(v.y + dir[1] * 0.1),
+    }, other);
     draw();
     updateStats();
   });
@@ -387,5 +417,12 @@ export function initVectorDemo(root) {
 
   new ResizeObserver(resize).observe(canvas);
   resize();
+
+  // 供自动化测试读取的只读钩子
+  root._vectorDemo = {
+    a: () => ({ ...state.a }),
+    b: () => ({ ...state.b }),
+    geom: () => (geom ? { ...geom } : null),
+  };
   updateStats();
 }
