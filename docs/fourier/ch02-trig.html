@@ -74,7 +74,7 @@
         <ul>
           <li>单位圆上角度 $\theta$ 的纵坐标就是 $\sin\theta$；$\theta=\omega t$ 让点匀速旋转，投影即正弦波。</li>
           <li>角速度与频率的关系：$\omega=2\pi f$，周期 $T=1/f$。</li>
-          <li>三角函数系正交：不同频率的 $\sin$、$\cos$ 内积为 0；求傅里叶系数 = 做内积投影（下一章展开）。</li>
+          <li>三角函数系正交：$\sin$ 与 $\sin$、$\cos$ 与 $\cos$ 在不同频率时内积为 0；$\sin$ 与 $\cos$ 无论是否同频都正交。</li>
         </ul>
       </div>
 
@@ -172,10 +172,10 @@
           </label>
         </div>
         <canvas id="rotation-canvas" role="img" aria-label="单位圆上的旋转向量，以及它投影生成的正弦波形动画"></canvas>
-        <div class="demo-legend" aria-label="颜色图例">
-          <span data-legend="vec1"><i class="legend-line vec1" aria-hidden="true"></i>成分 1</span>
-          <span data-legend="vec2" hidden><i class="legend-line vec2" aria-hidden="true"></i>成分 2</span>
-          <span data-legend="sum" hidden><i class="legend-line sum" aria-hidden="true"></i>合成</span>
+        <div class="demo-legend" role="group" aria-label="向量图例">
+          <span data-legend="vec1"><i class="legend-line vec1" aria-hidden="true"></i>成分 1 向量</span>
+          <span data-legend="vec2" hidden><i class="legend-line vec2" aria-hidden="true"></i>成分 2 向量</span>
+          <span data-legend="sum" hidden><i class="legend-line sum" aria-hidden="true"></i>合成向量</span>
         </div>
         <canvas id="spectrum-canvas" role="img" aria-label="可拖动的幅度谱：左右拖动改变频率，上下拖动改变振幅"></canvas>
         <div class="demo-stats">
@@ -213,6 +213,7 @@
             <li>
               勾选<strong>首尾相接 · 合成向量</strong>后，第二个向量改从第一个向量端点出发，
               虚线表示它们的合成向量，其纵坐标与右侧合成波一致；右侧只保留成分 1 的淡色波形和合成波。
+              此时拖动某个分量，另一个分量会暂时冻结，便于单独调整相位。
             </li>
           </ul>
           <p>初相滑杆与相位读数用度表示，代入公式时换算为弧度。</p>
