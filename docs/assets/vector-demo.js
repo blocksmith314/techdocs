@@ -284,9 +284,11 @@ export function initVectorDemo(root) {
     } else if (angle < 3 || angle > 177) {
       els.note.textContent = "a 与 b 近似共线（线性相关）：夹角接近 0° 或 180°。";
     } else if (Math.abs(cos) < 0.03) {
-      els.note.textContent = "a 与 b 近似垂直（正交）：点积 ≈ 0，投影长度为 0。";
+      els.note.textContent = "a 与 b 近似垂直（正交）：点积 ≈ 0，标量投影为 0。";
+    } else if (proj < 0) {
+      els.note.textContent = "标量投影为负：b 的投影落在 a 的反向延长线上。";
     } else {
-      els.note.textContent = "拖动两个向量的端点，观察点积、夹角与投影如何联动。";
+      els.note.textContent = "拖动两个向量的端点，观察点积、夹角与标量投影如何联动。";
     }
   }
 

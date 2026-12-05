@@ -20,7 +20,7 @@
       if (old) localStorage.removeItem(OLD_KEY);
       document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
     } catch (e) {
-      document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.theme = "light";
     }
   })();
 </script>
@@ -49,7 +49,7 @@
       <a href="#dot">1.1 点积</a>
       <a href="#cross">1.2 叉积</a>
       <a href="#magnitude">1.3 模长与距离</a>
-      <a href="#basis">1.4 线性相关与投影</a>
+      <a href="#basis">1.4 线性相关、基与投影</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -76,7 +76,7 @@
         <p class="takeaways-title">本章要点</p>
         <ul>
           <li>点积度量"投影"：$\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta$，正交时为零。</li>
-          <li>叉积的模长给出面积；二维情形 $a_xb_y-a_yb_x$ 就是平行四边形的有向面积。</li>
+          <li>叉积的模长给出面积；二维时叉积退化为标量 $a_xb_y-a_yb_x$，即平行四边形的有向面积。</li>
           <li>正交分解把向量拆成"平行 + 垂直"两部分——傅里叶级数就是这件事在函数空间里的推广。</li>
         </ul>
       </div>
@@ -101,7 +101,9 @@
       $$\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta$$
       <p>
         其中 $\theta$ 是两向量的夹角。这个式子把"代数上的乘加"翻译成<strong>几何上的投影</strong>：
-        点积等于 $\vec b$ 在 $\vec a$ 方向上的<strong>投影长度乘以 $|\vec a|$</strong>。
+        点积等于 $\vec b$ 在 $\vec a$ 方向上的<strong>标量投影乘以 $|\vec a|$</strong>。
+        标量投影 $|\vec b|\cos\theta$ 是<strong>有符号</strong>的：锐角为正，钝角为负；
+        它的绝对值才是通常说的"投影长度"。
         由此有如下推论：
       </p>
       <ul>
@@ -126,9 +128,9 @@
           <div><span>模长 |a|</span><b data-stat="na">—</b></div>
           <div><span>模长 |b|</span><b data-stat="nb">—</b></div>
           <div><span>夹角 θ</span><b data-stat="angle">—</b></div>
-          <div><span>投影长度（b 在 a 上）</span><b data-stat="proj">—</b></div>
+          <div><span>标量投影（b 在 a 上）</span><b data-stat="proj">—</b></div>
         </div>
-        <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角与投影如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
+        <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角与标量投影如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
       </div>
 
       <div class="callout">
@@ -167,9 +169,10 @@
       <p>记忆口诀："反对角相乘相减"——每个分量取对应平面的反对角乘积差。</p>
 
       <h3>1.2.2 几何意义</h3>
-      <p>叉积的<strong>方向</strong>垂直于两向量所在平面；<strong>模长</strong>等于它们张成的平行四边形面积：</p>
+      <p>当两向量不共线时，叉积的<strong>方向</strong>垂直于它们所在平面；<strong>模长</strong>等于它们张成的平行四边形面积：</p>
       $$|\vec a\times\vec b|=|\vec a|\,|\vec b|\sin\theta$$
       <p>
+        这里 $\theta$ 是两向量的夹角，取 $0^\circ\le\theta\le180^\circ$。
         当 $\theta=90^\circ$ 时面积最大；当两向量共线（$\theta=0^\circ$ 或 $180^\circ$）时叉积为零向量。
         以两向量为邻边的三角形面积则是 $\frac{1}{2}|\vec a\times\vec b|$。
       </p>
@@ -181,7 +184,11 @@
           若两向量共线，叉积为零向量，没有需要判断的方向。
         </p>
       </div>
-      <p>下面的演示把两个向量、它们张成的平行四边形和叉积方向放在同一个三维场景里：</p>
+      <p>
+        下面的演示用 $0^\circ$–$360^\circ$ 的滑块表示 $\vec b$ 相对 $\vec a$ 的转向；
+        模长按 $|\sin\theta|$ 计算，$\theta$ 超过 $180^\circ$ 后叉积方向反转。
+        演示把两个向量、它们张成的平行四边形和叉积方向放在同一个三维场景里：
+      </p>
       <div class="demo-card" id="cross3d-demo">
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 三维叉积与右手定则</span>
@@ -217,6 +224,7 @@
           调整 a、b 的长度和夹角 θ，观察 a×b 的方向和模长变化。
           试试把 θ 调到 $0^\circ$、$180^\circ$ 或 $360^\circ$，a×b 会变为零；
           调到 $90^\circ$ 或 $270^\circ$ 时模长最大。
+          由于 a、b 都在 xy 平面内，a×b 始终沿 z 轴，只有 z 分量。
           半透明区域是 $\vec a$、$\vec b$ 张成的平行四边形，$\vec a\times\vec b$
           垂直于该平面，方向由右手定则确定，模长等于平行四边形面积。
         </p>
@@ -242,9 +250,20 @@
       $$|\vec a\times\vec b|^2+(\vec a\cdot\vec b)^2=|\vec a|^2|\vec b|^2$$
       <div class="callout">
         <strong>常见误区：</strong>点积的结果是<strong>标量</strong>，叉积的结果是<strong>向量</strong>
-        （二维时只剩垂直于平面的 z 分量，常直接写成有向面积）；叉积<strong>不满足结合律</strong>，
+        （二维时只剩垂直于平面的 z 分量，见 1.2.4）；叉积<strong>不满足结合律</strong>，
         推导时不要随意换括号。
       </div>
+
+      <h3>1.2.4 二维情形（补充）</h3>
+      <p>很多工程问题只涉及平面向量。把平面向量看成 $z=0$ 的三维向量：</p>
+      $$\vec a=(a_x,a_y,0),\qquad \vec b=(b_x,b_y,0)$$
+      <p>此时叉积就只剩 $z$ 分量：</p>
+      $$\vec a\times\vec b=(0,\,0,\,a_xb_y-a_yb_x)$$
+      <p>
+        这个标量 $a_xb_y-a_yb_x$ 就是以两向量为邻边的平行四边形<strong>有向面积</strong>：
+        绝对值等于面积，符号表示从 $\vec a$ 转向 $\vec b$ 的方向（从 $+z$ 方向看，逆时针为正）。
+        例如 $\vec a=(2,0)$、$\vec b=(0,1)$ 时 $a_xb_y-a_yb_x=2$；交换两向量则得到 $-2$。
+      </p>
 
       <!-- ── 1.3 模长与距离 ───────────────── -->
       <h2 id="magnitude">1.3 模长与距离</h2>
@@ -278,7 +297,7 @@
         则称该向量组<strong>线性相关</strong>；否则称为<strong>线性无关</strong>。
       </p>
       <ul>
-        <li>二维空间：两个向量线性相关 $\iff$ 两向量共线（叉积为零）。</li>
+        <li>二维空间：两个向量线性相关 $\iff$ 两向量共线（$a_xb_y-a_yb_x=0$）。</li>
         <li>三维空间：三个向量线性相关 $\iff$ 三向量共面。</li>
         <li>$n$ 维空间中，线性无关向量组最多含 $n$ 个向量——这就是"维数"。</li>
       </ul>
@@ -291,8 +310,13 @@
       </p>
 
       <h3>1.4.3 投影与正交分解</h3>
-      <p>$\vec a$ 在 $\vec b$ 方向上的<strong>投影长度</strong>为：</p>
+      <p>$\vec a$ 在 $\vec b$ 方向上的<strong>标量投影</strong>（有符号）为：</p>
       $$|\vec a|\cos\theta=\frac{\vec a\cdot\vec b}{|\vec b|}$$
+      <p>
+        它的绝对值是投影长度；当 $\vec a\cdot\vec b<0$ 时标量投影为负，
+        投影向量与 $\vec b$ 方向相反。1.1 的演示画的是 $\vec b$ 在 $\vec a$ 上的投影，
+        把两个向量互换即可得到这里的 $\vec a$ 在 $\vec b$ 上的投影。
+      </p>
       <p>对应的<strong>投影向量</strong>为：</p>
       $$\operatorname{proj}_{\vec b}\vec a=\frac{\vec a\cdot\vec b}{|\vec b|^2}\,\vec b$$
       <p>于是任意向量都可以沿某个方向分解成"平行分量 + 垂直分量"：</p>
@@ -306,7 +330,7 @@
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        下面的代码用 numpy 验证 1.1 节的例子。修改数值后按 <code>⌘/Ctrl + Enter</code>
+        下面的代码用 numpy 验证 1.1 与 1.2 节的例子。修改数值后按 <code>⌘/Ctrl + Enter</code>
         即可重新运行；可以试试把 $\vec b$ 改成与 $\vec a$ 共线或垂直的向量，观察点积与叉积的变化。
       </p>
 
@@ -352,9 +376,9 @@
       <details class="exercise">
         <summary>练习 3 · 判断 a=(3,4) 与 b=(6,8) 的线性相关性</summary>
         <div class="answer">
-          二维叉积 $a_xb_y-a_yb_x=3\times8-4\times6=0$，所以两向量共线，
+          二维叉积的 z 分量 $a_xb_y-a_yb_x=3\times8-4\times6=0$，所以两向量共线，
           即线性相关（这里恰好 $\vec b=2\vec a$）。把这两个值代入上面的 Python 实验，
-          也能直接看到平行四边形面积为 0、投影长度等于 $|\vec b|$。
+          也能直接看到平行四边形面积为 0、标量投影等于 $|\vec b|$。
         </div>
       </details>
 
@@ -418,10 +442,11 @@ theta = np.degrees(np.arccos(np.clip(cos_theta, -1, 1)))
 print(f"a · b      = {dot}")
 print(f"|a|, |b|   = {na:.3f}, {nb:.3f}")
 print(f"夹角 θ     = {theta:.2f}°")
-print(f"b 在 a 上的投影长度 = {dot / na:.3f}")
+print(f"b 在 a 上的标量投影 = {dot / na:.3f}")
 
+# 二维叉积的 z 分量，也就是平行四边形的有向面积
 cross = a[0] * b[1] - a[1] * b[0]
-print(f"二维叉积   = {cross}  →  平行四边形面积 = {abs(cross)}")
+print(f"二维叉积 z 分量 = {cross}  →  面积 = {abs(cross)}")
 
 # 试试改成共线 b = np.array([6.0, 8.0]) 或垂直 b = np.array([4.0, -3.0])`);
     }
