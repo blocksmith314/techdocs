@@ -115,7 +115,7 @@
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 拖拽向量端点</span>
           <div class="demo-actions">
-            <span>点积 · 投影 · 叉积面积</span>
+            <span>点积 · 夹角 · 投影</span>
             <button class="btn-mini vec-reset" type="button">重置</button>
           </div>
         </div>
@@ -127,9 +127,8 @@
           <div><span>模长 |b|</span><b data-stat="nb">—</b></div>
           <div><span>夹角 θ</span><b data-stat="angle">—</b></div>
           <div><span>投影长度（b 在 a 上）</span><b data-stat="proj">—</b></div>
-          <div><span>平行四边形面积 |a×b|</span><b data-stat="area">—</b></div>
         </div>
-        <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角、投影与面积如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
+        <p class="vec-status" data-stat="note">拖动两个向量的端点，观察点积、夹角与投影如何联动；点击画布后也可以用方向键微调（Shift + 方向键调整 b）。</p>
       </div>
 
       <div class="callout">
@@ -168,12 +167,20 @@
       <p>记忆口诀："反对角相乘相减"——每个分量取对应平面的反对角乘积差。</p>
 
       <h3>1.2.2 几何意义</h3>
-      <p>叉积的<strong>方向</strong>垂直于两向量所在平面，由右手定则判定；<strong>模长</strong>等于它们张成的平行四边形面积：</p>
+      <p>叉积的<strong>方向</strong>垂直于两向量所在平面；<strong>模长</strong>等于它们张成的平行四边形面积：</p>
       $$|\vec a\times\vec b|=|\vec a|\,|\vec b|\sin\theta$$
       <p>
         当 $\theta=90^\circ$ 时面积最大；当两向量共线（$\theta=0^\circ$ 或 $180^\circ$）时叉积为零向量。
         以两向量为邻边的三角形面积则是 $\frac{1}{2}|\vec a\times\vec b|$。
       </p>
+      <div class="definition">
+        <p class="definition-title">定义 · 右手定则</p>
+        <p>
+          伸开右手，让四指从 $\vec a$ 弯向 $\vec b$（取小于 $180^\circ$ 的转向），
+          大拇指所指的方向就是 $\vec a\times\vec b$ 的方向。
+          若两向量共线，叉积为零向量，没有需要判断的方向。
+        </p>
+      </div>
       <p>下面的演示把两个向量、它们张成的平行四边形和叉积方向放在同一个三维场景里：</p>
       <div class="demo-card" id="cross3d-demo">
         <div class="demo-head">
@@ -214,11 +221,6 @@
           垂直于该平面，方向由右手定则确定，模长等于平行四边形面积。
         </p>
       </div>
-      <p>
-        二维情形是三维的特例：$a_xb_y-a_yb_x$ 就是以两向量为邻边的平行四边形<strong>有向面积</strong>，
-        符号表示从 $\vec a$ 转向 $\vec b$ 的方向。1.1 节的向量演示里那块半透明四边形面积，就是它。
-      </p>
-
       <h3>1.2.3 核心性质</h3>
       <div class="table-wrap">
         <table>
@@ -343,7 +345,7 @@
         <div class="answer">
           可以，而且正是同一时刻。当夹角 $\theta=90^\circ$ 时，$\cos\theta=0$，点积为零；
           同时 $\sin\theta=1$，平行四边形面积 $|\vec a||\vec b|\sin\theta$ 达到最大。
-          在演示里把 $\vec b$ 拖到与 $\vec a$ 垂直，两个量会同时给出"正交"和"最大面积"的信号。
+          在 1.2 的三维演示里把 $\theta$ 调到 $90^\circ$，也能看到面积达到最大。
         </div>
       </details>
 

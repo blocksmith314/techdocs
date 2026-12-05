@@ -208,6 +208,7 @@ th { background: rgba(139, 160, 192, .07); color: var(--text); font-weight: 600;
   flex-direction: column;
   gap: 2px;
 }
+#vector-demo .vec-stats > div:last-child { grid-column: span 2; }
 .vec-stats span { font-size: 11px; color: var(--muted); }
 .vec-stats b { font: 600 14px var(--mono); color: var(--text); }
 .vec-status {
@@ -622,6 +623,12 @@ html[data-theme="light"] .next-chapter {
   text-align: right;
   white-space: nowrap;
 }
+
+#cross3d-demo .demo-controls.controls-3 .ctrl-row {
+  grid-template-columns: 56px minmax(0, 1fr) 46px;
+  gap: 6px;
+}
+#cross3d-demo .ctrl-row output { text-align: left; }
 
 [hidden] { display: none !important; }
 

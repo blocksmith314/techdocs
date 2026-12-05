@@ -1,4 +1,4 @@
-// 交互演示：两个平面向量 —— 点积、夹角、投影、叉积面积
+// 交互演示：两个平面向量 —— 点积、夹角与投影
 // 纯 Canvas + Pointer Events，无依赖。
 
 const PALETTES = {
@@ -6,8 +6,6 @@ const PALETTES = {
     grid: "rgba(139, 160, 192, 0.09)",
     axis: "rgba(139, 160, 192, 0.42)",
     axisHead: "rgba(139, 160, 192, 0.55)",
-    parFill: "rgba(139, 160, 192, 0.06)",
-    parStroke: "rgba(139, 160, 192, 0.25)",
     proj: "rgba(232, 244, 255, 0.55)",
     perp: "rgba(53, 208, 127, 0.6)",
     projDot: "rgba(232, 244, 255, 0.9)",
@@ -21,8 +19,6 @@ const PALETTES = {
     grid: "rgba(31, 41, 55, 0.08)",
     axis: "rgba(31, 41, 55, 0.35)",
     axisHead: "rgba(31, 41, 55, 0.5)",
-    parFill: "rgba(31, 41, 55, 0.05)",
-    parStroke: "rgba(31, 41, 55, 0.22)",
     proj: "rgba(31, 41, 55, 0.55)",
     perp: "rgba(21, 128, 61, 0.65)",
     projDot: "rgba(31, 41, 55, 0.8)",
@@ -50,11 +46,10 @@ export function initVectorDemo(root) {
     nb: $("nb"),
     angle: $("angle"),
     proj: $("proj"),
-    area: $("area"),
     note: $("note"),
   };
 
-  // 原点放在视口左下侧，给向量之和留出更多右上空间
+  // 原点放在视口左下侧，给向量留出更多右上空间
   const WORLD = { minX: -3.5, maxX: 6.5, minY: -1.92, maxY: 4.48 };
   const ORIGIN_FRAC = { x: 0.35, y: 0.70 };
   const HANDLE_HIT = 22; // 屏幕像素
@@ -77,14 +72,12 @@ export function initVectorDemo(root) {
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const snap = (v) => Math.round(v / SNAP) * SNAP;
 
-  // 保证向量本身和 a+b 都不越出可视世界
-  function constrainVector(v, other) {
+  // 保证向量端点不越出可视世界
+  function constrainVector(v) {
     const m = 0.2;
     return {
-      x: clamp(v.x, Math.max(WORLD.minX + m, WORLD.minX + m - other.x),
-        Math.min(WORLD.maxX - m, WORLD.maxX - m - other.x)),
-      y: clamp(v.y, Math.max(WORLD.minY + m, WORLD.minY + m - other.y),
-        Math.min(WORLD.maxY - m, WORLD.maxY - m - other.y)),
+      x: clamp(v.x, WORLD.minX + m, WORLD.maxX - m),
+      y: clamp(v.y, WORLD.minY + m, WORLD.maxY - m),
     };
   }
 
@@ -178,20 +171,6 @@ export function initVectorDemo(root) {
 
     const { a, b } = state;
     const ox = X(0), oy = Y(0);
-
-    // 平行四边形（张成区域）
-    ctx.beginPath();
-    ctx.moveTo(ox, oy);
-    ctx.lineTo(X(a.x), Y(a.y));
-    ctx.lineTo(X(a.x + b.x), Y(a.y + b.y));
-    ctx.lineTo(X(b.x), Y(b.y));
-    ctx.closePath();
-    ctx.fillStyle = pal.parFill;
-    ctx.fill();
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = pal.parStroke;
-    ctx.stroke();
-    ctx.setLineDash([]);
 
     // 投影：b 在 a 上
     const dot = a.x * b.x + a.y * b.y;
@@ -287,7 +266,6 @@ export function initVectorDemo(root) {
   function updateStats() {
     const { a, b } = state;
     const dot = a.x * b.x + a.y * b.y;
-    const cross = a.x * b.y - a.y * b.x;
     const na = Math.hypot(a.x, a.y);
     const nb = Math.hypot(b.x, b.y);
     const cos = na > 1e-9 && nb > 1e-9 ? dot / (na * nb) : 0;
@@ -299,17 +277,16 @@ export function initVectorDemo(root) {
     if (els.nb) els.nb.textContent = fmt(nb);
     if (els.angle) els.angle.textContent = `${angle.toFixed(1)}°`;
     if (els.proj) els.proj.textContent = fmt(proj);
-    if (els.area) els.area.textContent = fmt(Math.abs(cross));
 
     if (!els.note) return;
     if (na < 1e-6 || nb < 1e-6) {
       els.note.textContent = "有一个向量是零向量，夹角与投影没有定义。";
-    } else if (Math.abs(cross) < 0.03 * na * nb) {
-      els.note.textContent = "a 与 b 近似共线（线性相关）：叉积 ≈ 0，面积趋于 0。";
+    } else if (angle < 3 || angle > 177) {
+      els.note.textContent = "a 与 b 近似共线（线性相关）：夹角接近 0° 或 180°。";
     } else if (Math.abs(cos) < 0.03) {
       els.note.textContent = "a 与 b 近似垂直（正交）：点积 ≈ 0，投影长度为 0。";
     } else {
-      els.note.textContent = "拖动两个向量的端点，观察点积、夹角、投影与面积如何联动。";
+      els.note.textContent = "拖动两个向量的端点，观察点积、夹角与投影如何联动。";
     }
   }
 
@@ -345,8 +322,7 @@ export function initVectorDemo(root) {
     if (state.drag) {
       const p = toWorld(sx, sy);
       const which = state.drag;
-      const other = which === "a" ? state.b : state.a;
-      state[which] = constrainVector({ x: snap(p.x), y: snap(p.y) }, other);
+      state[which] = constrainVector({ x: snap(p.x), y: snap(p.y) });
       draw();
       updateStats();
       return;
@@ -391,11 +367,10 @@ export function initVectorDemo(root) {
     e.preventDefault();
     const which = e.shiftKey ? "b" : "a";
     const v = state[which];
-    const other = which === "a" ? state.b : state.a;
     state[which] = constrainVector({
       x: snap(v.x + dir[0] * 0.1),
       y: snap(v.y + dir[1] * 0.1),
-    }, other);
+    });
     draw();
     updateStats();
   });

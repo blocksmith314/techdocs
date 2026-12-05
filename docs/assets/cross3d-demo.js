@@ -93,7 +93,7 @@ export function initCross3dDemo(root) {
     const y1 = p.x * sy + p.y * cy;
     const cp = Math.cos(PITCH);
     const sp = Math.sin(PITCH);
-    return { x: x1, y: y1 * sp - p.z * cp };
+    return { x: x1, y: -y1 * sp - p.z * cp };
   }
 
   function project(p) {
