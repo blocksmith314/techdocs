@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>第四章 · 欧拉公式与复指数 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="从复数与复平面出发推导欧拉公式，用旋转的复指数解释负频率，并得到复指数形式的傅里叶级数与双边频谱。">
+<meta name="description" content="从导数与复利极限出发说明自然底数 e，介绍复平面并推导欧拉公式，用旋转的复指数解释负频率，并得到复指数形式的傅里叶级数与双边频谱。">
 <script>
   (function () {
     try {
@@ -46,10 +46,12 @@
   <div class="page">
     <aside class="toc">
       <div class="toc-title">本页目录</div>
-      <a href="#complex">4.1 复数与复平面</a>
-      <a href="#euler">4.2 欧拉公式</a>
-      <a href="#signals">4.3 复指数信号与负频率</a>
-      <a href="#complex-series">4.4 复指数形式的傅里叶级数</a>
+      <a href="#derivative">4.1 导数的定义</a>
+      <a href="#natural-e">4.2 自然底数 e 与连续复利</a>
+      <a href="#complex">4.3 复数域与复平面</a>
+      <a href="#euler">4.4 欧拉公式</a>
+      <a href="#signals">4.5 复指数信号与负频率</a>
+      <a href="#complex-series">4.6 复指数形式的傅里叶级数</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -65,23 +67,262 @@
       <p class="eyebrow">第四章 · CHAPTER 04</p>
       <h1>欧拉公式与复指数</h1>
       <p class="lead">
-        第三章用正弦和余弦展开周期信号。这一章把两者合并成复指数，
-        用旋转的向量重新理解频率、相位和负频率，并得到更紧凑的复傅里叶级数——
-        这是通向连续傅里叶变换的最后一块代数准备。
+        第三章用正弦和余弦展开周期信号。这一章先从导数与复利极限说明自然底数 $e$ 的来源，
+        再介绍复数与复平面，把正弦和余弦合并成复指数，用旋转的向量重新理解频率、相位和负频率，
+        并得到更紧凑的复傅里叶级数——这是通向连续傅里叶变换的最后一块代数准备。
       </p>
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
-          <li>欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$ 把复平面上的旋转与正弦、余弦统一起来；$e^{j\omega t}$ 是角频率为 $\omega$ 的旋转向量。</li>
-          <li>实余弦需要一对共轭复指数：正频率逆时针、负频率顺时针，虚部相互抵消；负频率是数学上的共轭伙伴，不是“负的物理频率”。</li>
+          <li>导数描述瞬时变化率；自然底数 $e$ 来自连续复利极限，并满足 $\dfrac{d}{dx}e^x=e^x$。</li>
+          <li>复数在复平面上对应向量；欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$ 把旋转与正弦、余弦统一起来，实余弦需要一对共轭复指数。</li>
           <li>复指数是正交基；复系数 $c_n$ 同时携带幅度与相位，实信号满足 $c_{-n}=\overline{c_n}$，双边幅度谱关于 $n=0$ 对称。</li>
         </ul>
       </div>
 
-      <!-- ── 4.1 复数与复平面 ─────────────── -->
-      <h2 id="complex">4.1 复数与复平面</h2>
+      <!-- ── 4.1 导数的定义 ───────────────── -->
+      <h2 id="derivative">4.1 导数的定义</h2>
+      <p>
+        4.2 会用导数解释自然底数 \(e\)，所以先把导数说清楚。
+        导数描述的是<strong>瞬时变化率</strong>：当自变量只改变一点点时，函数值改变得有多快。
+      </p>
 
-      <h3>4.1.1 复数的两种表示</h3>
+      <h3>4.1.1 平均变化率与割线</h3>
+      <p>设 \(y=f(x)\)。在区间 \([x_0,x_0+\Delta x]\) 上，函数的平均变化率是</p>
+      $$\frac{\Delta y}{\Delta x}
+      =\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}.$$
+      <p>
+        几何上，这是曲线上两点 \((x_0,f(x_0))\) 与
+        \((x_0+\Delta x,f(x_0+\Delta x))\) 连线的斜率，也就是<strong>割线斜率</strong>。
+      </p>
+
+      <h3>4.1.2 导数的定义</h3>
+      <p>
+        让 \(\Delta x\to0\)，平均变化率的极限就是<strong>瞬时变化率</strong>。
+        如果这个极限存在，就称函数 \(f\) 在 \(x_0\) 处<strong>可导</strong>，
+        并把这个极限称为 \(f\) 在 \(x_0\) 处的<strong>导数</strong>（derivative）：
+      </p>
+      $$f'(x_0)=\lim_{\Delta x\to0}
+      \frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}.$$
+      <p>也常把 \(\Delta x\) 写成 \(h\)：</p>
+      $$f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}.$$
+      <p>
+        导数在物理上表示瞬时速度、瞬时增长率等。
+      </p>
+
+      <h3>4.1.3 导数的几何意义</h3>
+      <p>
+        设曲线上一点 \(P(x_0,f(x_0))\)，以及它附近的一点
+        \(Q(x_0+\Delta x,f(x_0+\Delta x))\)。
+        4.1.1 中的割线 \(PQ\) 的斜率 \(\Delta y/\Delta x\)，在
+        \(\Delta x\to0\)（即 \(Q\to P\)）时趋近 \(P\) 点切线的斜率。
+        因此，4.1.2 定义的导数 \(f'(x_0)\) 就是曲线在 \(P\) 点切线的斜率。
+      </p>
+      <p>
+        这也解释了<strong>“可导”</strong>的几何含义：
+        曲线在 \(P\) 点有唯一的非竖直切线。
+      </p>
+      <figure class="proof-figure">
+        <svg class="derivative-svg" viewBox="0 0 420 300" role="img"
+          aria-labelledby="derivative-geometry-title">
+          <title id="derivative-geometry-title">割线 PQ 随 Q 趋近 P 而趋近切线的示意图</title>
+          <path class="svg-axis" d="M 38 252 H 400"/>
+          <path class="svg-axis" d="M 38 252 V 28"/>
+          <text class="svg-label" x="404" y="256">x</text>
+          <text class="svg-label" x="34" y="24" text-anchor="end">y</text>
+
+          <path class="svg-curve" d="M 60 250 Q 190 250 320 47"/>
+          <text class="svg-label accent" x="250" y="52">y=f(x)</text>
+
+          <line class="svg-tangent" x1="130" y1="243" x2="330" y2="99"/>
+          <line class="svg-secant" x1="180" y1="207" x2="330" y2="45"/>
+          <text class="svg-label" x="336" y="115">切线</text>
+          <text class="svg-label accent2" x="336" y="60">割线</text>
+
+          <line class="svg-slope" x1="180" y1="207" x2="300" y2="207"/>
+          <line class="svg-slope" x1="300" y1="207" x2="300" y2="77"/>
+          <text class="svg-label" x="240" y="225" text-anchor="middle">Δx</text>
+          <text class="svg-label" x="308" y="150">Δy</text>
+
+          <circle class="svg-point-p" cx="180" cy="207" r="4"/>
+          <circle class="svg-point-q" cx="300" cy="77" r="4"/>
+          <text class="svg-label" x="168" y="197" text-anchor="end">P</text>
+          <text class="svg-label accent2" x="288" y="66" text-anchor="end">Q</text>
+
+          <text class="svg-label" x="180" y="270" text-anchor="middle">x₀</text>
+          <text class="svg-label" x="300" y="270" text-anchor="middle">x₀+Δx</text>
+        </svg>
+        <figcaption>
+          当 $Q$ 沿曲线趋近 $P$ 时，割线 $PQ$ 的斜率
+          $\Delta y/\Delta x$ 趋近 $P$ 点切线的斜率 $f'(x_0)$。
+          图中橙色为割线，另一条为切线。
+        </figcaption>
+      </figure>
+
+      <h3>4.1.4 简单例子：f(x)=x²</h3>
+      <p>求 \(f(x)=x^2\) 在 \(x=3\) 处的导数。先算差商：</p>
+      $$\begin{aligned}
+      \frac{f(3+h)-f(3)}{h}
+      &=\frac{(3+h)^2-9}{h}\\
+      &=\frac{9+6h+h^2-9}{h}\\
+      &=6+h.
+      \end{aligned}$$
+      <p>令 \(h\to0\)：</p>
+      $$f'(3)=\lim_{h\to0}(6+h)=6.$$
+      <p>
+        所以曲线 \(y=x^2\) 在 \(x=3\) 处的切线斜率是 6；切线方程是
+        \(y-9=6(x-3)\)。对任意 \(x\) 做同样的计算，可以得到
+        \(f'(x)=2x\)。
+      </p>
+
+      <h3>4.1.5 常用导数</h3>
+      <p>由导数定义可以推出下面这些常用结果，后面的推导会直接使用：</p>
+      $$(x^n)'=nx^{n-1},\qquad (\ln x)'=\frac1x$$
+      $$(\sin x)'=\cos x,\qquad (\cos x)'=-\sin x$$
+      <p>
+        例如 4.2 证明 \(e\) 的极限时，会用到
+        \((\ln x)'=1/x\)，也就是 \(\ln(1+x)\) 在 \(x=0\) 处的导数为 1。
+      </p>
+
+      <!-- ── 4.2 自然底数 e ───────────────── -->
+      <h2 id="natural-e">4.2 自然底数 e：从复利到连续增长</h2>
+      <p>
+        这一章后面会用 $e^{j\theta}$ 表示复平面上的旋转，但还没有解释自然底数
+        $e$（Euler's number）从哪里来。它最直观的来源是复利：利息不断并入本金，
+        计息次数越多，年末本息越接近一个固定上限。
+      </p>
+
+      <h3>4.2.1 复利：利息也会生息</h3>
+      <p>
+        设本金为 1 元，名义年利率（nominal annual rate）为 100%。如果一年只计息一次，年末本息是
+        \(1+1=2\) 元。如果改为半年计息一次，每次利率是 \(100\%/2=50\%\)：
+        第一次计息后是 1.5 元，第二次按 1.5 元继续生息，年末是
+        \(1.5^2=2.25\) 元。每季计息一次，每次利率 25%，年末是
+        \(1.25^4\approx2.4414\) 元。这里 100% 是名义年利率，
+        不是每期都赚 100%；每期利率只有 \(1/n\)。
+      </p>
+      <p>一般地，一年分 \(n\) 次计息，每次利率 \(1/n\)，年末本息为</p>
+      $$\left(1+\frac1n\right)^n.$$
+      <p>
+        这里的关键是“复利”：每期利息并入本金，下一期按更大的本金计息，
+        所以是乘 \(n\) 次，而不是加 \(n\) 次。如果本金为 \(P_0\)、
+        名义年利率为 \(r\)，每期利率 \(r/n\)，存 \(t\) 年（共 \(nt\) 期）：
+      </p>
+      $$P_0\left(1+\frac rn\right)^{nt}.$$
+      <p>
+        注意 100% 只是归一化：一般年利率 \(r\) 的连续极限是 \(e^r\)；
+        取 \(r=1\) 才得到 \(e\) 本身。
+      </p>
+
+      <h3>4.2.2 复利次数趋于无穷：e 的极限</h3>
+      <p>表里是 100% 年利率下，不同复利次数的年末本息：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>复利次数 \(n\)</th><th>年末本息</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>2</td></tr>
+            <tr><td>2</td><td>2.25</td></tr>
+            <tr><td>4</td><td>2.441406</td></tr>
+            <tr><td>12</td><td>2.613035</td></tr>
+            <tr><td>52</td><td>2.692597</td></tr>
+            <tr><td>365</td><td>2.714567</td></tr>
+            <tr><td>\(\infty\)</td><td>\(e=2.718281828\ldots\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>这个数列随 \(n\) 增大而增大，但有上界，所以极限存在。把极限记为</p>
+      $$L=\lim_{n\to\infty}\left(1+\frac1n\right)^n.$$
+      <p>因为对数函数连续，可以先把极限移到对数里面：</p>
+      $$\begin{aligned}
+      \ln L
+      &=\lim_{n\to\infty}\ln\left(1+\frac1n\right)^n\\
+      &=\lim_{n\to\infty}n\ln\left(1+\frac1n\right).
+      \end{aligned}$$
+      <p>令 \(x=1/n\)，当 \(n\to\infty\) 时 \(x\to0^+\)，于是</p>
+      $$\ln L=\lim_{x\to0^+}\frac{\ln(1+x)}{x}.$$
+      <p>
+        由 4.1 的导数定义和 \((\ln x)'=1/x\)，
+        这个极限就是 \(\ln(1+x)\) 在 \(x=0\) 处的导数：
+      </p>
+      $$\begin{aligned}
+      \lim_{x\to0}\frac{\ln(1+x)-\ln1}{x-0}
+      &=\left.\frac{d}{dx}\ln(1+x)\right|_{x=0}\\
+      &=\frac{1}{1+0}=1.
+      \end{aligned}$$
+      <p>
+        所以 \(\ln L=1\)。由于 \(\ln e=1\)，且对数函数是一一对应的，
+        \(L=e\)，即
+        \(\lim_{n\to\infty}(1+1/n)^n=e\)。
+      </p>
+      <p>下面的演示把不同 \(n\) 对应的年末本息画成曲线；横轴是对数刻度，便于看清前期变化。</p>
+
+      <div class="demo-card" id="compound-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 复利次数与 e</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini compound-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>复利次数 n</span>
+            <input type="range" min="1" max="365" step="1" value="12" data-ctrl="n" aria-label="一年内的复利次数 n">
+            <output data-out="n">12</output>
+          </label>
+        </div>
+        <canvas id="compound-canvas" role="img"
+          aria-label="复利次数增加时，年末本息曲线逐步逼近 e 的示意图"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>每期利率</span><b data-stat="rate">—</b></div>
+            <div><span>年末本息</span><b data-stat="amount">—</b></div>
+            <div><span>与 e 的差</span><b data-stat="gap">—</b></div>
+            <div><span>复利次数 n</span><b data-stat="n">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          年利率固定为 100%。拖动 n，观察年末本息从 2 开始逐步逼近 \(e\)；
+          复利次数越多，收益增量越小，极限就是连续复利。
+        </p>
+      </div>
+
+      <h3>4.2.3 e 的级数与“自然”的含义</h3>
+      <p>把 \((1+1/n)^n\) 二项式展开：</p>
+      $$\begin{aligned}
+      \left(1+\frac1n\right)^n
+      &=\sum_{k=0}^{n}\binom{n}{k}\frac{1}{n^k}\\
+      &=\sum_{k=0}^{n}\frac{1}{k!}
+      \prod_{j=0}^{k-1}\left(1-\frac jn\right).
+      \end{aligned}$$
+      <p>当 \(n\to\infty\) 时，对固定的 \(k\)，乘积趋于 1，所以</p>
+      $$e=\sum_{k=0}^{\infty}\frac1{k!}.$$
+      <p>这正是 4.4 节欧拉公式推导中使用的级数。</p>
+      <p>为什么叫“自然”底数？对一般底数 \(a>0\)：</p>
+      $$\frac{d}{dx}a^x=a^x\ln a.$$
+      <p>
+        只有 \(a=e\) 时 \(\ln a=1\)，于是 \(\frac{d}{dx}e^x=e^x\)。
+        连续复利也满足同一个微分方程：
+      </p>
+      $$\frac{dP}{dt}=rP
+      \quad\Longrightarrow\quad
+      P(t)=P(0)e^{rt}.$$
+      <p>
+        所以 \(e\) 不是人为选定的方便数字，而是“增长率等于自身”的指数函数的底数；
+        复利极限、泰勒级数和连续增长（continuous compounding）在这里汇合。
+      </p>
+      <div class="callout">
+        <strong>历史小注：</strong>雅各布·伯努利在 1683 年研究复利时遇到这个极限；
+        欧拉后来引入符号 \(e\)，并证明 \(e=\sum_{k=0}^{\infty}1/k!\)。
+      </div>
+
+      <!-- ── 4.3 复数域与复平面 ─────────────── -->
+      <h2 id="complex">4.3 复数域与复平面</h2>
+      <p>
+        4.2 得到了自然底数 \(e\)。下一步要把 \(e\) 放到复平面上，
+        用 \(e^{j\theta}\) 表示旋转；先介绍复数与复平面。
+      </p>
+
+      <h3>4.3.1 复数的两种表示</h3>
       <p>
         方程 $x^2=-1$ 没有实数解。引入<strong>虚数单位</strong> $j$，规定 $j^2=-1$；
         工程里常用 $j$ 而不是 $i$，以免和电流混淆。$j$ 的幂每四次循环：
@@ -101,7 +342,7 @@
         共轭复数 $\bar z=a-bj$ 是关于实轴的镜像，满足 $z\bar z=|z|^2$。
       </p>
 
-      <h3>4.1.2 乘法就是旋转</h3>
+      <h3>4.3.2 乘法就是旋转</h3>
       <p>先看模长为 1 的复数：</p>
       $$u(\theta)=\cos\theta+j\sin\theta,\qquad |u(\theta)|=1$$
       <p>两个这样的复数相乘，用和角公式：</p>
@@ -116,10 +357,10 @@
         这条“乘法 = 旋转”的几何事实，正是欧拉公式的核心。
       </p>
 
-      <!-- ── 4.2 欧拉公式 ─────────────────── -->
-      <h2 id="euler">4.2 欧拉公式</h2>
+      <!-- ── 4.4 欧拉公式 ─────────────────── -->
+      <h2 id="euler">4.4 欧拉公式</h2>
 
-      <h3>4.2.1 从泰勒级数到欧拉公式</h3>
+      <h3>4.4.1 从泰勒级数到欧拉公式</h3>
       <p>指数函数和三角函数的泰勒级数分别是：</p>
       $$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
       $$\cos\theta=1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots$$
@@ -140,7 +381,7 @@
       \end{aligned}$$
       <p>这就是<strong>欧拉公式</strong>（Euler's formula）。它对任意实数 $\theta$ 成立。</p>
 
-      <h3>4.2.2 几何意义</h3>
+      <h3>4.4.2 几何意义</h3>
       <p>
         $e^{j\theta}$ 是复平面单位圆上、从正实轴逆时针转过 $\theta$ 角的点：
         实部是 $\cos\theta$，虚部是 $\sin\theta$。因此 $e^{j\theta}$ 是一个“旋转因子”：
@@ -151,6 +392,11 @@
         几个特殊值：$e^{j0}=1$、$e^{j\pi/2}=j$、$e^{j\pi}=-1$、
         $e^{j3\pi/2}=-j$、$e^{j2\pi}=1$。特别地，$e^{j\pi}+1=0$，
         这就是欧拉恒等式（Euler's identity）。
+      </p>
+      <p>
+        用 4.2 的复利极限也可以理解这个旋转：
+        \(e^{j\theta}=\lim_{n\to\infty}(1+j\theta/n)^n\)。
+        每个因子是一小步旋转，\(n\) 次微小旋转在极限中变成单位圆上的精确旋转。
       </p>
       <p>下面的演示把单位圆、旋转向量和它在实轴、虚轴上的投影放在一起：</p>
 
@@ -184,7 +430,7 @@
         </p>
       </div>
 
-      <h3>4.2.3 由欧拉公式得到的恒等式</h3>
+      <h3>4.4.3 由欧拉公式得到的恒等式</h3>
       <p>把 $e^{j\theta}$ 与 $e^{-j\theta}$ 相加、相减：</p>
       $$\cos\theta=\frac{e^{j\theta}+e^{-j\theta}}{2},
       \qquad
@@ -194,10 +440,10 @@
         是下一节解释负频率、以及复傅里叶级数的入口。
       </p>
 
-      <!-- ── 4.3 复指数信号与负频率 ─────── -->
-      <h2 id="signals">4.3 复指数信号与负频率</h2>
+      <!-- ── 4.5 复指数信号与负频率 ─────── -->
+      <h2 id="signals">4.5 复指数信号与负频率</h2>
 
-      <h3>4.3.1 旋转的复指数</h3>
+      <h3>4.5.1 旋转的复指数</h3>
       <p>
         令 $\theta=\omega t$，其中 $\omega$ 是角频率（angular frequency）。
         $e^{j\omega t}$ 是随时间逆时针旋转的单位向量；$e^{-j\omega t}$ 顺时针旋转。
@@ -210,8 +456,8 @@
         频率的符号表示旋转方向：$\omega>0$ 逆时针，$\omega<0$ 顺时针。
       </p>
 
-      <h3>4.3.2 实信号需要一对共轭频率</h3>
-      <p>用 4.2.3 的恒等式，把实余弦写成两个复指数：</p>
+      <h3>4.5.2 实信号需要一对共轭频率</h3>
+      <p>用 4.4.3 的恒等式，把实余弦写成两个复指数：</p>
       $$\begin{aligned}
       A\cos(\omega t+\phi)
       &=\frac{A}{2}\left(e^{j(\omega t+\phi)}+e^{-j(\omega t+\phi)}\right)\\
@@ -273,10 +519,10 @@
         如果只保留正频率，得到的将是复数信号，而不是原来的实余弦。
       </div>
 
-      <!-- ── 4.4 复指数形式的傅里叶级数 ─── -->
-      <h2 id="complex-series">4.4 复指数形式的傅里叶级数</h2>
+      <!-- ── 4.6 复指数形式的傅里叶级数 ─── -->
+      <h2 id="complex-series">4.6 复指数形式的傅里叶级数</h2>
 
-      <h3>4.4.1 复内积与正交性</h3>
+      <h3>4.6.1 复内积与正交性</h3>
       <p>
         第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质，
         只是内积要对第二个函数取共轭：
@@ -299,7 +545,7 @@
         $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
       </p>
 
-      <h3>4.4.2 复傅里叶级数</h3>
+      <h3>4.6.2 复傅里叶级数</h3>
       <p>把周期为 $T$ 的信号写成复指数的线性组合：</p>
       $$f(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t}$$
       <p>两边乘以 $e^{-jm\omega_0t}$ 并在一个周期上积分，利用正交性：</p>
@@ -325,7 +571,7 @@
         这个性质称为共轭对称（conjugate symmetry）。
       </p>
 
-      <h3>4.4.3 例：标准方波的双边谱</h3>
+      <h3>4.6.3 例：标准方波的双边谱</h3>
       <p>
         第三章的标准方波在 $0&lt;t&lt;T/2$ 取 $1$、在 $T/2&lt;t&lt;T$ 取 $-1$，
         周期 $T=2\pi$，所以 $\omega_0=1$。实系数为
@@ -451,7 +697,7 @@
       <details class="exercise">
         <summary>练习 3 · 求 $A\cos(\omega_0t+\phi)$ 的复系数，并说明幅度谱为什么对称</summary>
         <div class="answer">
-          由 4.3.2 的展开，
+          由 4.5.2 的展开，
           $A\cos(\omega_0t+\phi)
           =\dfrac{A}{2}e^{j\phi}e^{j\omega_0t}
           +\dfrac{A}{2}e^{-j\phi}e^{-j\omega_0t}$。
@@ -498,10 +744,14 @@
   <script type="module" src="../assets/theme.js"></script>
 
   <script type="module">
+    import { initCompoundDemo } from "../assets/compound-demo.js";
     import { initEulerDemo } from "../assets/euler-demo.js";
     import { initComplexPairDemo } from "../assets/complex-pair-demo.js";
     import { initComplexSpectrumDemo } from "../assets/complex-spectrum-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
+
+    const compoundDemo = document.getElementById("compound-demo");
+    if (compoundDemo) initCompoundDemo(compoundDemo);
 
     const eulerDemo = document.getElementById("euler-demo");
     if (eulerDemo) initEulerDemo(eulerDemo);

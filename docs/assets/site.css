@@ -701,6 +701,7 @@ html[data-theme="light"] .next-chapter {
 #euler-canvas { width: 100%; height: 380px; display: block; }
 #pair-canvas { width: 100%; height: 460px; display: block; }
 #complex-spectrum-canvas { width: 100%; height: 340px; display: block; }
+#compound-canvas { width: 100%; height: 380px; display: block; }
 @media (max-width: 900px) {
   #rotation-canvas { height: 400px; }
   #spectrum-canvas { height: 170px; }
@@ -716,6 +717,7 @@ html[data-theme="light"] .next-chapter {
   #euler-canvas { height: 340px; }
   #pair-canvas { height: 420px; }
   #complex-spectrum-canvas { height: 300px; }
+  #compound-canvas { height: 340px; }
   .demo-controls.controls-3 { grid-template-columns: 1fr; }
   .demo-controls.controls-3 .ctrl-row {
     grid-template-columns: 64px minmax(0, 1fr) 76px;
@@ -882,6 +884,15 @@ html[data-theme="light"] .seg button.active {
 .svg-perp { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
 .svg-dash { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 4; }
 .svg-right-angle { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+
+.derivative-svg { width: 380px; max-width: 100%; height: auto; flex: 0 0 auto; }
+.derivative-svg .svg-label { font-size: 12px; }
+.svg-curve { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.svg-secant { stroke: var(--accent2); stroke-width: 2; }
+.svg-tangent { stroke: var(--text); stroke-width: 1.8; }
+.svg-point-p { fill: var(--accent); }
+.svg-point-q { fill: var(--accent2); }
+.svg-slope { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 4; }
 
 html[data-theme="light"] .definition,
 html[data-theme="light"] .proof-block {
