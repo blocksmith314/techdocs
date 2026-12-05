@@ -8,7 +8,16 @@
 
 | 教程 | 状态 | 入口 |
 |---|---|---|
-| 傅里叶变换 · 交互式讲义 | 第一至三章已上线 | `docs/fourier/` |
+| 傅里叶变换 · 交互式讲义 | 第一至四章已上线 | `docs/fourier/` |
+
+## 后续规划
+
+| 章节 | 主题 |
+|---|---|
+| 第 5 章 | 连续傅里叶变换 |
+| 第 6 章 | 逆变换与冲激函数 |
+| 第 7 章 | 短时傅里叶变换（STFT） |
+| 第 8 章 | 小波变换（Wavelet Transform） |
 
 ## 本地预览
 
@@ -28,7 +37,8 @@ docs/
 │   ├── index.html      # 章节目录
 │   ├── ch01-vectors.html
 │   ├── ch02-trig.html
-│   └── ch03-series.html
+│   ├── ch03-series.html
+│   └── ch04-euler.html
 └── .nojekyll           # 让 GitHub Pages 按原样发布（不做 Jekyll 处理）
 ```
 

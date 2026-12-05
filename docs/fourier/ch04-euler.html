@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第四章 · 欧拉公式与复指数 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从复数与复平面出发推导欧拉公式，用旋转的复指数解释负频率，并得到复指数形式的傅里叶级数与双边频谱。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch04-euler.html" class="active">第四章 复指数</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#complex">4.1 复数与复平面</a>
+      <a href="#euler">4.2 欧拉公式</a>
+      <a href="#signals">4.3 复指数信号与负频率</a>
+      <a href="#complex-series">4.4 复指数形式的傅里叶级数</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第四章 · 欧拉公式与复指数</span>
+      </nav>
+      <p class="eyebrow">第四章 · CHAPTER 04</p>
+      <h1>欧拉公式与复指数</h1>
+      <p class="lead">
+        第三章用正弦和余弦展开周期信号。这一章把两者合并成复指数，
+        用旋转的向量重新理解频率、相位和负频率，并得到更紧凑的复傅里叶级数——
+        这是通向连续傅里叶变换的最后一块代数准备。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$ 把复平面上的旋转与正弦、余弦统一起来；$e^{j\omega t}$ 是角频率为 $\omega$ 的旋转向量。</li>
+          <li>实余弦需要一对共轭复指数：正频率逆时针、负频率顺时针，虚部相互抵消；负频率是数学上的共轭伙伴，不是“负的物理频率”。</li>
+          <li>复指数是正交基；复系数 $c_n$ 同时携带幅度与相位，实信号满足 $c_{-n}=\overline{c_n}$，双边幅度谱关于 $n=0$ 对称。</li>
+        </ul>
+      </div>
+
+      <!-- ── 4.1 复数与复平面 ─────────────── -->
+      <h2 id="complex">4.1 复数与复平面</h2>
+
+      <h3>4.1.1 复数的两种表示</h3>
+      <p>
+        方程 $x^2=-1$ 没有实数解。引入<strong>虚数单位</strong> $j$，规定 $j^2=-1$；
+        工程里常用 $j$ 而不是 $i$，以免和电流混淆。$j$ 的幂每四次循环：
+        $j^0=1$、$j^1=j$、$j^2=-1$、$j^3=-j$。
+        形如 $z=a+bj$（$a,b\in\mathbb R$）的数称为<strong>复数</strong>（complex number），
+        $a$ 是实部，$b$ 是虚部。
+      </p>
+      <p>
+        把 $a$ 画在横轴、$b$ 画在纵轴，就得到<strong>复平面</strong>（complex plane）：
+        横轴是实轴，纵轴是虚轴。复数 $z=a+bj$ 对应平面上一点 $(a,b)$，
+        也对应从原点出发的向量。
+      </p>
+      $$z=a+bj=r(\cos\theta+j\sin\theta)$$
+      $$r=|z|=\sqrt{a^2+b^2},\qquad \theta=\arg z$$
+      <p>
+        其中 $r$ 是<strong>模长</strong>（modulus），$\theta$ 是<strong>辐角</strong>（argument）。
+        共轭复数 $\bar z=a-bj$ 是关于实轴的镜像，满足 $z\bar z=|z|^2$。
+      </p>
+
+      <h3>4.1.2 乘法就是旋转</h3>
+      <p>先看模长为 1 的复数：</p>
+      $$u(\theta)=\cos\theta+j\sin\theta,\qquad |u(\theta)|=1$$
+      <p>两个这样的复数相乘，用和角公式：</p>
+      $$\begin{aligned}
+      u(\theta_1)u(\theta_2)
+      &=\cos(\theta_1+\theta_2)+j\sin(\theta_1+\theta_2)\\
+      &=u(\theta_1+\theta_2)
+      \end{aligned}$$
+      <p>
+        所以乘以 $u(\theta)$ 等价于在复平面内旋转 $\theta$ 角，模长不变。
+        反过来，任何一个模长为 $r$、辐角为 $\theta$ 的复数都可以写成 $r u(\theta)$。
+        这条“乘法 = 旋转”的几何事实，正是欧拉公式的核心。
+      </p>
+
+      <!-- ── 4.2 欧拉公式 ─────────────────── -->
+      <h2 id="euler">4.2 欧拉公式</h2>
+
+      <h3>4.2.1 从泰勒级数到欧拉公式</h3>
+      <p>指数函数和三角函数的泰勒级数分别是：</p>
+      $$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
+      $$\cos\theta=1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots$$
+      $$\sin\theta=\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots$$
+      <p>
+        把 $x=j\theta$ 代入指数级数。利用 $j^2=-1$、$j^3=-j$、$j^4=1$，
+        奇偶次项分别落入虚部和实部：
+      </p>
+      $$\begin{aligned}
+      e^{j\theta}
+      &=1+j\theta+\frac{(j\theta)^2}{2!}+\frac{(j\theta)^3}{3!}\\
+      &\quad+\frac{(j\theta)^4}{4!}+\cdots\\
+      &=1+j\theta-\frac{\theta^2}{2!}-j\frac{\theta^3}{3!}
+      +\frac{\theta^4}{4!}+\cdots\\
+      &=\left(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\right)\\
+      &\quad+j\left(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\right)\\
+      &=\cos\theta+j\sin\theta.
+      \end{aligned}$$
+      <p>这就是<strong>欧拉公式</strong>（Euler's formula）。它对任意实数 $\theta$ 成立。</p>
+
+      <h3>4.2.2 几何意义</h3>
+      <p>
+        $e^{j\theta}$ 是复平面单位圆上、从正实轴逆时针转过 $\theta$ 角的点：
+        实部是 $\cos\theta$，虚部是 $\sin\theta$。因此 $e^{j\theta}$ 是一个“旋转因子”：
+      </p>
+      $$e^{j(\theta+\phi)}=e^{j\theta}e^{j\phi},\qquad |e^{j\theta}|=1$$
+      $$\overline{e^{j\theta}}=e^{-j\theta}$$
+      <p>
+        几个特殊值：$e^{j0}=1$、$e^{j\pi/2}=j$、$e^{j\pi}=-1$、
+        $e^{j3\pi/2}=-j$、$e^{j2\pi}=1$。特别地，$e^{j\pi}+1=0$，
+        这就是欧拉恒等式（Euler's identity）。
+      </p>
+      <p>下面的演示把单位圆、旋转向量和它在实轴、虚轴上的投影放在一起：</p>
+
+      <div class="demo-card" id="euler-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 复平面上的旋转</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini euler-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>角度 θ</span>
+            <input type="range" min="0" max="360" step="5" value="60" data-ctrl="theta" aria-label="角度 θ（度）">
+            <output data-out="theta">60°</output>
+          </label>
+        </div>
+        <canvas id="euler-canvas" role="img"
+          aria-label="复平面单位圆上的旋转向量 e 的 jθ 次方，以及它在实轴和虚轴上的投影"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>$\theta$</span><b data-stat="theta">—</b></div>
+            <div><span>$\cos\theta$</span><b data-stat="cos">—</b></div>
+            <div><span>$\sin\theta$</span><b data-stat="sin">—</b></div>
+            <div><span>$|e^{j\theta}|$</span><b data-stat="mag">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          拖动 θ，观察单位圆上的点如何移动；实轴投影是 $\cos\theta$，虚轴投影是 $\sin\theta$。
+          试试 $0^\circ$、$90^\circ$、$180^\circ$、$270^\circ$，它们分别对应 $1$、$j$、$-1$、$-j$。
+        </p>
+      </div>
+
+      <h3>4.2.3 由欧拉公式得到的恒等式</h3>
+      <p>把 $e^{j\theta}$ 与 $e^{-j\theta}$ 相加、相减：</p>
+      $$\cos\theta=\frac{e^{j\theta}+e^{-j\theta}}{2},
+      \qquad
+      \sin\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}$$
+      <p>
+        这两个式子把三角函数写成复指数（complex exponential）的线性组合，
+        是下一节解释负频率、以及复傅里叶级数的入口。
+      </p>
+
+      <!-- ── 4.3 复指数信号与负频率 ─────── -->
+      <h2 id="signals">4.3 复指数信号与负频率</h2>
+
+      <h3>4.3.1 旋转的复指数</h3>
+      <p>
+        令 $\theta=\omega t$，其中 $\omega$ 是角频率（angular frequency）。
+        $e^{j\omega t}$ 是随时间逆时针旋转的单位向量；$e^{-j\omega t}$ 顺时针旋转。
+      </p>
+      $$\operatorname{Re}\{e^{j\omega t}\}=\cos\omega t,
+      \qquad
+      \operatorname{Im}\{e^{j\omega t}\}=\sin\omega t$$
+      <p>
+        所以一个复指数同时携带两路实信号：实部是余弦，虚部是正弦。
+        频率的符号表示旋转方向：$\omega>0$ 逆时针，$\omega<0$ 顺时针。
+      </p>
+
+      <h3>4.3.2 实信号需要一对共轭频率</h3>
+      <p>用 4.2.3 的恒等式，把实余弦写成两个复指数：</p>
+      $$\begin{aligned}
+      A\cos(\omega t+\phi)
+      &=\frac{A}{2}\left(e^{j(\omega t+\phi)}+e^{-j(\omega t+\phi)}\right)\\
+      &=\frac{A}{2}e^{j\phi}e^{j\omega t}
+      +\frac{A}{2}e^{-j\phi}e^{-j\omega t}.
+      \end{aligned}$$
+      <p>
+        右边两项的模长都是 $A/2$，相位互为相反数。正频率项逆时针转，
+        负频率项顺时针转；它们的虚部始终互为相反数，相加后虚部为零，
+        只剩实轴上的 $A\cos(\omega t+\phi)$。
+        因此负频率（negative frequency）不是“负的物理频率”，而是实信号所需的共轭伙伴。
+      </p>
+      <p>下面的演示让两个向量以相反方向旋转，并把它们的合成向量与实部波形画在一起：</p>
+
+      <div class="demo-card" id="pair-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 正频率 + 负频率 = 实余弦</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini pair-play" type="button">暂停</button>
+            <button class="btn-mini pair-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>频率 f</span>
+            <input type="range" min="0.25" max="2" step="0.25" value="0.5" data-ctrl="f" aria-label="频率（赫兹）">
+            <output data-out="f">0.50 Hz</output>
+          </label>
+          <label class="ctrl-row">
+            <span>振幅 A</span>
+            <input type="range" min="0.5" max="1.5" step="0.1" value="1" data-ctrl="A" aria-label="振幅">
+            <output data-out="A">1.00</output>
+          </label>
+        </div>
+        <canvas id="pair-canvas" role="img"
+          aria-label="复平面中正频率与负频率的两个旋转向量，以及它们在实轴上合成的余弦波"></canvas>
+        <div class="demo-legend" role="group" aria-label="向量图例">
+          <span><i class="legend-line vec1" aria-hidden="true"></i>正频率 $e^{j\omega t}$</span>
+          <span><i class="legend-line vec2" aria-hidden="true"></i>负频率 $e^{-j\omega t}$</span>
+          <span><i class="legend-line sum" aria-hidden="true"></i>合成实向量 $A\cos\omega t$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>合成实部</span><b data-stat="real">—</b></div>
+            <div><span>合成虚部</span><b data-stat="imag">—</b></div>
+            <div><span>|合成向量|</span><b data-stat="mag">—</b></div>
+            <div><span>每向量 $A/2$</span><b data-stat="half">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          每个复指数向量的长度是 $A/2$，两者合成后振幅为 $A$。
+          两个向量以相反方向旋转，虚部始终相反，所以合成向量始终落在实轴上；
+          这就是实余弦需要一对共轭频率的原因。试试暂停后拖动 f，比较旋转速度。
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>关键：</strong>实信号的复指数展开中，正、负频率必须成对出现；
+        如果只保留正频率，得到的将是复数信号，而不是原来的实余弦。
+      </div>
+
+      <!-- ── 4.4 复指数形式的傅里叶级数 ─── -->
+      <h2 id="complex-series">4.4 复指数形式的傅里叶级数</h2>
+
+      <h3>4.4.1 复内积与正交性</h3>
+      <p>
+        第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质，
+        只是内积要对第二个函数取共轭：
+      </p>
+      $$\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt$$
+      <p>
+        取 $f(t)=e^{jn\omega_0t}$、$g(t)=e^{jm\omega_0t}$，其中
+        $\omega_0=2\pi/T$：
+      </p>
+      $$\begin{aligned}
+      \langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
+      &=\int_0^T e^{j(n-m)\omega_0t}\,dt\\
+      &=\begin{cases}
+      T,&n=m,\\
+      0,&n\ne m.
+      \end{cases}
+      \end{aligned}$$
+      <p>
+        当 $n=m$ 时被积函数是 1，积分为 $T$；当 $n\ne m$ 时，
+        $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
+      </p>
+
+      <h3>4.4.2 复傅里叶级数</h3>
+      <p>把周期为 $T$ 的信号写成复指数的线性组合：</p>
+      $$f(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t}$$
+      <p>两边乘以 $e^{-jm\omega_0t}$ 并在一个周期上积分，利用正交性：</p>
+      $$\begin{aligned}
+      \int_0^T f(t)e^{-jm\omega_0t}\,dt
+      &=\sum_{n=-\infty}^{\infty}c_n
+      \int_0^T e^{j(n-m)\omega_0t}\,dt\\
+      &=c_mT
+      \end{aligned}$$
+      <p>于是得到<strong>复傅里叶系数</strong>（complex Fourier coefficients）：</p>
+      $$c_n=\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt$$
+      <p>它与第三章实系数的关系是：</p>
+      $$c_0=\frac{a_0}{2},\qquad c_n=\frac{a_n-jb_n}{2}$$
+      $$c_{-n}=\frac{a_n+jb_n}{2}=\overline{c_n}\quad(n\ge1)$$
+      <p>反过来，把一对 $c_n,c_{-n}$ 合起来：</p>
+      $$\begin{aligned}
+      &c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}\\
+      &\quad=a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)
+      \end{aligned}$$
+      <p>
+        因此复级数与三角级数完全等价。对实信号，$c_{-n}=\overline{c_n}$，
+        所以 $|c_{-n}|=|c_n|$、相位相反：双边幅度谱关于 $n=0$ 对称。
+        这个性质称为共轭对称（conjugate symmetry）。
+      </p>
+
+      <h3>4.4.3 例：标准方波的双边谱</h3>
+      <p>
+        第三章的标准方波在 $0&lt;t&lt;T/2$ 取 $1$、在 $T/2&lt;t&lt;T$ 取 $-1$，
+        周期 $T=2\pi$，所以 $\omega_0=1$。实系数为
+        $a_0=a_n=0$，$b_n=\dfrac{4}{n\pi}$（$n$ 为奇数）。
+        下面求它的双边谱（two-sided spectrum）。
+      </p>
+      <p>代入复系数公式：</p>
+      $$\begin{aligned}
+      c_n&=\frac{1}{2\pi}\left[
+      \int_0^\pi e^{-jnt}\,dt-\int_\pi^{2\pi}e^{-jnt}\,dt
+      \right]\\
+      &=\begin{cases}
+      -\dfrac{2j}{n\pi},& n\ \text{为奇数},\\[4pt]
+      0,& n\ \text{为偶数}.
+      \end{cases}
+      \end{aligned}$$
+      <p>负频率系数是 $c_{-n}=+\dfrac{2j}{n\pi}=\overline{c_n}$。幅度和相位分别为</p>
+      $$|c_n|=\frac{2}{n\pi}\quad(n\ \text{为奇数})$$
+      $$\angle c_n=\begin{cases}
+      -90^\circ,&n>0,\\
+      +90^\circ,&n<0.
+      \end{cases}$$
+      <p>把一对共轭项相加，就回到第三章的正弦级数：</p>
+      $$c_ne^{jnt}+c_{-n}e^{-jnt}
+      =\frac{4}{n\pi}\sin nt$$
+      <p>
+        所以复级数并没有增加新的频率，只是把每条实正弦谱线拆成了 $\pm n$
+        两条共轭谱线。复系数的幅度是实系数的一半，因为它把振幅平均分给了正、负频率。
+      </p>
+      <p>下面的演示画出标准方波的双边复频谱：上方是幅度，下方是相位。</p>
+
+      <div class="demo-card" id="complex-spectrum-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 方波的双边复频谱</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini spectrum-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>最高谐波 N</span>
+            <input type="range" min="1" max="9" step="2" value="7" data-ctrl="N" aria-label="最高谐波次数 N">
+            <output data-out="N">7</output>
+          </label>
+        </div>
+        <canvas id="complex-spectrum-canvas" role="img"
+          aria-label="标准方波的复傅里叶系数双边谱：上方是幅度，下方是相位，正负频率成对出现"></canvas>
+        <div class="demo-legend" role="group" aria-label="频谱图例">
+          <span><i class="legend-line vec1" aria-hidden="true"></i>正频率 $n>0$</span>
+          <span><i class="legend-line vec2" aria-hidden="true"></i>负频率 $n<0$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>$|c_1|$</span><b data-stat="mag1">—</b></div>
+            <div><span>$\angle c_1$</span><b data-stat="phase1">—</b></div>
+            <div><span>$|c_{-1}|$</span><b data-stat="magn1">—</b></div>
+            <div><span>$\angle c_{-1}$</span><b data-stat="phaseNeg1">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          拖动 N 改变显示的谐波范围。正频率和负频率的幅度相同、相位相反，
+          所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
+        </p>
+      </div>
+
+      <p>
+        下一章将让周期 $T\to\infty$：相邻谱线间隔 $\omega_0=2\pi/T\to0$，
+        离散的双边谱会密集成连续的频谱。
+      </p>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用 numpy 核对欧拉公式、复指数正交性和标准方波的复系数。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 由欧拉公式证明 cos 与 sin 的复指数表达式</summary>
+        <div class="answer">
+          欧拉公式给出 $e^{j\theta}=\cos\theta+j\sin\theta$，
+          把 $\theta$ 换成 $-\theta$ 得 $e^{-j\theta}=\cos\theta-j\sin\theta$。
+          两式相加得到
+          $e^{j\theta}+e^{-j\theta}=2\cos\theta$，
+          两式相减得到
+          $e^{j\theta}-e^{-j\theta}=2j\sin\theta$。
+          整理即得
+          $\cos\theta=\dfrac{e^{j\theta}+e^{-j\theta}}{2}$、
+          $\sin\theta=\dfrac{e^{j\theta}-e^{-j\theta}}{2j}$。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 求标准方波的 $c_1$、$c_{-1}$，并解释与 $b_1$ 的倍数关系</summary>
+        <div class="answer">
+          标准方波的 $b_1=\dfrac{4}{\pi}$。由 $c_n=\dfrac{a_n-jb_n}{2}$，
+          且 $a_1=0$，得
+          $c_1=\dfrac{-j b_1}{2}=-\dfrac{2j}{\pi}$。
+          共轭对称给出
+          $c_{-1}=\overline{c_1}=+\dfrac{2j}{\pi}$。
+          因此 $|c_1|=|c_{-1}|=\dfrac{2}{\pi}$，正好是 $b_1$ 的一半：
+          复系数把实正弦的振幅平均分给了正、负两条谱线。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 求 $A\cos(\omega_0t+\phi)$ 的复系数，并说明幅度谱为什么对称</summary>
+        <div class="answer">
+          由 4.3.2 的展开，
+          $A\cos(\omega_0t+\phi)
+          =\dfrac{A}{2}e^{j\phi}e^{j\omega_0t}
+          +\dfrac{A}{2}e^{-j\phi}e^{-j\omega_0t}$。
+          与 $f(t)=\sum c_n e^{jn\omega_0t}$ 对比，得
+          $c_1=\dfrac{A}{2}e^{j\phi}$、
+          $c_{-1}=\dfrac{A}{2}e^{-j\phi}=\overline{c_1}$，
+          其余 $c_n=0$。
+          两者模长都为 $A/2$，相位分别为 $+\phi$ 和 $-\phi$，
+          所以双边幅度谱在 $\pm1$ 处对称；这是实信号 $c_{-n}=\overline{c_n}$ 的直接体现。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>连续傅里叶变换</b>
+        <p>让周期趋于无穷：离散谱线如何密集成连续频谱。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第四章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initEulerDemo } from "../assets/euler-demo.js";
+    import { initComplexPairDemo } from "../assets/complex-pair-demo.js";
+    import { initComplexSpectrumDemo } from "../assets/complex-spectrum-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const eulerDemo = document.getElementById("euler-demo");
+    if (eulerDemo) initEulerDemo(eulerDemo);
+
+    const pairDemo = document.getElementById("pair-demo");
+    if (pairDemo) initComplexPairDemo(pairDemo);
+
+    const spectrumDemo = document.getElementById("complex-spectrum-demo");
+    if (spectrumDemo) initComplexSpectrumDemo(spectrumDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+# 1) 欧拉公式
+for deg in (30, 90, 180):
+    th = np.deg2rad(deg)
+    z = np.exp(1j * th)
+    print(f"θ={deg:3d}°  e^(jθ)={z.real:+.4f}{z.imag:+.4f}j")
+
+print("e^(jπ)+1 =", np.round(np.exp(1j * np.pi) + 1, 12))
+
+# 2) 复指数正交性
+T = 2 * np.pi
+t = np.linspace(0, T, 200001)
+
+def trapz(y, x):
+    return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+
+def inner(n, m):
+    return trapz(np.exp(1j * (n - m) * t), t)
+
+print(f"<e^(jt), e^(jt)> = {inner(1, 1).real:.4f}，理论 {T:.4f}")
+print(f"<e^(jt), e^(j2t)> = {abs(inner(1, 2)):.2e}，理论 0")
+
+# 3) 标准方波的复系数
+sq = np.where((t % T) < np.pi, 1.0, -1.0)
+
+def c(n):
+    return trapz(sq * np.exp(-1j * n * t), t) / T
+
+for n in (1, 3, 5):
+    print(f"c_{n} = {c(n):.4f}，理论 0.0000-{2/(n*np.pi):.4f}j")
+    print(f"c_{-n} = {c(-n):.4f}，共轭 {np.conj(c(n)):.4f}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of tocLinks) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  </script>
+
+</body>
+</html>
