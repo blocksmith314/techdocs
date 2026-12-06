@@ -894,6 +894,21 @@ html[data-theme="light"] .seg button.active {
 .svg-point-q { fill: var(--accent2); }
 .svg-slope { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 4; }
 
+/* ── 帕斯卡三角形 ── */
+.pascal-triangle {
+  margin: 16px 0;
+  padding: 14px 18px;
+  overflow-x: auto;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+}
+
 html[data-theme="light"] .definition,
 html[data-theme="light"] .proof-block {
   background: rgba(14, 116, 144, .05);
