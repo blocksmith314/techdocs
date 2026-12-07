@@ -172,12 +172,29 @@ export function initPolarDemo(root) {
     ctx.fillText("y", cx + 12, 14);
     ctx.fillText("O", cx - 16, cy + 15);
 
-    // 单位圆刻度
+    // 坐标轴刻度与数值
+    ctx.strokeStyle = p.axis;
+    ctx.lineWidth = 1;
     ctx.font = "600 10px ui-monospace, Menlo, monospace";
     ctx.fillStyle = p.ringLabel;
+    for (let k = -R_MAX; k <= R_MAX; k++) {
+      if (k === 0) continue;
+      const x = cx + k * unit;
+      const y = cy - k * unit;
+      line(x, cy - 4, x, cy + 4);
+      line(cx - 4, y, cx + 4, y);
+    }
     ctx.textAlign = "center";
-    for (let k = 1; k <= R_MAX; k++) {
-      ctx.fillText(String(k), cx + k * unit, cy - 8);
+    ctx.textBaseline = "top";
+    for (let k = -R_MAX; k <= R_MAX; k++) {
+      if (k === 0) continue;
+      ctx.fillText(String(k), cx + k * unit, cy + 6);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let k = -R_MAX; k <= R_MAX; k++) {
+      if (k === 0) continue;
+      ctx.fillText(String(k), cx - 7, cy - k * unit);
     }
 
     const { r, deg, rad, x, y } = values();
@@ -234,10 +251,10 @@ export function initPolarDemo(root) {
     const midR = 0.56;
     label("r", cx + x * unit * midR + 10, cy - y * unit * midR - 10, p.vec, "left");
     if (Math.abs(x) > 0.08) {
-      label("x", px, cy + 20, p.projDot, "center");
+      label("x", px, cy + 36, p.projDot, "center");
     }
     if (Math.abs(y) > 0.08) {
-      label("y", cx - 12, py, p.projDot, "right");
+      label("y", cx - 30, py, p.projDot, "right");
     }
   }
 

@@ -606,14 +606,19 @@ n=5:  1 5 10 10 5 1</pre>
 
       <h3>4.4.3 阿基米德螺旋线</h3>
       <p>
-        在极坐标中，半径随角度线性增长的曲线称为<strong>阿基米德螺旋线</strong>
-        （Archimedean spiral）：
+        阿基米德螺线（Archimedean spiral，又称“等速螺线”）是指<strong>一个动点沿着一条射线做匀速直线运动的同时，这条射线又绕着端点做匀速旋转所形成的轨迹</strong>：
       </p>
       $$r=a+b\theta\qquad(a\ge0,\ b>0)$$
+      <ul>
+        <li>\(r\)：动点到原点的距离（极径）；</li>
+        <li>\(\theta\)：射线转过的角度（极角，单位为弧度）；</li>
+        <li>\(a\)：起始位置参数，即 \(\theta=0\) 时动点到原点的距离；若从原点出发，则 \(a=0\)，\(r=b\theta\)；</li>
+        <li>\(b\)：控制螺线的疏密程度，即射线每转过 1 弧度，动点向外移动的距离。</li>
+      </ul>
       <p>
-        其中 \(\theta\) 用弧度。每转一圈，\(\theta\) 增加 \(2\pi\)，半径增加
-        \(\Delta r=2\pi b\)。所以沿同一条射线看，相邻两圈的交点间距相等，
-        这是它最直观的特征。
+        每转一圈，\(\theta\) 增加 \(2\pi\)，半径增加
+        \(\Delta r=2\pi b\)。所以沿同一条射线看，<strong>相邻两圈的交点间距相等</strong>，
+        这是它最直观的特征。盘状的蚊香就是圈与圈之间都等距排列的阿基米德螺线。
       </p>
       <p>
         下面演示取 \(a=0\)，即 \(r=b\theta\)。拖动曲线上的点或调整滑块，
@@ -635,7 +640,7 @@ n=5:  1 5 10 10 5 1</pre>
           </label>
           <label class="ctrl-row">
             <span>角度 θ</span>
-            <input type="range" min="0" max="720" step="1" value="420" data-ctrl="theta" aria-label="阿基米德螺旋线角度 θ（度）">
+            <input type="range" min="0" max="1080" step="1" value="420" data-ctrl="theta" aria-label="阿基米德螺旋线角度 θ（度）">
             <output data-out="theta">420°</output>
           </label>
         </div>

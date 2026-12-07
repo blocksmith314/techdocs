@@ -66,6 +66,13 @@ function makeSpiralDemo(root, cfg) {
     return Math.max(cfg.r(0, b), cfg.r(THETA_MAX, b), 0.001);
   }
 
+  function niceStep(max) {
+    const raw = max / 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / pow;
+    return (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * pow;
+  }
+
   function updateStats() {
     const { b, deg, r } = values();
     if (bOut) bOut.textContent = b.toFixed(2);
@@ -177,6 +184,36 @@ function makeSpiralDemo(root, cfg) {
     ctx.fillText("y", cx + 12, 14);
     ctx.fillText("O", cx - 16, cy + 15);
 
+    // 坐标轴刻度与数值
+    const axisStep = cfg.axisStep || niceStep(rMax);
+    const axisFmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+    ctx.strokeStyle = p.axis;
+    ctx.lineWidth = 1;
+    ctx.font = "600 10px ui-monospace, Menlo, monospace";
+    ctx.fillStyle = p.muted;
+    for (let v = axisStep; v <= rMax + 1e-9; v += axisStep) {
+      for (const s of [-1, 1]) {
+        const x = cx + s * v * unit;
+        const y = cy - s * v * unit;
+        line(x, cy - 4, x, cy + 4);
+        line(cx - 4, y, cx + 4, y);
+      }
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let v = axisStep; v <= rMax + 1e-9; v += axisStep) {
+      for (const s of [-1, 1]) {
+        ctx.fillText(axisFmt(s * v), cx + s * v * unit, cy + 6);
+      }
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let v = axisStep; v <= rMax + 1e-9; v += axisStep) {
+      for (const s of [-1, 1]) {
+        ctx.fillText(axisFmt(s * v), cx - 7, cy - s * v * unit);
+      }
+    }
+
     // 螺旋线
     samples = [];
     ctx.beginPath();
@@ -194,7 +231,10 @@ function makeSpiralDemo(root, cfg) {
     ctx.stroke();
 
     // 每一圈与正 x 轴的交点
-    const marks = [0, TAU, 2 * TAU].map((t) => screenOf(t, b, unit, cx, cy));
+    const marks = [];
+    for (let i = 0; i <= cfg.turns; i++) {
+      marks.push(screenOf(i * TAU, b, unit, cx, cy));
+    }
     ctx.fillStyle = p.muted;
     for (const s of marks) {
       ctx.beginPath();
@@ -203,7 +243,7 @@ function makeSpiralDemo(root, cfg) {
     }
     const gap = Math.abs(marks[1].x - marks[0].x);
     if (gap > 24) {
-      label(cfg.markLabel, (marks[0].x + marks[1].x) / 2, cy + 20, p.muted, "center");
+      label(cfg.markLabel, (marks[0].x + marks[1].x) / 2, cy + 36, p.muted, "center");
     }
 
     // 当前点与半径
@@ -354,12 +394,13 @@ export function initArchimedeanDemo(root) {
   makeSpiralDemo(root, {
     canvas: "#arch-spiral-canvas",
     hook: "_archSpiralDemo",
-    turns: 2,
+    turns: 3,
     bMin: 0.1,
     bMax: 0.5,
     bDefault: 0.35,
     thetaDefault: 420,
-    scaleMaxR: 0.5 * 2 * TAU,
+    scaleMaxR: 0.5 * 3 * TAU,
+    axisStep: 2,
     r: (theta, b) => b * theta,
     extraText: (b) => `${(TAU * b).toFixed(2)}`,
     markLabel: "2πb",
