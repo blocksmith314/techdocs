@@ -668,13 +668,19 @@ n=5:  1 5 10 10 5 1</pre>
         （logarithmic spiral）：
       </p>
       $$r=ae^{b\theta}\qquad(a>0)$$
+      <ul>
+        <li>\(r\)：动点到原点的极径；</li>
+        <li>\(\theta\)：射线转过的极角（弧度）；</li>
+        <li>\(a\)：缩放常数，决定螺线整体大小，\(a>0\)；</li>
+        <li>\(b\)：控制螺线张开的速度；\(b>0\) 时逆时针旋转半径指数增大，
+          \(b<0\) 时向内收缩，\(b=0\) 时退化为半径为 \(a\) 的圆。</li>
+      </ul>
       <p>
         两边取对数，\(\ln r=\ln a+b\theta\)，所以 \(\ln r\) 与 \(\theta\)
         成线性关系。每转一圈，半径乘以 \(e^{2\pi b}\)，因此沿同一条射线看，
         相邻圈的交点半径按固定倍率增长。
       </p>
       <p>
-        当 \(b>0\) 时曲线向外展开，\(b<0\) 时向内收缩，\(b=0\) 时退化为圆。
         它还有“切线与半径夹角恒定”的性质，因此也叫<strong>等角螺旋线</strong>。
       </p>
       <p>
@@ -697,7 +703,7 @@ n=5:  1 5 10 10 5 1</pre>
           </label>
           <label class="ctrl-row">
             <span>角度 θ</span>
-            <input type="range" min="0" max="720" step="1" value="420" data-ctrl="theta" aria-label="对数螺旋线角度 θ（度）">
+            <input type="range" min="0" max="1080" step="1" value="420" data-ctrl="theta" aria-label="对数螺旋线角度 θ（度）">
             <output data-out="theta">420°</output>
           </label>
         </div>
@@ -716,6 +722,44 @@ n=5:  1 5 10 10 5 1</pre>
           把 b 调到 0 会得到圆，调成负数会向内卷。
           θ 超过 \(360^\circ\) 后，点会落在下一圈。
           画布获得焦点后，左右方向键可以微调角度。
+        </p>
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：切线与半径夹角恒定</h4>
+        <p>设动点的位置向量为</p>
+        $$\mathbf r(\theta)=r(\theta)(\cos\theta,\sin\theta)$$
+        <p>
+          对 \(\theta\) 求导，用乘积法则，并利用
+          \((\cos\theta,\sin\theta)'=(-\sin\theta,\cos\theta)\)：
+        </p>
+        $$\frac{d\mathbf r}{d\theta}
+        =r'(\cos\theta,\sin\theta)+r(-\sin\theta,\cos\theta)$$
+        <p>
+          其中 \(r'=dr/d\theta\)。第一项沿半径方向，第二项垂直于半径，
+          所以切线的径向分量是 \(r'\)，横向分量是 \(r\)。
+        </p>
+        <p>对数螺旋线 \(r=ae^{b\theta}\) 的导数为</p>
+        $$r'=abe^{b\theta}=br$$
+        <p>代回切线向量：</p>
+        $$\frac{d\mathbf r}{d\theta}
+        =br(\cos\theta,\sin\theta)+r(-\sin\theta,\cos\theta)$$
+        <p>
+          因此径向分量是 \(br\)，横向分量是 \(r\)。设切线与半径的夹角为 \(\psi\)，
+          则
+        </p>
+        $$\tan\psi
+        =\frac{\text{横向分量}}{\text{径向分量}}
+        =\frac{r}{br}
+        =\frac1b$$
+        <p>
+          这个比值只由 \(b\) 决定，与 \(\theta\) 无关，所以曲线上每一点的切线与半径
+          夹角都相同，这就是“等角螺旋线”名称的来源。
+        </p>
+        <p>
+          当 \(b=0\) 时，\(r'=0\)，切线没有径向分量，\(\psi=90^\circ\)，曲线退化为圆；
+          当 \(b<0\) 时，按 \(\theta\) 增大的方向看，径向分量为负，夹角取钝角，
+          两条直线之间的较小夹角为 $\arctan(\frac{1}{|b|})$。
         </p>
       </div>
 
