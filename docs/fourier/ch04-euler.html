@@ -355,6 +355,28 @@
         $$(\cos x)'=-\sin x$$
       </div>
 
+      <div class="proof-block">
+        <h4>证明：反正弦函数的求导法则</h4>
+        <p>设 \(-1\lt x\lt 1\)，并令</p>
+        $$y=\arcsin x$$
+        <p>
+          则 \(\sin y=x\)，且 \(y\in\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]\)。
+          在这个区间上 \(\cos y\ge0\)。
+        </p>
+        <p>把 \(y\) 看成 \(x\) 的函数，两边对 \(x\) 求导：</p>
+        $$\cos y\cdot y'=1$$
+        <p>因此</p>
+        $$y'=\frac1{\cos y}$$
+        <p>由</p>
+        $$\cos y=\sqrt{1-\sin^2y}=\sqrt{1-x^2}$$
+        <p>得到</p>
+        $$(\arcsin x)'=\frac1{\sqrt{1-x^2}}$$
+        <p>
+          定义域为 \(-1\lt x\lt 1\)。端点 \(x=\pm1\) 处 \(\cos y=0\)，
+          导数不存在，曲线在该处有竖直切线。
+        </p>
+      </div>
+
       <!-- ── 4.2 二项式定理 ───────────────── -->
       <h2 id="binomial">4.2 二项式定理</h2>
 
