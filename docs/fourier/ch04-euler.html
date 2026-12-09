@@ -180,9 +180,52 @@
       </p>
 
       <h3>4.1.5 常用导数</h3>
-      <p>由导数定义可以推出下面这些常用结果，后面的推导会直接使用：</p>
-      $$(x^n)'=nx^{n-1},\qquad (\ln x)'=\frac1x$$
-      $$(\sin x)'=\cos x,\qquad (\cos x)'=-\sin x$$
+      <p>
+        由导数定义和基本求导法则，可以得到下面这些常用结果；
+        后面的推导会直接使用其中的指数、对数和三角函数。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>函数 / 表达式</th><th>导数</th></tr></thead>
+          <tbody>
+            <tr><td colspan="2"><strong>幂函数与根式</strong></td></tr>
+            <tr><td>\(x^n\)</td><td>\(nx^{n-1}\)</td></tr>
+            <tr><td>\(\dfrac1x\)</td><td>\(-\dfrac1{x^2}\)</td></tr>
+            <tr><td>\(\sqrt x\)</td><td>\(\dfrac1{2\sqrt x}\)</td></tr>
+            <tr><td colspan="2"><strong>指数与对数</strong></td></tr>
+            <tr><td>\(e^x\)</td><td>\(e^x\)</td></tr>
+            <tr><td>\(a^x\)</td><td>\(a^x\ln a\)</td></tr>
+            <tr><td>\(\ln x\)</td><td>\(\dfrac1x\)</td></tr>
+            <tr><td>\(\log_a x\)</td><td>\(\dfrac1{x\ln a}\)</td></tr>
+            <tr><td colspan="2"><strong>三角函数</strong></td></tr>
+            <tr><td>\(\sin x\)</td><td>\(\cos x\)</td></tr>
+            <tr><td>\(\cos x\)</td><td>\(-\sin x\)</td></tr>
+            <tr><td>\(\tan x\)</td><td>\(\sec^2x=\dfrac1{\cos^2x}\)</td></tr>
+            <tr><td>\(\cot x\)</td><td>\(-\csc^2x=-\dfrac1{\sin^2x}\)</td></tr>
+            <tr><td>\(\sec x\)</td><td>\(\sec x\tan x\)</td></tr>
+            <tr><td>\(\csc x\)</td><td>\(-\csc x\cot x\)</td></tr>
+            <tr><td colspan="2"><strong>反三角函数</strong></td></tr>
+            <tr><td>\(\arcsin x\)</td><td>\(\dfrac1{\sqrt{1-x^2}}\)</td></tr>
+            <tr><td>\(\arccos x\)</td><td>\(-\dfrac1{\sqrt{1-x^2}}\)</td></tr>
+            <tr><td>\(\arctan x\)</td><td>\(\dfrac1{1+x^2}\)</td></tr>
+            <tr><td colspan="2"><strong>常用复合形式</strong></td></tr>
+            <tr><td>\(e^{ax}\)</td><td>\(ae^{ax}\)</td></tr>
+            <tr><td>\(\sin ax\)</td><td>\(a\cos ax\)</td></tr>
+            <tr><td>\(\cos ax\)</td><td>\(-a\sin ax\)</td></tr>
+            <tr><td colspan="2"><strong>求导法则</strong></td></tr>
+            <tr><td>\(c\)（常数）</td><td>\(0\)</td></tr>
+            <tr><td>\(cf\)</td><td>\(cf'\)</td></tr>
+            <tr><td>\(f\pm g\)</td><td>\(f'\pm g'\)</td></tr>
+            <tr><td>\(fg\)</td><td>\(f'g+fg'\)</td></tr>
+            <tr><td>\(\dfrac fg\)</td><td>\(\dfrac{f'g-fg'}{g^2}\)</td></tr>
+            <tr><td>\(f(g(x))\)</td><td>\(f'(g(x))g'(x)\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        其中 \(a>0\) 且 \(a\ne1\)；\(\ln x\) 要求 \(x>0\)；
+        \(\arcsin x\)、\(\arccos x\) 要求 \(|x|<1\)。
+      </p>
 
       <!-- ── 4.2 二项式定理 ───────────────── -->
       <h2 id="binomial">4.2 二项式定理</h2>
