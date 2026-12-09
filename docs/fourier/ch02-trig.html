@@ -48,7 +48,7 @@
       <div class="toc-title">本页目录</div>
       <a href="#unit">2.1 单位圆与正弦波</a>
       <a href="#angular">2.2 角速度与频率</a>
-      <a href="#identities">2.3 常用三角公式</a>
+      <a href="#identities">2.3 常用三角函数与公式</a>
       <a href="#orthogonality">2.4 三角函数系与正交性</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
@@ -81,8 +81,54 @@
       <!-- ── 2.1 单位圆 ───────────────────── -->
       <h2 id="unit">2.1 单位圆与正弦波</h2>
 
+      <div class="definition">
+        <p class="definition-title">定义 · 弧度</p>
+        <p>
+          在半径为 $r$ 的圆上，设圆心角 $\theta$ 所对的弧长为 $s$，
+          则 $\theta$ 的<strong>弧度数</strong>定义为弧长与半径之比：
+        </p>
+        $$\theta=\frac{s}{r}\ \text{(rad)}$$
+        <p>
+          $\theta$ 仍然表示角度本身，"弧度"只是它的单位；弧度数是一个无量纲的比值（长度 ÷ 长度）。
+          当弧长恰好等于半径（$s=r$）时，圆心角就是 <strong>1 弧度</strong>。
+          整圈弧长是 $2\pi r$，所以一整圈等于 $2\pi$ 弧度，即 $360^\circ$；
+          换算关系为 $1\ \text{rad}\approx57.3^\circ$。
+        </p>
+        <figure class="radian-figure">
+          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的扇形弧长等于半径">
+            <circle cx="120" cy="120" r="80" class="svg-circle"></circle>
+            <path d="M120 120 L200 120 A80 80 0 0 0 163.21 52.70 Z" class="svg-sector"></path>
+            <line x1="40" y1="120" x2="230" y2="120" class="svg-axis"></line>
+            <line x1="120" y1="120" x2="200" y2="120" class="svg-radius"></line>
+            <line x1="120" y1="120" x2="163.21" y2="52.70" class="svg-radius"></line>
+            <path d="M200 120 A80 80 0 0 0 163.21 52.70" class="svg-arc"></path>
+            <path d="M144 120 A24 24 0 0 0 132.97 99.80" class="svg-angle"></path>
+            <circle cx="120" cy="120" r="3" class="svg-dot"></circle>
+            <text x="156" y="113" class="svg-label">r</text>
+            <text x="148" y="94" class="svg-label">1 rad</text>
+            <text x="203" y="72" class="svg-label accent">s = r</text>
+          </svg>
+          <figcaption>
+            1 弧度：弧长 $s$ 恰好等于半径 $r$。整圈弧长为 $2\pi r$，因此一整圈是 $2\pi$ 弧度（约 6.283），即 $360^\circ$。
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="definition">
+        <p class="definition-title">定义 · 正弦与余弦</p>
+        <p>
+          在平面直角坐标系中，以原点为圆心、半径为 1 的圆称为<strong>单位圆</strong>（参见下面交互演示中的图）。
+          从正 \(x\) 轴出发逆时针转过角 \(\theta\)，得到单位圆上的点
+          \(P=(x,y)\)。定义
+        </p>
+        $$\cos\theta=x,\qquad \sin\theta=y$$
+        <p>也就是说，单位圆上点的横坐标是余弦，纵坐标是正弦。在直角三角形中（\(\theta\) 为锐角），同样的定义可以写成</p>
+        $$\sin\theta=\frac{\text{对边}}{\text{斜边}},\qquad
+        \cos\theta=\frac{\text{邻边}}{\text{斜边}}$$
+      </div>
+
       <p>
-        在单位圆上取角度为 $\theta$ 的点，它的横、纵坐标分别是余弦和正弦：
+        有了这个定义，单位圆上角度为 \(\theta\) 的点坐标可以直接写成：
       </p>
       $$(\cos\theta,\ \sin\theta)$$
 
@@ -226,39 +272,6 @@
       </div>
 
       <div class="definition">
-        <p class="definition-title">定义 · 弧度</p>
-        <p>
-          在半径为 $r$ 的圆上，圆心角 $\theta$ 所对的弧长为 $s$。
-          $\theta$ 的<strong>弧度数</strong>定义为弧长与半径之比：
-        </p>
-        $$\theta=\frac{s}{r}\ \text{(rad)}$$
-        <p>
-          $\theta$ 仍然表示角度本身，"弧度"只是它的单位；弧度数是一个无量纲的比值（长度 ÷ 长度）。
-          当弧长恰好等于半径（$s=r$）时，圆心角就是 <strong>1 弧度</strong>。
-          整圈弧长是 $2\pi r$，所以一整圈等于 $2\pi$ 弧度，即 $360^\circ$；
-          换算关系为 $1\ \text{rad}\approx57.3^\circ$。
-        </p>
-        <figure class="radian-figure">
-          <svg class="radian-svg" viewBox="0 0 280 220" role="img" aria-label="半径为 r 的圆，1 弧度对应的扇形弧长等于半径">
-            <circle cx="120" cy="120" r="80" class="svg-circle"></circle>
-            <path d="M120 120 L200 120 A80 80 0 0 0 163.21 52.70 Z" class="svg-sector"></path>
-            <line x1="40" y1="120" x2="230" y2="120" class="svg-axis"></line>
-            <line x1="120" y1="120" x2="200" y2="120" class="svg-radius"></line>
-            <line x1="120" y1="120" x2="163.21" y2="52.70" class="svg-radius"></line>
-            <path d="M200 120 A80 80 0 0 0 163.21 52.70" class="svg-arc"></path>
-            <path d="M144 120 A24 24 0 0 0 132.97 99.80" class="svg-angle"></path>
-            <circle cx="120" cy="120" r="3" class="svg-dot"></circle>
-            <text x="156" y="113" class="svg-label">r</text>
-            <text x="148" y="94" class="svg-label">1 rad</text>
-            <text x="203" y="72" class="svg-label accent">s = r</text>
-          </svg>
-          <figcaption>
-            1 弧度：弧长 $s$ 恰好等于半径 $r$。整圈弧长为 $2\pi r$，因此一整圈是 $2\pi$ 弧度（约 6.283），即 $360^\circ$。
-          </figcaption>
-        </figure>
-      </div>
-
-      <div class="definition">
         <p class="definition-title">定义 · 相位与初相</p>
         <p>
           正弦波 $x(t)=A\sin(\omega t+\varphi)$ 中，括号内的整个角度称为<strong>相位</strong>（phase）：
@@ -302,13 +315,54 @@
         本书用 $j$ 表示虚数单位。
       </div>
 
-      <!-- ── 2.3 三角公式 ─────────────────── -->
-      <h2 id="identities">2.3 常用三角公式</h2>
+      <!-- ── 2.3 三角函数与公式 ─────────────── -->
+      <h2 id="identities">2.3 常用三角函数与公式</h2>
       <p>
-        本节整理三组公式：和差角（2.3.1）、和差化积（2.3.2）和积化和差（2.3.3）；
-        最后一组是下一节证明正交性的主要工具。
+        本节先补齐六个三角函数的定义与关系，再整理三组公式：和差角（2.3.2）、
+        和差化积（2.3.3）和积化和差（2.3.4）；最后一组是下一节证明正交性的主要工具。
       </p>
-      <h3>2.3.1 和差角公式</h3>
+
+      <h3>2.3.1 六个三角函数</h3>
+      <p>
+        2.1 用单位圆定义了正弦和余弦。其余四个三角函数由它们派生，不是新的基本函数：
+      </p>
+      $$\tan\theta=\frac{\sin\theta}{\cos\theta},\qquad
+      \cot\theta=\frac{\cos\theta}{\sin\theta}=\frac1{\tan\theta}$$
+      $$\sec\theta=\frac1{\cos\theta},\qquad
+      \csc\theta=\frac1{\sin\theta}$$
+      <p>
+        因此定义域由分母不为零决定：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>函数</th><th>定义</th><th>定义域</th></tr></thead>
+          <tbody>
+            <tr><td>\(\tan\theta\)</td><td>\(\sin\theta/\cos\theta\)</td><td>\(\cos\theta\ne0\)</td></tr>
+            <tr><td>\(\cot\theta\)</td><td>\(\cos\theta/\sin\theta\)</td><td>\(\sin\theta\ne0\)</td></tr>
+            <tr><td>\(\sec\theta\)</td><td>\(1/\cos\theta\)</td><td>\(\cos\theta\ne0\)</td></tr>
+            <tr><td>\(\csc\theta\)</td><td>\(1/\sin\theta\)</td><td>\(\sin\theta\ne0\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        等价地，\(\tan\theta\)、\(\sec\theta\) 在
+        \(\theta=\frac{\pi}{2}+k\pi\) 处无定义；\(\cot\theta\)、\(\csc\theta\)
+        在 \(\theta=k\pi\) 处无定义（\(k\in\mathbb Z\)）。
+      </p>
+      <p>
+        在直角三角形中，它们分别对应边长比
+        \(\tan\theta=\text{对边}/\text{邻边}\)、
+        \(\cot\theta=\text{邻边}/\text{对边}\)、
+        \(\sec\theta=\text{斜边}/\text{邻边}\)、
+        \(\csc\theta=\text{斜边}/\text{对边}\)。
+      </p>
+      <div class="callout">
+        <strong>和傅里叶部分的联系：</strong>后续展开与正交性主要只使用
+        \(\sin\)、\(\cos\)；\(\tan\)、\(\cot\)、\(\sec\)、\(\csc\) 作为工具箱，
+        遇到时能通过上面的商或倒数关系转换即可。
+      </div>
+
+      <h3>2.3.2 和差角公式</h3>
       <p>
         和差角公式把 $\alpha+\beta$、$\alpha-\beta$ 的正弦、余弦，
         用 $\alpha$、$\beta$ 各自的正弦、余弦表示。它是许多三角恒等式的源头：
@@ -435,7 +489,7 @@
       \sin 2\alpha &= 2\sin\alpha\cos\alpha \\
       \cos 2\alpha &= \cos^2\alpha-\sin^2\alpha
       \end{aligned}$$
-      <h3>2.3.2 和差化积</h3>
+      <h3>2.3.3 和差化积</h3>
       <p>反过来，把两个三角函数的和或差写成乘积，就是和差化积：</p>
       $$\begin{aligned}
       \sin\alpha+\sin\beta &= 2\sin\frac{\alpha+\beta}{2}\cos\frac{\alpha-\beta}{2} \\
@@ -467,7 +521,7 @@
         </p>
       </div>
 
-      <h3>2.3.3 积化和差</h3>
+      <h3>2.3.4 积化和差</h3>
       <p>
         对傅里叶级数最重要的，是把"乘积"化成"和差"的<strong>积化和差</strong>公式：
       </p>
@@ -546,7 +600,7 @@
 
       <h3>2.4.3 正交性证明</h3>
       <p>
-        下面逐条证明。核心工具是 2.3.3 节的积化和差公式；$n=m$ 的情况则用 2.3.1 节的二倍角公式。
+        下面逐条证明。核心工具是 2.3.4 节的积化和差公式；$n=m$ 的情况则用 2.3.2 节的二倍角公式。
         以下默认 $n,m$ 为正整数（$n,m\ge1$）。
       </p>
 
