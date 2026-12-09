@@ -227,6 +227,134 @@
         \(\arcsin x\)、\(\arccos x\) 要求 \(|x|<1\)。
       </p>
 
+      <div class="proof-block">
+        <h4>证明：幂函数的求导法则</h4>
+        <p>先看正整数 \(n\)。根据导数定义，</p>
+        $$(x^n)'
+        =\lim_{h\to0}\frac{(x+h)^n-x^n}{h}$$
+        <p>由二项式定理（4.2 节），</p>
+        $$\begin{aligned}
+        (x+h)^n
+        ={}&x^n+nx^{n-1}h\\
+        &+\binom n2x^{n-2}h^2\\
+        &+\cdots+h^n
+        \end{aligned}$$
+        <p>减去 \(x^n\) 并除以 \(h\)：</p>
+        $$\begin{aligned}
+        \frac{(x+h)^n-x^n}{h}
+        ={}&nx^{n-1}\\
+        &+\binom n2x^{n-2}h\\
+        &+\cdots+h^{n-1}
+        \end{aligned}$$
+        <p>令 \(h\to0\)，含 \(h\) 的项都趋于 0，所以</p>
+        $$(x^n)'=nx^{n-1}$$
+        <p>
+          对负整数，可写成 \(x^{-m}=1/x^m\)，用商的求导法则得到同样形式；
+          对任意实数 \(n\)，在 \(x>0\) 上可由 \(x^n=e^{n\ln x}\) 推出
+          （4.3 节会讨论 \(e\)）。
+        </p>
+        <p>例如</p>
+        $$(x^3)'=3x^2,\qquad
+        \left(\frac1x\right)'=-\frac1{x^2}$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：乘积的求导法则</h4>
+        <p>
+          设 \(f=f(x)\)、\(g=g(x)\) 在 \(x\) 处可导。根据导数定义，
+        </p>
+        $$\begin{aligned}
+        (fg)'(x)
+        =\lim_{h\to0}\frac{1}{h}\bigl[&f(x+h)g(x+h)\\
+        &-f(x)g(x)\bigr]
+        \end{aligned}$$
+        <p>在分子中加减 \(f(x)g(x+h)\)：</p>
+        $$\begin{aligned}
+        &f(x+h)g(x+h)-f(x)g(x)\\
+        ={}&[f(x+h)-f(x)]g(x+h)\\
+        &+f(x)[g(x+h)-g(x)]
+        \end{aligned}$$
+        <p>代回极限：</p>
+        <p>
+          第一项，\(\dfrac{f(x+h)-f(x)}{h}\to f'(x)\)，且 \(g(x+h)\to g(x)\)，
+          所以趋于 \(f'(x)g(x)\)；
+        </p>
+        <p>
+          第二项，\(\dfrac{g(x+h)-g(x)}{h}\to g'(x)\)，所以趋于 \(f(x)g'(x)\)。
+        </p>
+        <p>所以有：</p>
+        $$(fg)'=f'g+fg'$$
+        <p>
+          直观上，\(\Delta(fg)\approx(\Delta f)g+f(\Delta g)\)：
+          分别对应“\(f\) 变化、\(g\) 不变”和“\(f\) 不变、\(g\) 变化”；
+          两项变化的乘积是二阶小量，除以 \(h\) 后趋于 0。
+        </p>
+        <p>例如</p>
+        $$(x^2\sin x)'=2x\sin x+x^2\cos x$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：商的求导法则</h4>
+        <p>
+          设 \(f=f(x)\)、\(g=g(x)\) 可导，并要求 \(g(x)\) 不为零；
+          把商写成乘积：
+        </p>
+        $$\frac fg=f\cdot g^{-1}$$
+        <p>用乘积法则和链式法则：</p>
+        $$\left(\frac fg\right)'
+        =f'g^{-1}+f\left(g^{-1}\right)'$$
+        <p>其中</p>
+        $$\left(g^{-1}\right)'=-g^{-2}g'=-\frac{g'}{g^2}$$
+        <p>代入并通分：</p>
+        $$\left(\frac fg\right)'
+        =\frac{f'}g-\frac{fg'}{g^2}
+        =\frac{f'g-fg'}{g^2}$$
+        <p>
+          这就是商的求导法则。特别地，当分子为常数 \(1\) 时，
+          \(\left(\dfrac1g\right)'=-\dfrac{g'}{g^2}\)。
+        </p>
+        <p>例如</p>
+        $$\begin{aligned}
+        \left(\frac{x^2}{x+1}\right)'
+        &=\frac{2x(x+1)-x^2}{(x+1)^2}\\
+        &=\frac{x^2+2x}{(x+1)^2}
+        \end{aligned}$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：正弦与余弦的求导法则</h4>
+        <p>以下 \(x\) 用弧度。根据导数定义，</p>
+        $$(\sin x)'
+        =\lim_{h\to0}\frac{\sin(x+h)-\sin x}{h}$$
+        <p>用正弦的和角公式：</p>
+        $$\sin(x+h)=\sin x\cos h+\cos x\sin h$$
+        <p>代回并整理：</p>
+        $$\begin{aligned}
+        (\sin x)'
+        ={}&\sin x\lim_{h\to0}\frac{\cos h-1}{h}\\
+        &+\cos x\lim_{h\to0}\frac{\sin h}{h}
+        \end{aligned}$$
+        <p>其中用到两个标准极限：</p>
+        $$\lim_{h\to0}\frac{\sin h}{h}=1$$
+        $$\lim_{h\to0}\frac{\cos h-1}{h}=0$$
+        <p>
+          第一个极限是微积分中的基本极限，可由单位圆中的面积夹逼得到。
+          第二个极限可由第一个推出：
+        </p>
+        $$\begin{aligned}
+        \frac{\cos h-1}{h}
+        &=\frac{-2\sin^2(h/2)}{h}\\
+        &=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}\to0
+        \end{aligned}$$
+        <p>因此</p>
+        $$(\sin x)'=\cos x$$
+        <p>
+          同理，用余弦的和角公式
+          \(\cos(x+h)=\cos x\cos h-\sin x\sin h\)，可得
+        </p>
+        $$(\cos x)'=-\sin x$$
+      </div>
+
       <!-- ── 4.2 二项式定理 ───────────────── -->
       <h2 id="binomial">4.2 二项式定理</h2>
 
