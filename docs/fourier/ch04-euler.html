@@ -670,14 +670,99 @@ n=5:  1 5 10 10 5 1</pre>
       $$\begin{aligned}
       \left(1+\frac1n\right)^n
       &=\sum_{k=0}^{n}C_n^k\frac{1}{n^k}\\
+      &=\sum_{k=0}^{n}
+      \frac{n(n-1)\cdots(n-k+1)}{k!\,n^k}\\
+      &=\sum_{k=0}^{n}\frac{1}{k!}
+      \cdot\frac{n}{n}\cdot\frac{n-1}{n}\\
+      &\qquad\cdots\frac{n-k+1}{n}\\
+      &=\sum_{k=0}^{n}\frac{1}{k!}
+      \prod_{j=0}^{k-1}\frac{n-j}{n}\\
       &=\sum_{k=0}^{n}\frac{1}{k!}
       \prod_{j=0}^{k-1}\left(1-\frac jn\right)
       \end{aligned}$$
       <p>
-        第二个等号用了 4.2 的组合数展开。当 \(n\to\infty\) 时，
-        对固定的 \(k\)，乘积趋于 1，所以
+        组合数的分子是 \(n,n-1,\dots,n-k+1\)，共有 \(k\) 个因子；
+        把每个 \(n-j\) 除以一个 \(n\)，就得到 \(1-j/n\)。
+        \(\prod\) 表示连乘；约定 \(k=0\) 时乘积为空，取值为 1。
       </p>
-      $$e=\sum_{k=0}^{\infty}\frac1{k!}$$
+      <div class="proof-block">
+        <h4>证明：e 的级数表示</h4>
+        <p>
+          记
+        </p>
+        $$\begin{aligned}
+        a_n&=\left(1+\frac1n\right)^n\\
+        s_M&=\sum_{k=0}^{M}\frac1{k!}\\
+        S&=\lim_{M\to\infty}s_M
+        \end{aligned}$$
+        <p>
+          <strong>第一步：证明级数收敛。</strong>
+          当 \(k\ge2\) 时，
+        </p>
+        $$k!=1\cdot2\cdot3\cdots k\ge2^{k-1}$$
+        <p>所以</p>
+        $$0\lt\frac1{k!}\le\frac1{2^{k-1}}$$
+        <p>于是对 \(M\ge2\)，</p>
+        $$\begin{aligned}
+        s_M
+        &=2+\sum_{k=2}^{M}\frac1{k!}\\
+        &\le2+\sum_{k=2}^{M}\frac1{2^{k-1}}\lt3
+        \end{aligned}$$
+        <p>
+          \(s_M\) 单调递增且有上界，所以
+          \(S=\lim_{M\to\infty}s_M=\sum_{k=0}^{\infty}1/k!\) 存在。
+        </p>
+        <p>
+          <strong>第二步：证明 \(\limsup_{n\to\infty}a_n\le S\)。</strong>
+          由前面的二项式展开，且 \(0\lt1-j/n\le1\)，有
+        </p>
+        $$a_n\le\sum_{k=0}^{n}\frac1{k!}=s_n\le S$$
+        <p>因此</p>
+        $$\limsup_{n\to\infty}a_n\le S$$
+        <p>
+          <strong>第三步：证明 \(\liminf_{n\to\infty}a_n\ge S\)。</strong>
+          固定正整数 \(M\)。当 \(n\ge M\) 时，舍去展开式中 \(k&gt;M\) 的项：
+        </p>
+        $$a_n\ge\sum_{k=0}^{M}\frac1{k!}
+        \prod_{j=0}^{k-1}\left(1-\frac jn\right)$$
+        <p>
+          令 \(n\to\infty\)。右边是有限项，逐项极限为 \(s_M\)，所以
+        </p>
+        $$\liminf_{n\to\infty}a_n\ge s_M$$
+        <p>
+          该不等式对任意 \(M\) 成立；再令 \(M\to\infty\)，得到
+        </p>
+        $$\liminf_{n\to\infty}a_n\ge S$$
+        <p>
+          <strong>第四步：夹逼。</strong>
+          综合第二步和第三步，
+        </p>
+        $$S\le\liminf_{n\to\infty}a_n
+        \le\limsup_{n\to\infty}a_n\le S$$
+        <p>
+          因此极限存在，且
+        </p>
+        $$\lim_{n\to\infty}\left(1+\frac1n\right)^n
+        =\sum_{k=0}^{\infty}\frac1{k!}$$
+        <p>
+          由 \(e\) 的定义，左边就是 \(e\)，所以
+          \(e=\sum_{k=0}^{\infty}1/k!\)。
+        </p>
+        <p>
+          <strong>连续变量。</strong>
+          若把整数 \(n\) 换成实数 \(t\ge1\)，令 \(n=\lfloor t\rfloor\)，
+          则 \(n\le t\lt n+1\)，从而
+        </p>
+        $$\begin{aligned}
+        \left(1+\frac1{n+1}\right)^n
+        &\lt\left(1+\frac1t\right)^t\\
+        &\lt\left(1+\frac1n\right)^{n+1}
+        \end{aligned}$$
+        <p>
+          左右两端都趋于 \(e\)，由夹逼定理，
+          \(\lim_{t\to+\infty}(1+1/t)^t=e\)。
+        </p>
+      </div>
       <p>这正是 4.6 节欧拉公式推导中使用的级数。</p>
       <p>为什么叫“自然”底数？对一般底数 \(a>0\)：</p>
       $$\frac{d}{dx}a^x=a^x\ln a$$
