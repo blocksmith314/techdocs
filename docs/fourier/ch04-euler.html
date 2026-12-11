@@ -227,6 +227,10 @@
         \(\arcsin x\)、\(\arccos x\) 要求 \(|x|<1\)。
       </p>
 
+      <details class="proof-appendix">
+        <summary>证明附录：常用求导法则</summary>
+        <p>以下证明按需展开阅读，不展开不影响后续内容。</p>
+
       <div class="proof-block">
         <h4>证明：幂函数的求导法则</h4>
         <p>先看正整数 \(n\)。根据导数定义，</p>
@@ -265,8 +269,9 @@
         </p>
         $$\begin{aligned}
         (fg)'(x)
-        =\lim_{h\to0}\frac{1}{h}\bigl[&f(x+h)g(x+h)\\
-        &-f(x)g(x)\bigr]
+        &=\lim_{h\to0}\frac1h\\
+        &\quad\cdot\bigl[f(x+h)g(x+h)\\
+        &\qquad-f(x)g(x)\bigr]
         \end{aligned}$$
         <p>在分子中加减 \(f(x)g(x+h)\)：</p>
         $$\begin{aligned}
@@ -327,7 +332,10 @@
         $$(\sin x)'
         =\lim_{h\to0}\frac{\sin(x+h)-\sin x}{h}$$
         <p>用正弦的和角公式：</p>
-        $$\sin(x+h)=\sin x\cos h+\cos x\sin h$$
+        $$\begin{aligned}
+        \sin(x+h)&=\sin x\cos h\\
+        &\quad+\cos x\sin h
+        \end{aligned}$$
         <p>代回并整理：</p>
         $$\begin{aligned}
         (\sin x)'
@@ -344,8 +352,11 @@
         $$\begin{aligned}
         \frac{\cos h-1}{h}
         &=\frac{-2\sin^2(h/2)}{h}\\
-        &=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}\to0
+        &=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}
         \end{aligned}$$
+        <p>
+          当 \(h\to0\) 时，\(\dfrac{\sin(h/2)}{h/2}\to1\)，所以上式趋于 0。
+        </p>
         <p>因此</p>
         $$(\sin x)'=\cos x$$
         <p>
@@ -376,6 +387,7 @@
           导数不存在，曲线在该处有竖直切线。
         </p>
       </div>
+      </details>
 
       <!-- ── 4.2 二项式定理 ───────────────── -->
       <h2 id="binomial">4.2 二项式定理（binomial theorem）</h2>

@@ -452,6 +452,24 @@ th { background: rgba(139, 160, 192, .07); color: var(--text); font-weight: 600;
   color: var(--muted);
 }
 
+.proof-appendix {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(139, 160, 192, .035);
+}
+.proof-appendix summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.proof-appendix summary::marker { color: var(--accent); }
+.proof-appendix[open] summary { margin-bottom: 12px; }
+.proof-appendix > p { color: var(--muted); font-size: 13px; }
+html[data-theme="light"] .proof-appendix { background: rgba(31, 41, 55, .035); }
+
 .next-chapter {
   margin: 40px 0 0;
   padding: 18px 20px;
