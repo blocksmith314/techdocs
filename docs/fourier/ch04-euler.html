@@ -697,8 +697,12 @@ n=5:  1 5 10 10 5 1</pre>
         把每个 \(n-j\) 除以一个 \(n\)，就得到 \(1-j/n\)。
         \(\prod\) 表示连乘；约定 \(k=0\) 时乘积为空，取值为 1。
       </p>
-      <div class="proof-block">
-        <h4>证明：e 的级数表示</h4>
+
+      <details class="proof-appendix">
+        <summary>严格证明（选读）：e 的级数表示</summary>
+        <p>以下证明用到上下极限，初读可以跳过。</p>
+        <div class="proof-block">
+          <h4>证明过程</h4>
         <p>
           记
         </p>
@@ -775,6 +779,7 @@ n=5:  1 5 10 10 5 1</pre>
           \(\lim_{t\to+\infty}(1+1/t)^t=e\)。
         </p>
       </div>
+      </details>
       <p>这正是 4.6 节欧拉公式推导中使用的级数。</p>
       <p>为什么叫“自然”底数？对一般底数 \(a>0\)：</p>
       $$\frac{d}{dx}a^x=a^x\ln a$$
