@@ -233,25 +233,38 @@
 
       <div class="proof-block">
         <h4>证明：幂函数的求导法则</h4>
-        <p>先看正整数 \(n\)。根据导数定义，</p>
-        $$(x^n)'
-        =\lim_{h\to0}\frac{(x+h)^n-x^n}{h}$$
-        <p>由二项式定理（4.2 节），</p>
+        <p>
+          先看正整数 \(n\)。用数学归纳法：先验证 \(n=1\)，
+          再假设 \(n=k\) 时成立，推出 \(n=k+1\) 时也成立。
+        </p>
+        <p><strong>起点</strong>：\(n=1\) 时，由导数定义，</p>
         $$\begin{aligned}
-        (x+h)^n
-        ={}&x^n+nx^{n-1}h\\
-        &+\binom n2x^{n-2}h^2\\
-        &+\cdots+h^n
+        (x)'&=\lim_{h\to0}\frac{(x+h)-x}{h}\\
+        &=1=1\cdot x^0
         \end{aligned}$$
-        <p>减去 \(x^n\) 并除以 \(h\)：</p>
+        <p>
+          <strong>递推</strong>：假设 \((x^k)'=kx^{k-1}\)。根据导数定义，
+        </p>
         $$\begin{aligned}
-        \frac{(x+h)^n-x^n}{h}
-        ={}&nx^{n-1}\\
-        &+\binom n2x^{n-2}h\\
-        &+\cdots+h^{n-1}
+        &\frac{(x+h)^{k+1}-x^{k+1}}{h}\\
+        &=\frac{(x+h)(x+h)^k-x\,x^k}{h}\\
+        &=(x+h)\frac{(x+h)^k-x^k}{h}+x^k
         \end{aligned}$$
-        <p>令 \(h\to0\)，含 \(h\) 的项都趋于 0，所以</p>
-        $$(x^n)'=nx^{n-1}$$
+        <p>令 \(h\to0\)。由归纳假设，</p>
+        $$\begin{aligned}
+        &\frac{(x+h)^k-x^k}{h}\to kx^{k-1}\\
+        &x+h\to x
+        \end{aligned}$$
+        <p>所以</p>
+        $$\begin{aligned}
+        (x^{k+1})'
+        &=x\cdot kx^{k-1}+x^k\\
+        &=(k+1)x^k
+        \end{aligned}$$
+        <p>
+          即 \(n=k+1\) 时也成立。由数学归纳法，所有正整数 \(n\) 都有
+          \((x^n)'=nx^{n-1}\)。
+        </p>
         <p>
           对负整数，可写成 \(x^{-m}=1/x^m\)，用商的求导法则得到同样形式；
           对任意实数 \(n\)，在 \(x>0\) 上可由 \(x^n=e^{n\ln x}\) 推出
