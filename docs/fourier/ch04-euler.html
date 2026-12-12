@@ -1350,33 +1350,67 @@ n=5:  1 5 10 10 5 1</pre>
         $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
       </p>
 
-      <h3>4.8.2 复傅里叶级数</h3>
-      <p>把周期为 $T$ 的信号写成复指数的线性组合：</p>
+      <h3>4.8.2 复指数级数</h3>
+      <p>第三章把周期为 \(T\) 的信号写成实傅里叶级数：</p>
+      $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}
+      (a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
+      <p>用欧拉公式把每一项改写成复指数：</p>
+      $$\cos n\omega_0t=\frac{e^{jn\omega_0t}+e^{-jn\omega_0t}}{2}$$
+      $$\sin n\omega_0t=\frac{e^{jn\omega_0t}-e^{-jn\omega_0t}}{2j}$$
+      <p>代入第 \(n\) 项并合并同类项（用到 \(1/j=-j\)）：</p>
+      $$a_n\cos n\omega_0t+b_n\sin n\omega_0t
+      =\frac{a_n-jb_n}{2}e^{jn\omega_0t}
+      +\frac{a_n+jb_n}{2}e^{-jn\omega_0t}$$
+      <p>
+        把常数项写成 \(c_0e^{j0\omega_0t}\)，两个指数项的系数分别记作
+        \(c_n\)、\(c_{-n}\)：
+      </p>
+      $$c_0=\frac{a_0}{2},\qquad c_n=\frac{a_n-jb_n}{2},\qquad
+      c_{-n}=\frac{a_n+jb_n}{2}\quad(n\ge1)$$
+      <p>于是实级数化为<strong>复指数形式的傅里叶级数</strong>：</p>
       $$f(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t}$$
-      <p>两边乘以 $e^{-jm\omega_0t}$ 并在一个周期上积分，利用正交性：</p>
+
+      <h3>4.8.3 复傅里叶系数</h3>
+      <p>
+        如果只知道 \(f(t)\)，如何直接求 \(c_n\)？
+        利用 4.8.1 的正交性，两边乘以 \(e^{-jm\omega_0t}\)
+        并在一个周期上积分：
+      </p>
       $$\begin{aligned}
-      \int_0^T f(t)e^{-jm\omega_0t}\,dt
+      &\int_0^T f(t)e^{-jm\omega_0t}\,dt\\
       &=\sum_{n=-\infty}^{\infty}c_n
       \int_0^T e^{j(n-m)\omega_0t}\,dt\\
       &=c_mT
       \end{aligned}$$
       <p>于是得到<strong>复傅里叶系数</strong>（complex Fourier coefficients）：</p>
       $$c_n=\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt$$
-      <p>它与第三章实系数的关系是：</p>
-      $$c_0=\frac{a_0}{2},\qquad c_n=\frac{a_n-jb_n}{2}$$
-      $$c_{-n}=\frac{a_n+jb_n}{2}=\overline{c_n}\quad(n\ge1)$$
-      <p>反过来，把一对 $c_n,c_{-n}$ 合起来：</p>
-      $$\begin{aligned}
-      &c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}\\
-      &\quad=a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)
-      \end{aligned}$$
       <p>
-        因此复级数与三角级数完全等价。对实信号，$c_{-n}=\overline{c_n}$，
-        所以 $|c_{-n}|=|c_n|$、相位相反：双边幅度谱关于 $n=0$ 对称。
+        系数公式解决了“已知 \(f(t)\) 求 \(c_n\)”。反过来，把求出的
+        \(c_n,c_{-n}\) 代回复级数，是否还能还原原来的实信号？
+        对实信号，正、负频率总是成对出现。令 \(\theta=n\omega_0t\)，
+        把 4.8.2 的系数定义代入，合并 \(a_n\) 与 \(b_n\) 项，
+        并用欧拉公式连续化简：
+      </p>
+      $$\begin{aligned}
+      &c_ne^{j\theta}+c_{-n}e^{-j\theta}\\
+      &=\frac{a_n-jb_n}{2}e^{j\theta}
+      +\frac{a_n+jb_n}{2}e^{-j\theta}\\
+      &=\frac{a_n}{2}\cdot 2\cos\theta
+      +\frac{b_n}{2j}\cdot 2j\sin\theta\\
+      &=a_n\cos\theta+b_n\sin\theta
+      \end{aligned}$$
+      <p>代回 \(\theta=n\omega_0t\)，就得到：</p>
+      $$c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}
+      =a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)$$
+      <p>
+        因此复级数与三角级数完全等价。因为 \(a_n,b_n\) 是实数，
+        \(\overline{c_n}=(a_n+jb_n)/2=c_{-n}\)，所以
+        \(|c_{-n}|=|c_n|\)、相位相反：双边幅度谱关于 \(n=0\) 对称。
         这个性质称为共轭对称（conjugate symmetry）。
+        一个实正弦的振幅因此被平均分到 \(\pm n\) 两条谱线上。
       </p>
 
-      <h3>4.8.3 例：标准方波的双边谱</h3>
+      <h3>4.8.4 例：标准方波的双边谱</h3>
       <p>
         第三章的标准方波在 $0&lt;t&lt;T/2$ 取 $1$、在 $T/2&lt;t&lt;T$ 取 $-1$，
         周期 $T=2\pi$，所以 $\omega_0=1$。实系数为
