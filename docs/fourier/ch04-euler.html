@@ -1120,6 +1120,47 @@ n=5:  1 5 10 10 5 1</pre>
         这条“乘法 = 旋转”的几何事实，正是欧拉公式的核心。
       </p>
 
+      <div class="demo-card" id="complex-plane-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 复平面、共轭与旋转</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini complex-plane-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls controls-3">
+          <label class="ctrl-row">
+            <span>实部 a</span>
+            <input type="range" min="-3" max="3" step="0.1" value="2" data-ctrl="a" aria-label="复数实部 a">
+            <output data-out="a">2.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>虚部 b</span>
+            <input type="range" min="-3" max="3" step="0.1" value="1" data-ctrl="b" aria-label="复数虚部 b">
+            <output data-out="b">1.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>旋转 φ</span>
+            <input type="range" min="0" max="360" step="1" value="60" data-ctrl="phi" aria-label="旋转角 φ（度）">
+            <output data-out="phi">60°</output>
+          </label>
+        </div>
+        <canvas id="complex-plane-canvas" tabindex="0" role="img"
+          aria-label="可交互的复平面：拖动点 z，或用方向键移动；图中显示 z、共轭 z̄、旋转后的 z·u(φ)，以及模长圆和旋转角 φ"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>实部 $a$</span><b data-stat="a">—</b></div>
+            <div><span>虚部 $b$</span><b data-stat="b">—</b></div>
+            <div><span>模长 $|z|$</span><b data-stat="r">—</b></div>
+            <div><span>辐角 $\arg z$</span><b data-stat="arg">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          拖动点 z，或调整实部 a、虚部 b；调节 φ 观察 \(z\cdot u(\varphi)\) 绕原点旋转。
+          虚线 \(\bar z\) 是关于实轴的镜像，旋转前后模长不变。
+          画布获得焦点后，方向键可以微调 a、b。
+        </p>
+      </div>
+
       <!-- ── 4.6 欧拉公式 ─────────────────── -->
       <h2 id="euler">4.6 欧拉公式</h2>
 
@@ -1510,6 +1551,7 @@ n=5:  1 5 10 10 5 1</pre>
   <script type="module">
     import { initCompoundDemo } from "../assets/compound-demo.js";
     import { initPolarDemo } from "../assets/polar-demo.js";
+    import { initComplexPlaneDemo } from "../assets/complex-plane-demo.js";
     import { initArchimedeanDemo, initLogSpiralDemo } from "../assets/spiral-demo.js";
     import { initEulerDemo } from "../assets/euler-demo.js";
     import { initComplexPairDemo } from "../assets/complex-pair-demo.js";
@@ -1521,6 +1563,9 @@ n=5:  1 5 10 10 5 1</pre>
 
     const polarDemo = document.getElementById("polar-demo");
     if (polarDemo) initPolarDemo(polarDemo);
+
+    const complexPlaneDemo = document.getElementById("complex-plane-demo");
+    if (complexPlaneDemo) initComplexPlaneDemo(complexPlaneDemo);
 
     const archSpiralDemo = document.getElementById("arch-spiral-demo");
     if (archSpiralDemo) initArchimedeanDemo(archSpiralDemo);
