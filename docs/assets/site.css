@@ -718,6 +718,7 @@ html[data-theme="light"] .next-chapter {
 #riemann-canvas { width: 100%; height: 380px; display: block; }
 #polar-canvas { width: 100%; height: 400px; display: block; touch-action: none; cursor: crosshair; }
 #complex-plane-canvas { width: 100%; height: 400px; display: block; touch-action: none; cursor: crosshair; }
+#ctft-canvas { width: 100%; height: 520px; display: block; }
 #arch-spiral-canvas, #log-spiral-canvas { width: 100%; height: 400px; display: block; touch-action: none; cursor: crosshair; }
 #euler-canvas { width: 100%; height: 380px; display: block; }
 #pair-canvas { width: 100%; height: 460px; display: block; }
@@ -737,6 +738,7 @@ html[data-theme="light"] .next-chapter {
   #riemann-canvas { height: 300px; }
   #polar-canvas { height: 360px; }
   #complex-plane-canvas { height: 360px; }
+  #ctft-canvas { height: 460px; }
   #arch-spiral-canvas, #log-spiral-canvas { height: 360px; }
   #euler-canvas { height: 340px; }
   #pair-canvas { height: 420px; }

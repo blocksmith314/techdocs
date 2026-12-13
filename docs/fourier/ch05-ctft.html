@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第五章 · 连续傅里叶变换 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="先把实傅里叶级数改写成复指数形式并求复系数，再让周期趋于无穷，把离散谱线变成连续频谱；推导连续傅里叶变换与矩形脉冲的 sinc 频谱，并介绍时移、频移、尺度与 Parseval 性质。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch05-ctft.html" class="active">第五章 连续傅里叶变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#complex-series">5.1 复指数形式的傅里叶级数</a>
+      <a href="#ctft">5.2 从级数到变换</a>
+      <a href="#pulse">5.3 矩形脉冲与 sinc</a>
+      <a href="#properties">5.4 傅里叶变换的性质</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第五章 · 连续傅里叶变换</span>
+      </nav>
+      <p class="eyebrow">第五章 · CHAPTER 05</p>
+      <h1>连续傅里叶变换</h1>
+      <p class="lead">
+        这一章先把第三章的实傅里叶级数改写成复指数形式，用正交性求出复系数；
+        再让周期 \(T\to\infty\)，把离散谱线变成连续频谱，得到傅里叶变换
+        \(F(\omega)=\int f(t)e^{-j\omega t}\,dt\)，
+        最后用矩形脉冲的 sinc 频谱理解时域与频域的尺度关系。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>复指数级数用正交性求系数；让周期趋于无穷，傅里叶级数变成傅里叶变换：\(F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt\)。</li>
+          <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；时域越宽，频域越窄。</li>
+          <li>实信号满足 \(F(-\omega)=\overline{F(\omega)}\)；Parseval 等式把时域能量与频域能量联系起来。</li>
+        </ul>
+      </div>
+
+      <!-- ── 5.1 复指数形式的傅里叶级数 ──── -->
+      <h2 id="complex-series">5.1 复指数形式的傅里叶级数</h2>
+
+      <h3>5.1.1 复内积与正交性</h3>
+      <p>
+        第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质，
+        只是内积要对第二个函数取共轭：
+      </p>
+      $$\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt$$
+      <p>
+        取 $f(t)=e^{jn\omega_0t}$、$g(t)=e^{jm\omega_0t}$，其中
+        $\omega_0=2\pi/T$：
+      </p>
+      $$\begin{aligned}
+      \langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
+      &=\int_0^T e^{j(n-m)\omega_0t}\,dt\\
+      &=\begin{cases}
+      T,&n=m,\\
+      0,&n\ne m.
+      \end{cases}
+      \end{aligned}$$
+      <p>
+        当 $n=m$ 时被积函数是 1，积分为 $T$；当 $n\ne m$ 时，
+        $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
+      </p>
+
+      <h3>5.1.2 复指数级数</h3>
+      <p>第三章把周期为 \(T\) 的信号写成实傅里叶级数：</p>
+      $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}
+      (a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
+      <p>其中 \(a_n,b_n\) 对应 \(n\ge1\)，实系数为</p>
+      $$\begin{aligned}
+      a_0&=\frac{2}{T}\int_0^T f(t)\,dt\\
+      a_n&=\frac{2}{T}\int_0^T f(t)\cos(n\omega_0t)\,dt\\
+      b_n&=\frac{2}{T}\int_0^T f(t)\sin(n\omega_0t)\,dt
+      \end{aligned}$$
+      <p>用欧拉公式把每一项改写成复指数：</p>
+      $$\cos n\omega_0t=\frac{e^{jn\omega_0t}+e^{-jn\omega_0t}}{2}$$
+      $$\sin n\omega_0t=\frac{e^{jn\omega_0t}-e^{-jn\omega_0t}}{2j}$$
+      <p>代入并合并同类项：</p>
+      $$\begin{aligned}
+      f(t)&=\frac{a_0}{2}
+      +\sum_{n=1}^{\infty}\left[
+      \frac{a_n-jb_n}{2}e^{jn\omega_0t}
+      +\frac{a_n+jb_n}{2}e^{-jn\omega_0t}\right]\\
+      &=\frac{a_0}{2}
+      +\sum_{n=1}^{\infty}\frac{a_n-jb_n}{2}e^{jn\omega_0t}
+      +\sum_{n=1}^{\infty}\frac{a_n+jb_n}{2}e^{-jn\omega_0t}\\
+      &=\frac{a_0}{2}
+      +\sum_{n=1}^{\infty}\frac{a_n-jb_n}{2}e^{jn\omega_0t}
+      +\sum_{n=-\infty}^{-1}\frac{a_{-n}+jb_{-n}}{2}e^{jn\omega_0t}\\
+      &=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}
+      \end{aligned}$$
+      <p>
+        当 \(n\le-1\) 时，\(-n\ge1\)，所以 \(a_{-n},b_{-n}\)
+        就是对应的正下标实系数。于是
+      </p>
+      $$c_n=\begin{cases}
+      \dfrac{a_0}{2}, & n=0,\\[4pt]
+      \dfrac{a_n-jb_n}{2}, & n\ge1,\\[4pt]
+      \dfrac{a_{-n}+jb_{-n}}{2}, & n\le-1.
+      \end{cases}$$
+
+      <h3>5.1.3 复傅里叶系数</h3>
+      <p>
+        利用 5.1.2 的系数定义，可以把 \(c_n\) 直接写成积分。
+        当 \(n=0\) 时，
+      </p>
+      $$c_0=\frac{a_0}{2}
+      =\frac{1}{T}\int_0^T f(t)\,dt$$
+      <p>当 \(n\ge1\) 时，</p>
+      $$\begin{aligned}
+      c_n&=\frac{a_n-jb_n}{2}\\
+      &=\frac{1}{T}\int_0^T f(t)
+      \left[\cos(n\omega_0t)-j\sin(n\omega_0t)\right]dt\\
+      &=\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt
+      \end{aligned}$$
+      <p>
+        由 5.1.1 的正交性，同一积分公式对任意整数 \(n\) 成立。
+        对实信号 \(f(t)\)，取共轭可得
+      </p>
+      $$\begin{aligned}
+      c_{-n}&=\frac{1}{T}\int_0^T f(t)e^{jn\omega_0t}\,dt\\
+      &=\overline{\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt}
+      =\overline{c_n}
+      \end{aligned}$$
+      <p>
+        所以 \(|c_{-n}|=|c_n|\)、相位相反：双边幅度谱关于 \(n=0\) 对称。
+        这个性质称为共轭对称（conjugate symmetry）。
+        一个实正弦的振幅因此被平均分到 \(\pm n\) 两条谱线上。
+      </p>
+
+      <h3>5.1.4 例：标准方波的双边谱</h3>
+      <p>
+        第三章的标准方波在 $0&lt;t&lt;T/2$ 取 $1$、在 $T/2&lt;t&lt;T$ 取 $-1$，
+        周期 $T=2\pi$，所以 $\omega_0=1$。实系数为
+        $a_0=a_n=0$，$b_n=\dfrac{4}{n\pi}$（$n$ 为奇数）。
+        下面求它的双边谱（two-sided spectrum）。
+      </p>
+      <p>代入复系数公式：</p>
+      $$\begin{aligned}
+      c_n&=\frac{1}{2\pi}\left[
+      \int_0^\pi e^{-jnt}\,dt-\int_\pi^{2\pi}e^{-jnt}\,dt
+      \right]\\
+      &=\begin{cases}
+      -\dfrac{2j}{n\pi},& n\ \text{为奇数},\\[4pt]
+      0,& n\ \text{为偶数}.
+      \end{cases}
+      \end{aligned}$$
+      <p>负频率系数是 $c_{-n}=+\dfrac{2j}{n\pi}=\overline{c_n}$。幅度和相位分别为</p>
+      $$|c_n|=\frac{2}{n\pi}\quad(n\ \text{为奇数})$$
+      $$\angle c_n=\begin{cases}
+      -90^\circ,&n>0,\\
+      +90^\circ,&n<0.
+      \end{cases}$$
+      <p>把一对共轭项相加，就回到第三章的正弦级数：</p>
+      $$c_ne^{jnt}+c_{-n}e^{-jnt}
+      =\frac{4}{n\pi}\sin nt$$
+      <p>
+        所以复级数并没有增加新的频率，只是把每条实正弦谱线拆成了 $\pm n$
+        两条共轭谱线。复系数的幅度是实系数的一半，因为它把振幅平均分给了正、负频率。
+      </p>
+      <p>下面的演示画出标准方波的双边复频谱：上方是幅度，下方是相位。</p>
+
+      <div class="demo-card" id="complex-spectrum-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 方波的双边复频谱</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini spectrum-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>最高谐波 N</span>
+            <input type="range" min="1" max="9" step="2" value="7" data-ctrl="N" aria-label="最高谐波次数 N">
+            <output data-out="N">7</output>
+          </label>
+        </div>
+        <canvas id="complex-spectrum-canvas" role="img"
+          aria-label="标准方波的复傅里叶系数双边谱：上方是幅度，下方是相位，正负频率成对出现"></canvas>
+        <div class="demo-legend" role="group" aria-label="频谱图例">
+          <span><i class="legend-line vec1" aria-hidden="true"></i>正频率 $n>0$</span>
+          <span><i class="legend-line vec2" aria-hidden="true"></i>负频率 $n<0$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>$|c_1|$</span><b data-stat="mag1">—</b></div>
+            <div><span>$\angle c_1$</span><b data-stat="phase1">—</b></div>
+            <div><span>$|c_{-1}|$</span><b data-stat="magn1">—</b></div>
+            <div><span>$\angle c_{-1}$</span><b data-stat="phaseNeg1">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          拖动 N 改变显示的谐波范围。正频率和负频率的幅度相同、相位相反，
+          所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
+        </p>
+      </div>
+
+      <p>
+        下一节将让周期 $T\to\infty$：相邻谱线间隔 $\omega_0=2\pi/T\to0$，
+        离散的双边谱会密集成连续的频谱。
+      </p>
+
+      <!-- ── 5.2 从级数到变换 ───────────────── -->
+      <h2 id="ctft">5.2 从级数到变换</h2>
+      <p>
+        5.1 已经把周期为 \(T\) 的信号写成复指数级数：
+      </p>
+      $$f_T(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t}$$
+      $$c_n=\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt,
+      \qquad \omega_0=\frac{2\pi}{T}$$
+      <p>
+        把 \(1/T=\omega_0/(2\pi)\) 代回级数，可以把求和写成
+        “系数 × 频率间隔”的形式：
+      </p>
+      $$f_T(t)=\frac{1}{2\pi}\sum_{n=-\infty}^{\infty}
+      (T c_n)e^{jn\omega_0t}\omega_0$$
+      <p>
+        令 \(\omega_n=n\omega_0\)、\(\Delta\omega=\omega_0\)。
+        当 \(T\to\infty\) 时，\(\Delta\omega\to0\)，离散频率 \(\omega_n\)
+        扫过整个实轴；同时
+      </p>
+      $$T c_n=\int_{-T/2}^{T/2}f_T(t)e^{-j\omega_nt}\,dt
+      \longrightarrow F(\omega_n)$$
+      <p>
+        求和于是变成积分。把极限记为 \(F(\omega)\)，得到
+        <strong>连续傅里叶变换</strong>（continuous Fourier transform）：
+      </p>
+      $$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$$
+      <p>同一个极限也给出<strong>傅里叶逆变换</strong>：</p>
+      $$f(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}
+      F(\omega)e^{j\omega t}\,d\omega$$
+      <p>
+        本章主要使用正变换；逆变换的严格证明和 \(\delta\) 函数留到第六章。
+        若 \(\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty\) 且 \(f\) 分段光滑，
+        变换存在；更一般的情形可以用 \(\delta\) 函数处理。
+      </p>
+      <p>
+        \(F(\omega)\) 是复值函数，\(|F(\omega)|\) 称为<strong>幅度谱密度</strong>
+        （magnitude spectrum density），\(\angle F(\omega)\) 称为
+        <strong>相位谱</strong>。这里的 \(\omega\) 是角频率，单位是 rad/s。
+      </p>
+
+      <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
+      <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
+      <p>最常用的例子是宽度为 \(\tau\) 的矩形脉冲：</p>
+      $$p_\tau(t)=\begin{cases}
+      1,&|t|\lt\tau/2,\\
+      0,&|t|\gt\tau/2.
+      \end{cases}$$
+      <p>它的傅里叶变换可以直接积分：</p>
+      $$\begin{aligned}
+      P_\tau(\omega)
+      &=\int_{-\tau/2}^{\tau/2}e^{-j\omega t}\,dt\\
+      &=\frac{2\sin(\omega\tau/2)}{\omega}\\
+      &=\tau\,\operatorname{sinc}\left(\frac{\omega\tau}{2}\right)
+      \end{aligned}$$
+      <p>
+        其中 \(\operatorname{sinc}x=\dfrac{\sin x}{x}\)，并约定
+        \(\operatorname{sinc}0=1\)。零点出现在 \(\omega\tau/2=k\pi\)，即
+      </p>
+      $$\omega=\frac{2\pi k}{\tau},\qquad k=\pm1,\pm2,\dots$$
+      <p>
+        主瓣位于 \(-\dfrac{2\pi}{\tau}\lt\omega\lt\dfrac{2\pi}{\tau}\)，
+        宽度为
+      </p>
+      $$\text{主瓣宽度}=\frac{4\pi}{\tau}$$
+      <p>
+        并且 \(P_\tau(0)=\tau\)。因此脉冲越窄，频谱主瓣越宽；
+        脉冲越宽，主瓣越窄。这是时域与频域之间的<strong>尺度倒数关系</strong>。
+      </p>
+
+      <p>
+        把 \(p_\tau(t)\) 以周期 \(T\) 重复，就得到周期脉冲串。
+        它的复系数满足
+      </p>
+      $$c_n=\frac1T P_\tau(n\omega_0)
+      \quad\Longrightarrow\quad
+      T c_n=P_\tau(n\omega_0)$$
+      <p>
+        也就是说，谱线高度 \(T c_n\) 正好落在单脉冲频谱的包络上。
+        下面的演示固定显示范围，改变 \(T\) 与 \(\tau\)，观察谱线如何变密。
+      </p>
+
+      <div class="demo-card" id="ctft-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini ctft-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>周期 T</span>
+            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
+            <output data-out="period">8.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>脉宽 τ</span>
+            <input type="range" min="0.5" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
+            <output data-out="tau">1.0</output>
+          </label>
+        </div>
+        <canvas id="ctft-canvas" role="img"
+          aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
+            <div><span>脉宽 $\tau$</span><b data-stat="tau">—</b></div>
+            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>第一零点 $2\pi/\tau$</span><b data-stat="zero">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          图中竖线是 \(T c_n\)，曲线是单脉冲频谱 \(P_\tau(\omega)\)。
+          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
+          减小 \(\tau\)，主瓣变宽。
+          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
+        </p>
+      </div>
+
+      <!-- ── 5.4 性质 ──────────────────────── -->
+      <h2 id="properties">5.4 傅里叶变换的性质</h2>
+      <p>
+        以下性质都可以由定义直接验证。它们也是后面 DFT、FFT 的基础。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>性质</th><th>时域</th><th>频域</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>线性</td><td>\(af(t)+bg(t)\)</td><td>\(aF(\omega)+bG(\omega)\)</td></tr>
+            <tr><td>时移</td><td>\(f(t-t_0)\)</td><td>\(e^{-j\omega t_0}F(\omega)\)</td></tr>
+            <tr><td>频移（调制）</td><td>\(e^{j\omega_0t}f(t)\)</td><td>\(F(\omega-\omega_0)\)</td></tr>
+            <tr><td>尺度</td><td>\(f(at)\)</td><td>\(\dfrac{1}{|a|}F\left(\dfrac{\omega}{a}\right)\)</td></tr>
+            <tr><td>共轭</td><td>\(\overline{f(t)}\)</td><td>\(\overline{F(-\omega)}\)</td></tr>
+            <tr><td>实信号</td><td>\(f(t)\in\mathbb R\)</td><td>\(F(-\omega)=\overline{F(\omega)}\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        时移只改变相位，不改变幅度谱；尺度变换把时间压缩 \(a\) 倍，
+        频谱就展宽 \(a\) 倍、高度变成 \(1/|a|\)。对实信号，
+        \(F(-\omega)=\overline{F(\omega)}\)，所以幅度谱关于 \(\omega=0\) 偶对称，
+        相位谱奇对称。
+      </p>
+      <p>
+        能量关系由 <strong>Parseval 等式</strong>给出：
+      </p>
+      $$\int_{-\infty}^{\infty}|f(t)|^2\,dt
+      =\frac{1}{2\pi}\int_{-\infty}^{\infty}|F(\omega)|^2\,d\omega$$
+      <p>
+        它说明时域能量与频域能量相等；\(|F(\omega)|^2/(2\pi)\) 可以看成
+        能量在频率上的密度。
+      </p>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用 numpy 核对复指数正交性、标准方波的复系数，以及矩形脉冲的连续频谱。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 求标准方波的 \(c_1\)、\(c_{-1}\)，并解释与 \(b_1\) 的倍数关系</summary>
+        <div class="answer">
+          标准方波的 \(b_1=\dfrac{4}{\pi}\)。由 \(c_n=\dfrac{a_n-jb_n}{2}\)，
+          且 \(a_1=0\)，得
+          \(c_1=\dfrac{-j b_1}{2}=-\dfrac{2j}{\pi}\)。
+          共轭对称给出
+          \(c_{-1}=\overline{c_1}=+\dfrac{2j}{\pi}\)。
+          因此 \(|c_1|=|c_{-1}|=\dfrac{2}{\pi}\)，正好是 \(b_1\) 的一半：
+          复系数把实正弦的振幅平均分给了正、负两条谱线。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 求矩形脉冲的频谱与第一零点；脉宽变成 \(2\tau\) 时主瓣怎样变化？</summary>
+        <div class="answer">
+          由定义
+          \(P_\tau(\omega)=\displaystyle\int_{-\tau/2}^{\tau/2}e^{-j\omega t}dt\)。
+          当 \(\omega\ne0\) 时，
+          $$P_\tau(\omega)
+          =\left[\frac{e^{-j\omega t}}{-j\omega}\right]_{-\tau/2}^{\tau/2}
+          =\frac{2\sin(\omega\tau/2)}{\omega}$$
+          \(=\tau\operatorname{sinc}(\omega\tau/2)\)。
+          当 \(\omega=0\) 时，积分值为 \(\tau\)，与极限一致。
+          \(\operatorname{sinc}\) 的零点在 \(\omega\tau/2=k\pi\)，
+          所以第一零点为 \(\omega=2\pi/\tau\)，主瓣宽度为 \(4\pi/\tau\)。
+          把脉宽变成 \(2\tau\) 时，\(p_{2\tau}(t)=p_\tau(t/2)\)。
+          由尺度性质，取 \(a=1/2\)：
+          $$P_{2\tau}(\omega)
+          =2P_\tau(2\omega)
+          =2\tau\operatorname{sinc}(\omega\tau)
+          =\frac{2\sin(\omega\tau)}{\omega}$$
+          第一零点移到 \(\pi/\tau\)，主瓣宽度缩小到 \(2\pi/\tau\)。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 证明 \(f(t)\cos(\omega_0t)\) 的频谱是 \(\frac12[F(\omega-\omega_0)+F(\omega+\omega_0)]\)</summary>
+        <div class="answer">
+          用欧拉公式
+          \(\cos(\omega_0t)=\dfrac{e^{j\omega_0t}+e^{-j\omega_0t}}{2}\)。
+          由频移性质，
+          \(e^{j\omega_0t}f(t)\leftrightarrow F(\omega-\omega_0)\)，
+          \(e^{-j\omega_0t}f(t)\leftrightarrow F(\omega+\omega_0)\)。
+          两者线性组合即得
+          $$f(t)\cos(\omega_0t)
+          \longleftrightarrow
+          \frac12\left[F(\omega-\omega_0)+F(\omega+\omega_0)\right]$$
+          所以调制会把原频谱搬移到 \(\pm\omega_0\)，幅度各减半。
+          对实信号，这两个搬移后的频谱互为共轭。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>傅里叶逆变换</b>
+        <p>从 \(F(\omega)\) 还原 \(f(t)\)：\(\delta\) 函数的筛选性质与逆变换的严格证明。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第五章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initCtftDemo } from "../assets/ctft-demo.js";
+    import { initComplexSpectrumDemo } from "../assets/complex-spectrum-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const demo = document.getElementById("ctft-demo");
+    if (demo) initCtftDemo(demo);
+
+    const spectrumDemo = document.getElementById("complex-spectrum-demo");
+    if (spectrumDemo) initComplexSpectrumDemo(spectrumDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+# 复指数正交性与方波复系数
+T = 2 * np.pi
+t = np.linspace(0, T, 200001)
+
+def trapz(y, x):
+    return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+
+def inner(n, m):
+    return trapz(np.exp(1j * (n - m) * t), t)
+
+print(f"<e^(jt), e^(jt)> = {inner(1, 1).real:.4f}，理论 {T:.4f}")
+print(f"<e^(jt), e^(j2t)> = {abs(inner(1, 2)):.2e}，理论 0")
+
+sq = np.where((t % T) < np.pi, 1.0, -1.0)
+def c(n):
+    return trapz(sq * np.exp(-1j * n * t), t) / T
+for n in (1, 3):
+    print(f"c_{n} = {c(n):.4f}，c_-{n} = {c(-n):.4f}")
+
+# 矩形脉冲的连续频谱
+def rect(x, tau):
+    return np.where(np.abs(x) < tau / 2, 1.0, 0.0)
+def ctft(f, x, w):
+    return trapz(f * np.exp(-1j * w * x), x)
+x = -20 + (np.arange(400000) + 0.5) * (40 / 400000)
+for tau in (1.0, 2.0):
+    w0 = 2 * np.pi / tau
+    F0 = ctft(rect(x, tau), x, 0).real
+    Fz = abs(ctft(rect(x, tau), x, w0))
+    print(f"τ={tau}: F(0)={F0:.4f}, |F(2π/τ)|={Fz:.2e}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    if (targets.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            for (const a of tocLinks) {
+              a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id);
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  </script>
+
+</body>
+</html>
