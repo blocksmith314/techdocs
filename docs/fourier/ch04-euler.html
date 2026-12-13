@@ -1355,6 +1355,55 @@ n=5:  1 5 10 10 5 1</pre>
         所以一个复指数同时携带两路实信号：实部是余弦，虚部是正弦。
         频率的符号表示旋转方向：$\omega>0$ 逆时针，$\omega<0$ 顺时针。
       </p>
+      <p>
+        把角度 \(\theta=\omega t\) 作为第三个坐标轴，\(e^{j\theta}\)
+        在三维空间中画出一条螺旋线；从不同方向看，它分别投影成单位圆、
+        余弦曲线和正弦曲线。默认视角下 θ 轴竖直向上；Re 轴朝右，
+        Im 轴指向画面上方（透视中略向右），二者位于底部的水平复平面内。
+      </p>
+
+      <div class="demo-card" id="euler3d-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 三维复指数螺旋线</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini euler3d-play" type="button">播放</button>
+            <button class="btn-mini euler3d-reset-view" type="button">重置视角</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>角度 θ</span>
+            <input type="range" min="0" max="720" step="1" value="60" data-ctrl="theta" aria-label="角度 θ（度）">
+            <output data-out="theta">60°</output>
+          </label>
+          <label class="ctrl-row">
+            <span>速度</span>
+            <input type="range" min="20" max="120" step="5" value="60" data-ctrl="speed" aria-label="动画速度（度每秒）">
+            <output data-out="speed">60°/s</output>
+          </label>
+        </div>
+        <canvas id="euler3d-canvas" tabindex="0" role="img"
+          aria-label="三维复指数螺旋线：竖直轴为角度 θ，底部水平面内为实轴和虚轴；默认视角下 Re 轴朝右、Im 轴朝右上方；余弦投影画在右侧投影面，正弦投影画在左侧投影面"></canvas>
+        <div class="demo-legend" role="group" aria-label="三维图例">
+          <span><i class="legend-line euler3d-helix" aria-hidden="true"></i>\(e^{j\theta}\) 螺旋线</span>
+          <span><i class="legend-line euler3d-cos" aria-hidden="true"></i>\(\cos\theta\) 投影</span>
+          <span><i class="legend-line euler3d-sin" aria-hidden="true"></i>\(\sin\theta\) 投影</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>角度 $\theta$</span><b data-stat="theta">—</b></div>
+            <div><span>$\cos\theta$</span><b data-stat="cos">—</b></div>
+            <div><span>$\sin\theta$</span><b data-stat="sin">—</b></div>
+            <div><span>$|e^{j\theta}|$</span><b data-stat="mag">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          图中绘制两圈（θ 从 0° 到 720°）。默认视角下 θ 轴竖直向上，
+          Re 轴朝右、Im 轴朝右上方；余弦、正弦投影分别画在右侧和左侧投影面上。
+          拖动画面旋转视角，方向键微调；点「重置视角」可恢复初始视角。
+          播放时 θ 从 0° 走到 720° 后停止。
+        </p>
+      </div>
 
       <h3>4.7.2 实信号需要一对共轭频率</h3>
       <p>用 4.6.3 的恒等式，把实余弦写成两个复指数：</p>
@@ -1527,6 +1576,7 @@ n=5:  1 5 10 10 5 1</pre>
     import { initComplexPlaneDemo } from "../assets/complex-plane-demo.js";
     import { initArchimedeanDemo, initLogSpiralDemo } from "../assets/spiral-demo.js";
     import { initEulerDemo } from "../assets/euler-demo.js";
+    import { initEuler3dDemo } from "../assets/euler-3d-demo.js";
     import { initComplexPairDemo } from "../assets/complex-pair-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
@@ -1547,6 +1597,9 @@ n=5:  1 5 10 10 5 1</pre>
 
     const eulerDemo = document.getElementById("euler-demo");
     if (eulerDemo) initEulerDemo(eulerDemo);
+
+    const euler3dDemo = document.getElementById("euler3d-demo");
+    if (euler3dDemo) initEuler3dDemo(euler3dDemo);
 
     const pairDemo = document.getElementById("pair-demo");
     if (pairDemo) initComplexPairDemo(pairDemo);
