@@ -861,6 +861,60 @@ html[data-theme="light"] .seg button.active {
 .proof-block p { margin: 8px 0; }
 .proof-block > h3:first-child,
 .proof-block > h4:first-child { margin: 0 0 10px; }
+
+/* 欧拉公式性质列表：标题、编号与“推导/应用”标签 */
+.property-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.property-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(76, 201, 240, .16);
+  color: var(--accent);
+  font: 600 12px var(--mono);
+}
+html[data-theme="light"] .property-num {
+  background: rgba(14, 116, 144, .12);
+}
+.property-notes {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 8px 0 0;
+}
+.property-notes dt {
+  padding-top: 4px;
+  font: 600 11px var(--mono);
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+.property-notes dt.apply { color: var(--accent2); }
+.property-notes dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--prose);
+}
+.property-label {
+  margin: 0 0 10px;
+  font: 600 11px var(--mono);
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+.proof-block > .property-label:first-child { margin: 0 0 10px; }
 .nb { white-space: nowrap; }
 
 .radian-figure {

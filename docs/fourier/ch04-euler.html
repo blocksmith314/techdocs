@@ -1234,14 +1234,110 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.6.3 由欧拉公式得到的恒等式</h3>
-      <p>把 $e^{j\theta}$ 与 $e^{-j\theta}$ 相加、相减：</p>
+      <h3>4.6.3 欧拉公式的性质</h3>
+      <p>
+        欧拉公式不仅把指数与三角函数连接起来，还给出几条在傅里叶分析中
+        反复使用的性质。
+      </p>
+
+      <h4 class="property-title"><span class="property-num">1</span>共轭性质</h4>
+      $$\overline{e^{j\theta}}=e^{-j\theta}
+      =\cos\theta-j\sin\theta$$
+      <dl class="property-notes">
+        <dt>推导</dt>
+        <dd>对 \(e^{j\theta}=\cos\theta+j\sin\theta\) 取共轭，虚部变号，再利用 \(\cos(-\theta)=\cos\theta\)、 \(\sin(-\theta)=-\sin\theta\)。</dd>
+        <dt class="apply">应用</dt>
+        <dd>实信号的频谱满足共轭对称；计算幅度平方时也常用 \(|F(\omega)|^2=F(\omega)\overline{F(\omega)}\)。</dd>
+      </dl>
+
+      <h4 class="property-title"><span class="property-num">2</span>模长性质</h4>
+      $$|e^{j\theta}|
+      =\sqrt{\cos^2\theta+\sin^2\theta}=1$$
+      <dl class="property-notes">
+        <dt>推导</dt>
+        <dd>复数 \(a+jb\) 的模长是 \(\sqrt{a^2+b^2}\)，代入 \(a=\cos\theta\)、\(b=\sin\theta\)，再用 \(\cos^2\theta+\sin^2\theta=1\)。</dd>
+        <dt class="apply">应用</dt>
+        <dd>\(e^{j\theta}\) 始终落在单位圆上；傅里叶变换的核 \(e^{-j\omega t}\) 模长为 1，乘上它只改变相位，不改变幅度。</dd>
+      </dl>
+
+      <h4 class="property-title"><span class="property-num">3</span>角加减性质</h4>
+        $$\begin{aligned}
+      e^{j\theta_1}e^{j\theta_2}&=e^{j(\theta_1+\theta_2)} \\
+      \frac{e^{j\theta_1}}{e^{j\theta_2}}
+      &=e^{j(\theta_1-\theta_2)}
+              \end{aligned}
+      $$
+      <dl class="property-notes">
+        <dt>推导</dt>
+        <dd>把两个指数展开成 \(\cos+j\sin\)，相乘后用和角公式；除法可由乘以 \(e^{-j\theta_2}\) 得到。</dd>
+        <dt class="apply">应用</dt>
+        <dd>复指数相乘就是角度相加。频移性质 \(e^{j\omega_0t}f(t)\leftrightarrow F(\omega-\omega_0)\) 就是这一性质在频谱上的体现。</dd>
+      </dl>
+
+      <h4 class="property-title"><span class="property-num">4</span>幂次性质</h4>
+      $$(e^{j\theta})^n=e^{jn\theta}\quad(n\in\mathbb Z)$$
+      <p>当 \(n\) 为整数时，展开成三角函数就是棣莫弗公式：</p>
+      $$(\cos\theta+j\sin\theta)^n
+      =\cos(n\theta)+j\sin(n\theta)$$
+      <dl class="property-notes">
+        <dt>推导</dt>
+        <dd>每乘一次 \(e^{j\theta}\)，角度就增加 \(\theta\)；重复 \(n\) 次即得。负整数可由 \((e^{j\theta})^{-1}=e^{-j\theta}\) 推出。</dd>
+        <dt class="apply">应用</dt>
+        <dd>化简高次三角函数，也解释第 \(n\) 次谐波对应角频率 \(n\omega_0\)。非整数幂需要先指定复对数的分支，本章只使用整数 \(n\)。</dd>
+      </dl>
+
+      <h4 class="property-title"><span class="property-num">5</span>微分与积分性质</h4>
+      $$\frac{d}{d\theta}e^{j\theta}=je^{j\theta}$$
+      $$\int e^{j\theta}\,d\theta
+      =\frac1j e^{j\theta}+C
+      =-je^{j\theta}+C$$
+      <dl class="property-notes">
+        <dt>推导</dt>
+        <dd>对 \(\cos\theta+j\sin\theta\) 求导，得 \(-\sin\theta+j\cos\theta =j(\cos\theta+j\sin\theta)\)；积分是求导的逆运算。</dd>
+        <dt class="apply">应用</dt>
+        <dd>求解线性微分方程，以及推导傅里叶变换的微分、积分性质。</dd>
+      </dl>
+
+      <h4 class="property-title"><span class="property-num">6</span>欧拉三角恒等式</h4>
       $$\cos\theta=\frac{e^{j\theta}+e^{-j\theta}}{2},
       \qquad
       \sin\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}$$
+      <div class="proof-block">
+        <p class="property-label">推导</p>
+        <p>由欧拉公式，</p>
+        $$e^{j\theta}=\cos\theta+j\sin\theta$$
+        <p>
+          把 \(\theta\) 换成 \(-\theta\)，利用 \(\cos(-\theta)=\cos\theta\)、
+          \(\sin(-\theta)=-\sin\theta\)，得到共轭式
+        </p>
+        $$e^{-j\theta}=\cos\theta-j\sin\theta$$
+        <p>两式相加：</p>
+        $$\begin{aligned}
+        e^{j\theta}+e^{-j\theta}
+        &=\cos\theta+j\sin\theta\\
+        &\quad+\cos\theta-j\sin\theta\\
+        &=2\cos\theta
+        \end{aligned}$$
+        <p>两边除以 2，就得到上面的余弦公式。两式相减：</p>
+        $$\begin{aligned}
+        e^{j\theta}-e^{-j\theta}
+        &=\cos\theta+j\sin\theta\\
+        &\quad-\cos\theta+j\sin\theta\\
+        &=2j\sin\theta
+        \end{aligned}$$
+        <p>
+          两边除以 \(2j\)，并利用 \(1/j=-j\)，就得到上面的正弦公式。
+        </p>
+      </div>
       <p>
         这两个式子把三角函数写成复指数（complex exponential）的线性组合，
         是下一节解释负频率、以及下一章复指数傅里叶级数的入口。
+      </p>
+      <p>令 \(\theta=\pi\)，欧拉公式给出<strong>欧拉恒等式</strong>：</p>
+      $$e^{j\pi}+1=0$$
+      <p>
+        它把 \(e\)、\(\pi\)、\(1\)、\(0\) 和虚数单位 \(j\)
+        联系在同一个等式里。
       </p>
 
       <!-- ── 4.7 复指数信号与负频率 ─────── -->
