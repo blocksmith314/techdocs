@@ -173,21 +173,56 @@
 
       <h3>5.1.4 例：标准方波的双边谱</h3>
       <p>
-        第三章的标准方波在 $0&lt;t&lt;T/2$ 取 $1$、在 $T/2&lt;t&lt;T$ 取 $-1$，
-        周期 $T=2\pi$，所以 $\omega_0=1$。实系数为
-        $a_0=a_n=0$，$b_n=\dfrac{4}{n\pi}$（$n$ 为奇数）。
-        下面求它的双边谱（two-sided spectrum）。
+        第三章的标准方波在 \(0&lt;t&lt;\pi\) 取 \(1\)、在 \(\pi&lt;t&lt;2\pi\) 取 \(-1\)，
+        周期 \(T=2\pi\)，所以 \(\omega_0=1\)：
       </p>
-      <p>代入复系数公式：</p>
+      $$f(t)=\begin{cases}
+      1,&0&lt;t&lt;\pi,\\
+      -1,&\pi&lt;t&lt;2\pi
+      \end{cases}$$
+      <p>把它代入复系数公式：</p>
       $$\begin{aligned}
-      c_n&=\frac{1}{2\pi}\left[
+      c_n&=\frac1T\int_0^T f(t)e^{-jn\omega_0t}\,dt\\
+      &=\frac{1}{2\pi}\left[
       \int_0^\pi e^{-jnt}\,dt-\int_\pi^{2\pi}e^{-jnt}\,dt
-      \right]\\
-      &=\begin{cases}
-      -\dfrac{2j}{n\pi},& n\ \text{为奇数},\\[4pt]
-      0,& n\ \text{为偶数}.
-      \end{cases}
+      \right]
       \end{aligned}$$
+      <p>\(n=0\) 时，两段积分正好抵消：</p>
+      $$c_0=\frac{1}{2\pi}\left(\int_0^\pi 1\,dt-\int_\pi^{2\pi}1\,dt\right)=0$$
+      <p>
+        当 \(n\ne0\) 时，利用 \(\int e^{-jnt}\,dt=\dfrac{j}{n}e^{-jnt}\)，
+        两段积分分别为
+      </p>
+      $$\begin{aligned}
+      \int_0^\pi e^{-jnt}\,dt
+      &=\left[\frac{j}{n}e^{-jnt}\right]_0^\pi\\
+      &=\frac{j}{n}\left(e^{-jn\pi}-1\right),\\
+      \int_\pi^{2\pi} e^{-jnt}\,dt
+      &=\left[\frac{j}{n}e^{-jnt}\right]_\pi^{2\pi}\\
+      &=\frac{j}{n}\left(e^{-j2n\pi}-e^{-jn\pi}\right)\\
+      &=\frac{j}{n}\left(1-e^{-jn\pi}\right)
+      \end{aligned}$$
+      <p>这里用了整数 \(n\) 时 \(e^{-j2n\pi}=1\)。代回上式：</p>
+      $$\begin{aligned}
+      c_n&=\frac{1}{2\pi}\cdot\frac{j}{n}
+      \left[\left(e^{-jn\pi}-1\right)-\left(1-e^{-jn\pi}\right)\right]\\
+      &=\frac{j}{n\pi}\left(e^{-jn\pi}-1\right)\\
+      &=\frac{j}{n\pi}\left((-1)^n-1\right)
+      \end{aligned}$$
+      <p>
+        最后一步用了 \(e^{-jn\pi}=(-1)^n\)。于是 \(n\) 为偶数时
+        \((-1)^n=1\)，系数为 \(0\)；\(n\) 为奇数时 \((-1)^n=-1\)，系数为
+        \(-\dfrac{2j}{n\pi}\)：
+      </p>
+      $$c_n=\begin{cases}
+      -\dfrac{2j}{n\pi},& n\ \text{为奇数},\\[4pt]
+      0,& n\ \text{为偶数}
+      \end{cases}$$
+      <p>
+        这与第三章的实系数一致：对 \(n>0\)，\(a_n=0\)、\(b_n=\dfrac{4}{n\pi}\)
+        （\(n\) 为奇数），而
+        \(c_n=\dfrac{a_n-jb_n}{2}=-\dfrac{2j}{n\pi}\)。
+      </p>
       <p>负频率系数是 $c_{-n}=+\dfrac{2j}{n\pi}=\overline{c_n}$。幅度和相位分别为</p>
       $$|c_n|=\frac{2}{n\pi}\quad(n\ \text{为奇数})$$
       $$\angle c_n=\begin{cases}
