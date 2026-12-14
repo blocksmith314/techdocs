@@ -170,6 +170,18 @@
         这个性质称为共轭对称（conjugate symmetry）。
         一个实正弦的振幅因此被平均分到 \(\pm n\) 两条谱线上。
       </p>
+      <p>对实信号，取 \(n>0\)，把正、负频率两项配成一对：</p>
+      $$\begin{aligned}
+      c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}
+      &=c_ne^{jn\omega_0t}+\overline{c_ne^{jn\omega_0t}}\\
+      &=2\operatorname{Re}\{c_ne^{jn\omega_0t}\}
+      \end{aligned}$$
+      <p>
+        若 \(c_n=|c_n|e^{j\phi_n}\)，这一对就是
+        \(2|c_n|\cos(n\omega_0t+\phi_n)\)。
+        单独看 \(c_ne^{jn\omega_0t}\) 是复数，不能表示实信号；必须与共轭的负频率项合并，
+        虚部才会抵消。因此每条复谱线的模长 \(|c_n|\) 只是对应实正弦振幅的一半。
+      </p>
 
       <h3>5.1.4 例：标准方波的双边谱</h3>
       <p>
@@ -229,12 +241,56 @@
       -90^\circ,&n>0,\\
       +90^\circ,&n<0.
       \end{cases}$$
-      <p>把一对共轭项相加，就回到第三章的正弦级数：</p>
-      $$c_ne^{jnt}+c_{-n}e^{-jnt}
-      =\frac{4}{n\pi}\sin nt$$
+      <p>列出前几项非零系数（基波 \(n=\pm1\)，三次谐波 \(n=\pm3\)）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>频率编号 \(n\)</th><th>复系数 \(c_n=-\dfrac{2j}{n\pi}\)</th><th>共轭关系验证</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>\(n=+1\)</td>
+              <td>\(c_1=-\dfrac{2j}{\pi}\)</td>
+              <td>模长 \(\dfrac{2}{\pi}\)，辐角 \(-\dfrac{\pi}{2}\)</td>
+            </tr>
+            <tr>
+              <td>\(n=-1\)</td>
+              <td>\(c_{-1}=+\dfrac{2j}{\pi}\)</td>
+              <td>等于 \(\overline{c_1}\)</td>
+            </tr>
+            <tr>
+              <td>\(n=+3\)</td>
+              <td>\(c_3=-\dfrac{2j}{3\pi}\)</td>
+              <td>模长 \(\dfrac{2}{3\pi}\)，辐角 \(-\dfrac{\pi}{2}\)</td>
+            </tr>
+            <tr>
+              <td>\(n=-3\)</td>
+              <td>\(c_{-3}=+\dfrac{2j}{3\pi}\)</td>
+              <td>等于 \(\overline{c_3}\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        所以复级数并没有增加新的频率，只是把每条实正弦谱线拆成了 $\pm n$
-        两条共轭谱线。复系数的幅度是实系数的一半，因为它把振幅平均分给了正、负频率。
+        现在把 \(n=+1\) 和 \(n=-1\) 这一对反向旋转的向量加起来，看看发生什么：
+      </p>
+      $$\begin{aligned}
+      c_1e^{jt}+c_{-1}e^{-jt}
+      &=-\frac{2j}{\pi}e^{jt}+\frac{2j}{\pi}e^{-jt}\\
+      &=\frac{4}{\pi}\left(\frac{e^{jt}-e^{-jt}}{2j}\right)\\
+      &=\frac{4}{\pi}\sin t
+      \end{aligned}$$
+      <p>
+        两项各自都是复数（旋转向量），但系数互为共轭、旋转方向相反，
+        相加后虚部完全抵消，变回实正弦 \(\dfrac{4}{\pi}\sin t\)。
+        对所有正奇数 \(n\) 成对合并，就还原出第三章的方波正弦级数：
+      </p>
+      $$f(t)=\frac{4}{\pi}
+      \left(\sin t+\frac13\sin 3t+\frac15\sin 5t+\cdots\right)$$
+      <p>
+        所以正、负频率不是两个新的物理频率：它们只是同一条实正弦谱线
+        在复指数形式下的两项，每项模长为 \(\dfrac{2}{n\pi}\)，合并后为
+        \(\dfrac{4}{n\pi}\)。
       </p>
       <p>下面的演示画出标准方波的双边复频谱：上方是幅度，下方是相位。</p>
 
@@ -269,6 +325,50 @@
         <p class="demo-note">
           拖动 N 改变显示的谐波范围。正频率和负频率的幅度相同、相位相反，
           所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
+        </p>
+      </div>
+
+      <h3>5.1.5 复傅里叶级数的性质</h3>
+      <p>
+        设周期为 \(T\) 的信号 \(f(t)\) 的复傅里叶系数为 \(c_n\)，
+        基频为 \(\omega_0=2\pi/T\)。
+      </p>
+      <ul>
+        <li>
+          <strong>时移</strong>：时域延迟 \(f(t-t_0)\) 的复系数为
+          \(c_ne^{-jn\omega_0t_0}\)，模长不变，只改变相位。
+        </li>
+        <li>
+          <strong>求导</strong>：在导数可展开的条件下，\(f'(t)\) 的复系数为
+          \(jn\omega_0c_n\)，把微分变成乘以 \(jn\omega_0\)。
+        </li>
+        <li>
+          <strong>Parseval 恒等式</strong>：一个周期内的平均功率等于所有频率分量
+          模长平方之和：
+        </li>
+      </ul>
+      $$\frac1T\int_0^T|f(t)|^2\,dt
+      =\sum_{n=-\infty}^{\infty}|c_n|^2$$
+      <div class="proof-block">
+        <h4>证明：Parseval 恒等式</h4>
+        <p>设 \(f(t)\) 的周期为 \(T\)，复系数为 \(c_n\)，由复傅里叶级数</p>
+        $$f(t)=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}$$
+        <p>两边取共轭：</p>
+        $$\overline{f(t)}=\sum_{n=-\infty}^{\infty}\overline{c_n}e^{-jn\omega_0t}$$
+        <p>于是</p>
+        $$\begin{aligned}
+        \frac1T\int_0^T|f(t)|^2\,dt
+        &=\frac1T\int_0^T f(t)\overline{f(t)}\,dt\\
+        &=\frac1T\int_0^T f(t)
+        \left(\sum_{n=-\infty}^{\infty}\overline{c_n}e^{-jn\omega_0t}\right)dt\\
+        &=\sum_{n=-\infty}^{\infty}\overline{c_n}
+        \left(\frac1T\int_0^T f(t)e^{-jn\omega_0t}\,dt\right)\\
+        &=\sum_{n=-\infty}^{\infty}\overline{c_n}c_n\\
+        &=\sum_{n=-\infty}^{\infty}|c_n|^2
+        \end{aligned}$$
+        <p>
+          其中第三步交换了求和与积分（对分段光滑的周期信号成立），
+          括号内的积分正是复系数 \(c_n\) 的定义。
         </p>
       </div>
 
