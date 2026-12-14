@@ -279,6 +279,29 @@ export function initEuler3dDemo(root) {
     );
   }
 
+  function drawGrids(p) {
+    const values = [-1, -0.5, 0.5, 1];
+    // 底面复平面网格：Re 与 Im 每 0.5 一条
+    for (const v of values) {
+      line(project({ x: v, y: 0, z: -R_LIM }, view), project({ x: v, y: 0, z: R_LIM }, view), p.grid, 1);
+      line(project({ x: -R_LIM, y: 0, z: v }, view), project({ x: R_LIM, y: 0, z: v }, view), p.grid, 1);
+    }
+    // 右侧余弦投影面：Re-θ 网格
+    for (const v of values) {
+      line(project({ x: v, y: Y_MIN, z: R_LIM }, view), project({ x: v, y: Y_MAX, z: R_LIM }, view), p.grid, 1);
+    }
+    for (const t of [Math.PI, TAU, 3 * Math.PI]) {
+      line(project({ x: -R_LIM, y: t, z: R_LIM }, view), project({ x: R_LIM, y: t, z: R_LIM }, view), p.grid, 1);
+    }
+    // 左侧正弦投影面：Im-θ 网格
+    for (const v of values) {
+      line(project({ x: -R_LIM, y: Y_MIN, z: v }, view), project({ x: -R_LIM, y: Y_MAX, z: v }, view), p.grid, 1);
+    }
+    for (const t of [Math.PI, TAU, 3 * Math.PI]) {
+      line(project({ x: -R_LIM, y: t, z: -R_LIM }, view), project({ x: -R_LIM, y: t, z: R_LIM }, view), p.grid, 1);
+    }
+  }
+
   function drawAxes(p) {
     const o = { x: 0, y: 0, z: 0 };
     const xEnd = { x: R_LIM, y: 0, z: 0 };
@@ -428,6 +451,7 @@ export function initEuler3dDemo(root) {
     view = viewMetrics(w, h);
     ctx.clearRect(0, 0, w, h);
     drawWalls(p);
+    drawGrids(p);
     drawUnitCircle(p);
     drawAxes(p);
     drawGuides(p);
