@@ -104,6 +104,46 @@
         当 $n=m$ 时被积函数是 1，积分为 $T$；当 $n\ne m$ 时，
         $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
       </p>
+      <div class="proof-block">
+        <h4>证明：复指数系的正交性</h4>
+        <p>
+          复内积定义为
+          \(\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt\)。
+          对第二个函数取共轭，可以保证模长平方
+          \(\|f\|^2=\langle f,f\rangle=\int_0^T|f(t)|^2\,dt\ge0\) 是正实数。
+        </p>
+        <p>取 \(f(t)=e^{jn\omega_0t}\)、\(g(t)=e^{jm\omega_0t}\)，则</p>
+        $$\begin{aligned}
+        \langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
+        &=\int_0^T e^{jn\omega_0t}e^{-jm\omega_0t}\,dt\\
+        &=\int_0^T e^{j(n-m)\omega_0t}\,dt
+        \end{aligned}$$
+        <p>令 \(k=n-m\)，则 \(k\) 是整数。</p>
+        <p>
+          当 \(k=0\) 时，被积函数为 \(1\)，所以
+        </p>
+        $$\int_0^T 1\,dt=T$$
+        <p>
+          当 \(k\ne0\) 时，令 \(\alpha=k\omega_0\ne0\)，利用
+          \(\int e^{j\alpha t}\,dt=\dfrac{e^{j\alpha t}}{j\alpha}\)：
+        </p>
+        $$\begin{aligned}
+        \int_0^T e^{jk\omega_0t}\,dt
+        &=\left[\frac{e^{jk\omega_0t}}{jk\omega_0}\right]_0^T\\
+        &=\frac{e^{jk\omega_0T}-1}{jk\omega_0}
+        \end{aligned}$$
+        <p>
+          由 \(\omega_0=\dfrac{2\pi}{T}\) 得
+          \(k\omega_0T=2\pi k\)，而 \(k\) 为整数时 \(e^{j2\pi k}=1\)，
+          所以分子 \(e^{j2\pi k}-1=0\)，积分为 \(0\)。
+        </p>
+        <p>合起来得到</p>
+        $$\langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
+        =\begin{cases}
+        T,&n=m,\\
+        0,&n\ne m
+        \end{cases}$$
+      </div>
 
       <h3>5.1.2 复指数级数</h3>
       <p>第三章把周期为 \(T\) 的信号写成实傅里叶级数：</p>
@@ -183,7 +223,45 @@
         虚部才会抵消。因此每条复谱线的模长 \(|c_n|\) 只是对应实正弦振幅的一半。
       </p>
 
-      <h3>5.1.4 例：标准方波的双边谱</h3>
+      <h3>5.1.4 例：单频余弦 \(f(t)=\cos t\) 的双边谱</h3>
+      <p>
+        先看最简单的周期信号：\(f(t)=\cos t\)，周期 \(T=2\pi\)，基频 \(\omega_0=1\)。
+        用欧拉公式把它写成复指数：
+      </p>
+      $$\cos t=\frac{e^{jt}+e^{-jt}}{2}
+      =\frac12e^{j\cdot1\cdot t}+\frac12e^{-j\cdot1\cdot t}$$
+      <p>与复指数级数对比：</p>
+      $$f(t)=\sum_{n=-\infty}^{\infty}c_ne^{jnt}$$
+      <p>只有 \(n=1\) 和 \(n=-1\) 两项非零：</p>
+      $$c_1=\frac12,\qquad c_{-1}=\frac12,\qquad c_n=0\quad(n\ne\pm1)$$
+      <p>也可以直接代入复系数公式验证：</p>
+      $$\begin{aligned}
+      c_n&=\frac{1}{2\pi}\int_0^{2\pi}\cos t'\,e^{-jnt'}\,dt'\\
+      &=\frac{1}{4\pi}\int_0^{2\pi}
+      \left(e^{j(1-n)t'}+e^{-j(1+n)t'}\right)dt'
+      \end{aligned}$$
+      <p>
+        由 5.1.1 的正交性，第一项只在 \(n=1\) 时积分为 \(2\pi\)，
+        第二项只在 \(n=-1\) 时积分为 \(2\pi\)，其余情形均为 0。因此
+      </p>
+      $$c_n=\begin{cases}
+      \dfrac12,&n=\pm1,\\[4pt]
+      0,&n\ne\pm1
+      \end{cases}$$
+      <p>
+        这与 5.1.3 的共轭对称一致：\(c_{-1}=\overline{c_1}=\dfrac12\)，
+        两条谱线的模长都是 \(\dfrac12\)，相位都是 \(0\)。把这一对共轭项相加：
+      </p>
+      $$c_1e^{jt}+c_{-1}e^{-jt}
+      =\frac12e^{jt}+\frac12e^{-jt}
+      =\cos t$$
+      <p>
+        可见一个实余弦在双边谱上是 \(\pm1\) 两条等幅谱线，
+        每条谱线的模长 \(\dfrac12\) 是实余弦振幅的一半。
+        与下一个例子的方波相比，余弦只有单一频率，系数为实数，且非零项只有两项。
+      </p>
+
+      <h3>5.1.5 例：标准方波的双边谱</h3>
       <p>
         第三章的标准方波在 \(0&lt;t&lt;\pi\) 取 \(1\)、在 \(\pi&lt;t&lt;2\pi\) 取 \(-1\)，
         周期 \(T=2\pi\)，所以 \(\omega_0=1\)：
@@ -328,7 +406,7 @@
         </p>
       </div>
 
-      <h3>5.1.5 复傅里叶级数的性质</h3>
+      <h3>5.1.6 复傅里叶级数的性质</h3>
       <p>
         设周期为 \(T\) 的信号 \(f(t)\) 的复傅里叶系数为 \(c_n\)，
         基频为 \(\omega_0=2\pi/T\)。
@@ -386,6 +464,25 @@
       f_T(t)&=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}\\
       c_n&=\frac1T\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'
       \end{aligned}$$
+      <div class="definition">
+        <p class="definition-title">记号说明 · 两个 t 的区别</p>
+        <p>
+          第一式中的 \(t\) 是<strong>自由时间变量</strong>，表示任意时刻，
+          最终得到的是时间函数 \(f_T(t)\)。
+        </p>
+        <p>
+          第二式中的 \(t'\) 是<strong>积分变量</strong>（也叫哑变量）：
+          它只在积分号内有效，在区间 \([-T/2,T/2]\) 上扫描一个周期，
+          积分完成后就消失。因此 \(c_n\) 只依赖频率编号 \(n\)，
+          是一个常复数，不含时间变量 \(t\)。
+        </p>
+        <p>
+          用 \(t'\) 而不是 \(t\)，是为了避免与第一式中的自由变量混淆；
+          习惯上把 \(c_n\) 写成
+          \(\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt\)
+          也可以，但这里的 \(t\) 只是积分号内的局部记号，与外面的 \(t\) 含义不同。
+        </p>
+      </div>
       <p>把 \(c_n\) 代入级数：</p>
       $$f_T(t)=\sum_{n=-\infty}^{\infty}
       \left(\frac1T\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'\right)e^{jn\omega_0t}$$
