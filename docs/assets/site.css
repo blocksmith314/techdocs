@@ -719,6 +719,9 @@ html[data-theme="light"] .next-chapter {
 #polar-canvas { width: 100%; height: 400px; display: block; touch-action: none; cursor: crosshair; }
 #complex-plane-canvas { width: 100%; height: 400px; display: block; touch-action: none; cursor: crosshair; }
 #ctft-canvas { width: 100%; height: 520px; display: block; }
+#sinc-canvas { width: 100%; height: 480px; display: block; }
+#shift-canvas { width: 100%; height: 500px; display: block; }
+#modulation-canvas { width: 100%; height: 460px; display: block; }
 #euler3d-canvas {
   width: 100%;
   max-width: 440px;
@@ -753,6 +756,9 @@ html[data-theme="light"] .next-chapter {
   #polar-canvas { height: 360px; }
   #complex-plane-canvas { height: 360px; }
   #ctft-canvas { height: 460px; }
+  #sinc-canvas { height: 420px; }
+  #shift-canvas { height: 440px; }
+  #modulation-canvas { height: 400px; }
   #euler3d-canvas { height: 380px; }
   #arch-spiral-canvas, #log-spiral-canvas { height: 360px; }
   #euler-canvas { height: 340px; }
@@ -822,6 +828,14 @@ html[data-theme="light"] .next-chapter {
 .legend-line.euler3d-helix { border-top-color: var(--accent); }
 .legend-line.euler3d-cos { border-top-color: var(--accent2); }
 .legend-line.euler3d-sin { border-top-color: var(--ok); }
+.legend-line.sinc-pulse { border-top-color: var(--accent); }
+.legend-line.sinc-spectrum { border-top-color: var(--accent2); }
+.legend-line.shift-orig { border-top-style: dashed; border-top-color: var(--muted); }
+.legend-line.shift-shift { border-top-color: var(--accent); }
+.legend-line.shift-phase { border-top-color: var(--accent2); }
+.legend-line.mod-signal { border-top-color: var(--accent); }
+.legend-line.mod-env { border-top-style: dashed; border-top-color: var(--accent2); }
+.legend-line.mod-orig { border-top-style: dashed; border-top-color: var(--muted); }
 .legend-line.sum {
   border-top-style: dashed;
   border-top-color: var(--text);

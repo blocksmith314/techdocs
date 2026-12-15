@@ -399,10 +399,16 @@
             <div><span>$|c_{-1}|$</span><b data-stat="magn1">—</b></div>
             <div><span>$\angle c_{-1}$</span><b data-stat="phaseNeg1">—</b></div>
           </div>
+          <div class="stats-row cols-2">
+            <div><span>时域平均功率</span><b data-stat="powerTime">1.000</b></div>
+            <div><span>前 $N$ 项能量 $\sum|c_n|^2$</span><b data-stat="powerFreq">—</b></div>
+          </div>
         </div>
         <p class="demo-note">
           拖动 N 改变显示的谐波范围。正频率和负频率的幅度相同、相位相反，
           所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
+          方波时域平均功率为 1；随着 N 增大，前 N 项能量之和逐渐逼近 1，
+          这就是 5.1.6 将要证明的 Parseval 恒等式。
         </p>
       </div>
 
@@ -532,6 +538,50 @@
         （magnitude spectrum density），\(\angle F(\omega)\) 称为
         <strong>相位谱</strong>。
       </p>
+      <p>
+        用周期矩形脉冲串可以直观看到 \(T\to\infty\) 的极限。取宽度为 \(\tau\) 的脉冲，
+        以周期 \(T\) 重复；把它代入 5.1 的复系数公式，谱线高度满足
+        \(T c_n=F(n\omega_0)\)，其中 \(F(\omega)\) 是单脉冲的连续频谱（下一节记为 \(P_\tau(\omega)\)）。
+        固定 \(\tau\) 并增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，
+        离散谱线逐渐密集成连续包络：
+      </p>
+
+      <div class="demo-card" id="ctft-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini ctft-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>周期 T</span>
+            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
+            <output data-out="period">8.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>脉宽 τ</span>
+            <input type="range" min="0.5" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
+            <output data-out="tau">1.0</output>
+          </label>
+        </div>
+        <canvas id="ctft-canvas" role="img"
+          aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
+            <div><span>脉宽 $\tau$</span><b data-stat="tau">—</b></div>
+            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>第一零点 $2\pi/\tau$</span><b data-stat="zero">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          图中竖线是 \(T c_n\)，曲线是单脉冲频谱 \(P_\tau(\omega)\)（下一节推导）。
+          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
+          减小 \(\tau\)，主瓣变宽。
+          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
+        </p>
+      </div>
 
       <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
       <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
@@ -570,44 +620,45 @@
       \quad\Longrightarrow\quad
       T c_n=P_\tau(n\omega_0)$$
       <p>
-        也就是说，谱线高度 \(T c_n\) 正好落在单脉冲频谱的包络上。
-        下面的演示固定显示范围，改变 \(T\) 与 \(\tau\)，观察谱线如何变密。
+        也就是说，谱线高度 \(T c_n\) 正好落在单脉冲频谱的包络上，
+        这正是 5.2 演示中改变 \(T\) 时观察到的现象。
+        下面直接看单个矩形脉冲本身的 sinc 频谱：
       </p>
 
-      <div class="demo-card" id="ctft-demo">
+      <div class="demo-card" id="sinc-demo">
         <div class="demo-head">
-          <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
+          <span><span class="tag">交互演示</span> · 矩形脉冲的 sinc 频谱</span>
           <div class="demo-head-actions">
-            <button class="btn-mini ctft-reset" type="button">重置</button>
+            <button class="btn-mini sinc-reset" type="button">重置</button>
           </div>
         </div>
         <div class="demo-controls">
           <label class="ctrl-row">
-            <span>周期 T</span>
-            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
-            <output data-out="period">8.0</output>
-          </label>
-          <label class="ctrl-row">
             <span>脉宽 τ</span>
-            <input type="range" min="0.5" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
+            <input type="range" min="0.4" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
             <output data-out="tau">1.0</output>
           </label>
         </div>
-        <canvas id="ctft-canvas" role="img"
-          aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
+        <canvas id="sinc-canvas" role="img"
+          aria-label="单个矩形脉冲及其 sinc 频谱：上方是宽度为 τ 的矩形脉冲，下方是连续频谱 Pτ(ω)，标出峰值、第一零点与主瓣宽度"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line sinc-pulse" aria-hidden="true"></i>时域脉冲 \(p_\tau(t)\)</span>
+          <span><i class="legend-line sinc-spectrum" aria-hidden="true"></i>频谱 \(P_\tau(\omega)\)</span>
+        </div>
         <div class="demo-stats">
           <div class="stats-row">
-            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
             <div><span>脉宽 $\tau$</span><b data-stat="tau">—</b></div>
-            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>峰值 $P_\tau(0)$</span><b data-stat="peak">—</b></div>
             <div><span>第一零点 $2\pi/\tau$</span><b data-stat="zero">—</b></div>
+            <div><span>主瓣宽度 $4\pi/\tau$</span><b data-stat="lobe">—</b></div>
           </div>
         </div>
         <p class="demo-note">
-          图中竖线是 \(T c_n\)，曲线是单脉冲频谱 \(P_\tau(\omega)\)。
-          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
-          减小 \(\tau\)，主瓣变宽。
-          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
+          上图是宽度为 \(\tau\) 的矩形脉冲，下图是它的连续频谱
+          \(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)。
+          高亮区域为主瓣，两侧第一个零点位于 \(\omega=\pm2\pi/\tau\)。
+          脉冲越窄，频域主瓣越宽、峰值越低；脉冲越宽，主瓣越窄、峰值越高。
+          试一试：把 τ 从 1 拖到 0.4，观察第一零点如何从约 6.3 移到约 15.7。
         </p>
       </div>
 
@@ -635,8 +686,91 @@
         时移只改变相位，不改变幅度谱；尺度变换把时间压缩 \(a\) 倍，
         频谱就展宽 \(a\) 倍、高度变成 \(1/|a|\)。对实信号，
         \(F(-\omega)=\overline{F(\omega)}\)，所以幅度谱关于 \(\omega=0\) 偶对称，
-        相位谱奇对称。
+        相位谱奇对称。5.3 的单脉冲演示已经体现了尺度性质：脉宽与主瓣宽度成反比。
       </p>
+      <p>
+        下面用一个高斯脉冲直观观察时移性质：
+      </p>
+
+      <div class="demo-card" id="shift-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 时移：幅度不变，相位线性变化</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini shift-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>时移 t₀</span>
+            <input type="range" min="-2" max="2" step="0.1" value="1" data-ctrl="t0" aria-label="时移 t₀">
+            <output data-out="t0">1.0</output>
+          </label>
+        </div>
+        <canvas id="shift-canvas" role="img"
+          aria-label="时移性质的演示：上方是原高斯脉冲与向右平移 t₀ 后的脉冲，中间是两条完全重合的幅度谱，下方是斜率为负 t₀ 的线性相位谱"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line shift-orig" aria-hidden="true"></i>原信号 \(f(t)\)</span>
+          <span><i class="legend-line shift-shift" aria-hidden="true"></i>移位 \(f(t-t_0)\)</span>
+          <span><i class="legend-line shift-phase" aria-hidden="true"></i>相位谱</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>时移 $t_0$</span><b data-stat="t0">—</b></div>
+            <div><span>峰值位置</span><b data-stat="peakpos">—</b></div>
+            <div><span>幅度谱峰值</span><b data-stat="magmax">—</b></div>
+            <div><span>相位斜率</span><b data-stat="slope">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          以高斯脉冲 \(f(t)=e^{-t^2/2}\) 为例，它的频谱是
+          \(F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}\)。
+          拖动 t₀：时域波形平移，幅度谱完全不变，相位谱变成一条过原点、斜率为 −t₀ 的直线
+          （纵轴为展开后的相位，单位 rad）。
+          试一试：把 t₀ 从 0 拖到 2，确认中间的幅度曲线始终重合，而下方相位直线越来越陡。
+        </p>
+      </div>
+
+      <p>再看频移（调制）性质：</p>
+
+      <div class="demo-card" id="modulation-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 调制：频谱搬移到 ±ω₀</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini mod-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>载频 ω₀</span>
+            <input type="range" min="0" max="6" step="0.1" value="3" data-ctrl="w0" aria-label="载波角频率 ω₀">
+            <output data-out="w0">3.0</output>
+          </label>
+        </div>
+        <canvas id="modulation-canvas" role="img"
+          aria-label="调制（频移）的演示：上方是基带高斯脉冲乘以余弦后的时域振荡与包络，下方是原基带频谱与居中在正负荷载频处的两个半高频谱副本"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line mod-signal" aria-hidden="true"></i>调制信号与频谱副本</span>
+          <span><i class="legend-line mod-env" aria-hidden="true"></i>包络 \(\pm f(t)\)</span>
+          <span><i class="legend-line mod-orig" aria-hidden="true"></i>原基带频谱 \(F(\omega)\)</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>载频 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>频谱峰位</span><b data-stat="peakpos">—</b></div>
+            <div><span>$\omega=\omega_0$ 处幅度</span><b data-stat="peak">—</b></div>
+            <div><span>原基带峰值</span><b data-stat="basepeak">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          以高斯脉冲 \(f(t)=e^{-t^2/2}\) 为例，
+          \(F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}\)。
+          乘以 \(\cos(\omega_0t)\) 后，频谱变成
+          \(\tfrac12[F(\omega-\omega_0)+F(\omega+\omega_0)]\)：
+          原频谱被搬到 ±ω₀ 两侧，高度各减半。
+          试一试：把 ω₀ 拖到 0，两峰合并回基带；再把 ω₀ 调到 4，
+          看两个副本分开而高度保持为原来的一半。
+        </p>
+      </div>
       <p>
         能量关系由 <strong>Parseval 等式</strong>给出：
       </p>
@@ -760,6 +894,9 @@
   <script type="module">
     import { initCtftDemo } from "../assets/ctft-demo.js";
     import { initComplexSpectrumDemo } from "../assets/complex-spectrum-demo.js";
+    import { initSincDemo } from "../assets/sinc-demo.js";
+    import { initShiftDemo } from "../assets/shift-demo.js";
+    import { initModulationDemo } from "../assets/modulation-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const demo = document.getElementById("ctft-demo");
@@ -767,6 +904,15 @@
 
     const spectrumDemo = document.getElementById("complex-spectrum-demo");
     if (spectrumDemo) initComplexSpectrumDemo(spectrumDemo);
+
+    const sincDemo = document.getElementById("sinc-demo");
+    if (sincDemo) initSincDemo(sincDemo);
+
+    const shiftDemo = document.getElementById("shift-demo");
+    if (shiftDemo) initShiftDemo(shiftDemo);
+
+    const modulationDemo = document.getElementById("modulation-demo");
+    if (modulationDemo) initModulationDemo(modulationDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {

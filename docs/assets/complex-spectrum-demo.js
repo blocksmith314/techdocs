@@ -33,6 +33,8 @@ export function initComplexSpectrumDemo(root) {
   const stPhase1 = root.querySelector("[data-stat='phase1']");
   const stMagn1 = root.querySelector("[data-stat='magn1']");
   const stPhaseNeg1 = root.querySelector("[data-stat='phaseNeg1']");
+  const stPowerTime = root.querySelector("[data-stat='powerTime']");
+  const stPowerFreq = root.querySelector("[data-stat='powerFreq']");
 
   const DEFAULTS = { N: 7 };
   const MAX_MAG = 2 / Math.PI;
@@ -42,12 +44,23 @@ export function initComplexSpectrumDemo(root) {
     return PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
   }
 
+  function partialEnergy(N) {
+    let sum = 0;
+    for (let n = 1; n <= N; n += 2) {
+      sum += 2 * Math.pow(2 / (n * Math.PI), 2);
+    }
+    return sum;
+  }
+
   function updateStats() {
-    if (nOut) nOut.textContent = String(parseInt(nEl.value, 10));
+    const N = parseInt(nEl.value, 10);
+    if (nOut) nOut.textContent = String(N);
     if (stMag1) stMag1.textContent = MAX_MAG.toFixed(3);
     if (stPhase1) stPhase1.textContent = "-90°";
     if (stMagn1) stMagn1.textContent = MAX_MAG.toFixed(3);
     if (stPhaseNeg1) stPhaseNeg1.textContent = "+90°";
+    if (stPowerTime) stPowerTime.textContent = "1.000";
+    if (stPowerFreq) stPowerFreq.textContent = partialEnergy(N).toFixed(3);
   }
 
   function resize() {
@@ -206,6 +219,7 @@ export function initComplexSpectrumDemo(root) {
 
   root._complexSpectrumDemo = {
     N: () => parseInt(nEl.value, 10),
+    partialEnergy: () => partialEnergy(parseInt(nEl.value, 10)),
     geom: () => (geom ? { ...geom } : null),
     coeff: (n) => ({
       re: 0,
