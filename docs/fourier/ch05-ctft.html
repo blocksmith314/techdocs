@@ -382,30 +382,49 @@
       <p>
         5.1 已经把周期为 \(T\) 的信号写成复指数级数：
       </p>
-      $$f_T(t)=\sum_{n=-\infty}^{\infty}c_n e^{jn\omega_0t}$$
-      $$c_n=\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt,
-      \qquad \omega_0=\frac{2\pi}{T}$$
+      $$\begin{aligned}
+      f_T(t)&=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}\\
+      c_n&=\frac1T\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'
+      \end{aligned}$$
+      <p>把 \(c_n\) 代入级数：</p>
+      $$f_T(t)=\sum_{n=-\infty}^{\infty}
+      \left(\frac1T\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'\right)e^{jn\omega_0t}$$
       <p>
-        把 \(1/T=\omega_0/(2\pi)\) 代回级数，可以把求和写成
-        “系数 × 频率间隔”的形式：
+        由 \(\Delta\omega=\dfrac{2\pi}{T}\)，即
+        \(\dfrac1T=\dfrac{\Delta\omega}{2\pi}\)，上式写成
       </p>
-      $$f_T(t)=\frac{1}{2\pi}\sum_{n=-\infty}^{\infty}
-      (T c_n)e^{jn\omega_0t}\omega_0$$
+      $$f_T(t)=\frac1{2\pi}\sum_{n=-\infty}^{\infty}
+      \left(\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'\right)
+      e^{jn\omega_0t}\,\Delta\omega$$
       <p>
-        令 \(\omega_n=n\omega_0\)、\(\Delta\omega=\omega_0\)。
-        当 \(T\to\infty\) 时，\(\Delta\omega\to0\)，离散频率 \(\omega_n\)
-        扫过整个实轴；同时
+        当 \(T\to\infty\) 时，\(\Delta\omega\to0\)：离散频率 \(n\omega_0\)
+        变成连续频率 \(\omega\)，级数求和中的 \(\sum\Delta\omega\)
+        变成积分 \(\int d\omega\)：
       </p>
-      $$T c_n=\int_{-T/2}^{T/2}f_T(t)e^{-j\omega_nt}\,dt
-      \longrightarrow F(\omega_n)$$
-      <p>
-        求和于是变成积分。把极限记为 \(F(\omega)\)，得到
-        <strong>连续傅里叶变换</strong>（continuous Fourier transform）：
-      </p>
+      $$\text{离散频率 }n\omega_0
+      \xrightarrow{\Delta\omega\to0}
+      \text{连续频率 }\omega$$
+      $$\sum_{n=-\infty}^{\infty}(\cdots)\,\Delta\omega
+      \longrightarrow\int_{-\infty}^{\infty}(\cdots)\,d\omega$$
+      <p>于是</p>
+      $$f(t)=\frac1{2\pi}\int_{-\infty}^{\infty}
+      \left(\int_{-\infty}^{\infty}f(t')e^{-j\omega t'}\,dt'\right)
+      e^{j\omega t}\,d\omega$$
+      <p>把括号内的积分记为 \(F(\omega)\)，得到<strong>傅里叶变换</strong>：</p>
       $$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$$
-      <p>同一个极限也给出<strong>傅里叶逆变换</strong>：</p>
-      $$f(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}
+      <p>代回上式，得到<strong>傅里叶逆变换</strong>：</p>
+      $$f(t)=\frac1{2\pi}\int_{-\infty}^{\infty}
       F(\omega)e^{j\omega t}\,d\omega$$
+      <p>
+        若改用线性频率 \(\mu\)（单位 Hz），由 \(\omega=2\pi\mu\)、
+        \(d\omega=2\pi\,d\mu\)，得到
+      </p>
+      $$F(\mu)=\int_{-\infty}^{\infty}f(t)e^{-j2\pi\mu t}\,dt$$
+      $$f(t)=\int_{-\infty}^{\infty}F(\mu)e^{j2\pi\mu t}\,d\mu$$
+      <p>
+        这里 \(F(\mu)=F(2\pi\mu)\)，只是同一频谱用不同频率单位表示：
+        角频率 \(\omega\) 的单位是 rad/s，线性频率 \(\mu\) 的单位是 Hz。
+      </p>
       <p>
         本章主要使用正变换；逆变换的严格证明和 \(\delta\) 函数留到第六章。
         若 \(\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty\) 且 \(f\) 分段光滑，
@@ -414,7 +433,7 @@
       <p>
         \(F(\omega)\) 是复值函数，\(|F(\omega)|\) 称为<strong>幅度谱密度</strong>
         （magnitude spectrum density），\(\angle F(\omega)\) 称为
-        <strong>相位谱</strong>。这里的 \(\omega\) 是角频率，单位是 rad/s。
+        <strong>相位谱</strong>。
       </p>
 
       <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
