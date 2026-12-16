@@ -49,7 +49,8 @@
       <a href="#complex-series">5.1 复指数形式的傅里叶级数</a>
       <a href="#ctft">5.2 从级数到变换</a>
       <a href="#pulse">5.3 矩形脉冲与 sinc</a>
-      <a href="#properties">5.4 傅里叶变换的性质</a>
+      <a href="#periodic-pulse">5.4 周期性矩形脉冲</a>
+      <a href="#properties">5.5 傅里叶变换的性质</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -539,49 +540,10 @@
         <strong>相位谱</strong>。
       </p>
       <p>
-        用周期矩形脉冲串可以直观看到 \(T\to\infty\) 的极限。取宽度为 \(\tau\) 的脉冲，
-        以周期 \(T\) 重复；把它代入 5.1 的复系数公式，谱线高度满足
-        \(T c_n=F(n\omega_0)\)，其中 \(F(\omega)\) 是单脉冲的连续频谱（下一节记为 \(P_\tau(\omega)\)）。
-        固定 \(\tau\) 并增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，
-        离散谱线逐渐密集成连续包络：
+        下面先用矩形脉冲算出傅里叶变换的具体例子，
+        再在 5.4 回到周期脉冲串，用实际谱线直观看到
+        \(T\to\infty\) 时离散谱线如何密集成连续频谱。
       </p>
-
-      <div class="demo-card" id="ctft-demo">
-        <div class="demo-head">
-          <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
-          <div class="demo-head-actions">
-            <button class="btn-mini ctft-reset" type="button">重置</button>
-          </div>
-        </div>
-        <div class="demo-controls">
-          <label class="ctrl-row">
-            <span>周期 T</span>
-            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
-            <output data-out="period">8.0</output>
-          </label>
-          <label class="ctrl-row">
-            <span>脉宽 τ</span>
-            <input type="range" min="0.5" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
-            <output data-out="tau">1.0</output>
-          </label>
-        </div>
-        <canvas id="ctft-canvas" role="img"
-          aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
-        <div class="demo-stats">
-          <div class="stats-row">
-            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
-            <div><span>脉宽 $\tau$</span><b data-stat="tau">—</b></div>
-            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
-            <div><span>第一零点 $2\pi/\tau$</span><b data-stat="zero">—</b></div>
-          </div>
-        </div>
-        <p class="demo-note">
-          图中竖线是 \(T c_n\)，曲线是单脉冲频谱 \(P_\tau(\omega)\)（下一节推导）。
-          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
-          减小 \(\tau\)，主瓣变宽。
-          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
-        </p>
-      </div>
 
       <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
       <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
@@ -613,16 +575,8 @@
       </p>
 
       <p>
-        把 \(p_\tau(t)\) 以周期 \(T\) 重复，就得到周期脉冲串。
-        它的复系数满足
-      </p>
-      $$c_n=\frac1T P_\tau(n\omega_0)
-      \quad\Longrightarrow\quad
-      T c_n=P_\tau(n\omega_0)$$
-      <p>
-        也就是说，谱线高度 \(T c_n\) 正好落在单脉冲频谱的包络上，
-        这正是 5.2 演示中改变 \(T\) 时观察到的现象。
-        下面直接看单个矩形脉冲本身的 sinc 频谱：
+        下面直接观察单个矩形脉冲的 sinc 频谱，
+        拖动 \(\tau\) 体会上述尺度倒数关系：
       </p>
 
       <div class="demo-card" id="sinc-demo">
@@ -662,8 +616,82 @@
         </p>
       </div>
 
-      <!-- ── 5.4 性质 ──────────────────────── -->
-      <h2 id="properties">5.4 傅里叶变换的性质</h2>
+      <!-- ── 5.4 周期性矩形脉冲 ─────────────── -->
+      <h2 id="periodic-pulse">5.4 周期性矩形脉冲</h2>
+      <p>
+        把 5.3 的矩形脉冲 \(p_\tau(t)\) 以周期 \(T\) 重复
+        （要求 \(\tau\lt T\)，各脉冲互不重叠），就得到周期矩形脉冲串：
+      </p>
+      $$x_T(t)=\sum_{k=-\infty}^{\infty}p_\tau(t-kT)$$
+      <p>
+        把它代入 5.1 的复系数公式。取 \([-T/2,T/2]\) 为一个周期，
+        其中只含一个完整脉冲，因此
+      </p>
+      $$\begin{aligned}
+      c_n&=\frac1T\int_{-T/2}^{T/2}x_T(t)e^{-jn\omega_0t}\,dt\\
+      &=\frac1T\int_{-\tau/2}^{\tau/2}e^{-jn\omega_0t}\,dt\\
+      &=\frac1T P_\tau(n\omega_0)
+      \end{aligned}$$
+      <p>
+        其中 \(\omega_0=2\pi/T\)，最后一步正是 5.3 中 \(P_\tau(\omega)\)
+        的定义在 \(\omega=n\omega_0\) 处的取值。整理得
+      </p>
+      $$Tc_n=P_\tau(n\omega_0)
+      =\tau\,\operatorname{sinc}\left(\frac{n\omega_0\tau}{2}\right)$$
+      <p>
+        也就是说，周期脉冲串的离散谱线 \(Tc_n\) 正好落在单脉冲连续频谱
+        \(P_\tau(\omega)\) 这个包络上：包络形状只由脉宽 \(\tau\) 决定，
+        周期 \(T\) 只决定采样位置 \(\omega=n\omega_0\) 的疏密。
+      </p>
+
+      <div class="demo-card" id="ctft-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini ctft-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>周期 T</span>
+            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
+            <output data-out="period">8.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>脉宽 τ</span>
+            <input type="range" min="0.5" max="3" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
+            <output data-out="tau">1.0</output>
+          </label>
+        </div>
+        <canvas id="ctft-canvas" role="img"
+          aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
+            <div><span>脉宽 $\tau$</span><b data-stat="tau">—</b></div>
+            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>第一零点 $2\pi/\tau$</span><b data-stat="zero">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          图中竖线是 \(T c_n\)，曲线是 5.3 推导的单脉冲频谱
+          \(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)。
+          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
+          减小 \(\tau\)，主瓣变宽。
+          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
+        </p>
+      </div>
+
+      <p>
+        固定 \(\tau\) 观察演示：改变 \(T\) 只改变采样间隔 \(\omega_0=2\pi/T\)，
+        竖线始终落在同一包络上，且 \(T\) 越大谱线越密。
+        当 \(T\to\infty\) 时，\(\omega_0\to0\)，谱线间隔趋于零，
+        归一化高度 \(Tc_n\) 趋于连续频谱 \(P_\tau(\omega)\)，
+        这正是 5.2 中让周期趋于无穷、把级数变成傅里叶变换的具体例子。
+      </p>
+
+      <!-- ── 5.5 性质 ──────────────────────── -->
+      <h2 id="properties">5.5 傅里叶变换的性质</h2>
       <p>
         以下性质都可以由定义直接验证。它们也是后面 DFT、FFT 的基础。
       </p>
