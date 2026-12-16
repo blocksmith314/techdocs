@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>第五章 · 连续傅里叶变换 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="先把实傅里叶级数改写成复指数形式并求复系数，再让周期趋于无穷，把离散谱线变成连续频谱；推导连续傅里叶变换与矩形脉冲的 sinc 频谱，并介绍时移、频移、尺度与 Parseval 性质。">
+<meta name="description" content="先把实傅里叶级数改写成复指数形式并求复系数，再让周期趋于无穷，把离散谱线变成连续频谱；推导连续傅里叶变换、矩形脉冲的 sinc 频谱与周期脉冲串的离散谱线，并介绍时移、频移、尺度与 Parseval 性质。">
 <script>
   (function () {
     try {
@@ -68,14 +68,15 @@
       <p class="lead">
         这一章先把第三章的实傅里叶级数改写成复指数形式，用正交性求出复系数；
         再让周期 \(T\to\infty\)，把离散谱线变成连续频谱，得到傅里叶变换
-        \(F(\omega)=\int f(t)e^{-j\omega t}\,dt\)，
-        最后用矩形脉冲的 sinc 频谱理解时域与频域的尺度关系。
+        \(F(\omega)=\int f(t)e^{-j\omega t}\,dt\)；
+        然后用矩形脉冲的 sinc 频谱理解时域与频域的尺度关系，
+        并通过周期脉冲串体会离散谱线是单脉冲频谱的等间隔采样。
       </p>
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
           <li>复指数级数用正交性求系数；让周期趋于无穷，傅里叶级数变成傅里叶变换：\(F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt\)。</li>
-          <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；时域越宽，频域越窄。</li>
+          <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；周期重复后，归一化谱线 \(Tc_n=P_\tau(n\omega_0)\) 是单脉冲频谱的等间隔采样，周期越大谱线越密。</li>
           <li>实信号满足 \(F(-\omega)=\overline{F(\omega)}\)；Parseval 等式把时域能量与频域能量联系起来。</li>
         </ul>
       </div>
@@ -111,7 +112,7 @@
           复内积定义为
           \(\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt\)。
           对第二个函数取共轭，可以保证模长平方
-          \(\|f\|^2=\langle f,f\rangle=\int_0^T|f(t)|^2\,dt\ge0\) 是正实数。
+          \(\|f\|^2=\langle f,f\rangle=\int_0^T|f(t)|^2\,dt\ge0\) 是非负实数（仅当 \(f\equiv0\) 时为 0）。
         </p>
         <p>取 \(f(t)=e^{jn\omega_0t}\)、\(g(t)=e^{jm\omega_0t}\)，则</p>
         $$\begin{aligned}
@@ -315,7 +316,7 @@
         \(c_n=\dfrac{a_n-jb_n}{2}=-\dfrac{2j}{n\pi}\)。
       </p>
       <p>负频率系数是 $c_{-n}=+\dfrac{2j}{n\pi}=\overline{c_n}$。幅度和相位分别为</p>
-      $$|c_n|=\frac{2}{n\pi}\quad(n\ \text{为奇数})$$
+      $$|c_n|=\frac{2}{|n|\pi}\quad(n\ \text{为奇数})$$
       $$\angle c_n=\begin{cases}
       -90^\circ,&n>0,\\
       +90^\circ,&n<0.
@@ -368,8 +369,8 @@
       \left(\sin t+\frac13\sin 3t+\frac15\sin 5t+\cdots\right)$$
       <p>
         所以正、负频率不是两个新的物理频率：它们只是同一条实正弦谱线
-        在复指数形式下的两项，每项模长为 \(\dfrac{2}{n\pi}\)，合并后为
-        \(\dfrac{4}{n\pi}\)。
+        在复指数形式下的两项，每项模长为 \(\dfrac{2}{|n|\pi}\)；
+        对 \(n>0\) 合并后的振幅为 \(\dfrac{4}{n\pi}\)。
       </p>
       <p>下面的演示画出标准方波的双边复频谱：上方是幅度，下方是相位。</p>
 
@@ -402,14 +403,16 @@
           </div>
           <div class="stats-row cols-2">
             <div><span>时域平均功率</span><b data-stat="powerTime">1.000</b></div>
-            <div><span>前 $N$ 项能量 $\sum|c_n|^2$</span><b data-stat="powerFreq">—</b></div>
+            <div><span>谐波功率和 $\sum|c_n|^2$</span><b data-stat="powerFreq">—</b></div>
           </div>
         </div>
         <p class="demo-note">
           拖动 N 改变显示的谐波范围。正频率和负频率的幅度相同、相位相反，
           所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
-          方波时域平均功率为 1；随着 N 增大，前 N 项能量之和逐渐逼近 1，
+          方波时域平均功率为 1；随 N 从 1 调到 9，功率和 $\sum|c_n|^2$
+          从约 0.811 升到约 0.960，继续增加谐波会逐渐逼近 1，
           这就是 5.1.6 将要证明的 Parseval 恒等式。
+          试一试：把 N 从 1 拖到 9，观察右侧功率和如何从 0.811 增大到 0.960。
         </p>
       </div>
 
@@ -869,7 +872,8 @@
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用 numpy 核对复指数正交性、标准方波的复系数，以及矩形脉冲的连续频谱。
+        用 numpy 核对复指数正交性、方波复系数与功率和（Parseval）、
+        矩形脉冲的连续频谱，以及周期脉冲串的 \(Tc_n=P_\tau(n\omega_0)\)。
         修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
@@ -1002,37 +1006,35 @@
     const runner = document.getElementById("py-runner");
     if (runner) {
       initPyRunner(runner, `import numpy as np
-
-# 复指数正交性与方波复系数
 T = 2 * np.pi
 t = np.linspace(0, T, 200001)
-
-def trapz(y, x):
-    return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
-
-def inner(n, m):
-    return trapz(np.exp(1j * (n - m) * t), t)
-
-print(f"<e^(jt), e^(jt)> = {inner(1, 1).real:.4f}，理论 {T:.4f}")
-print(f"<e^(jt), e^(j2t)> = {abs(inner(1, 2)):.2e}，理论 0")
-
+def trapz(y, x): return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+# 复指数正交性与方波复系数
+print(f"<e^(jt), e^(jt)> = {trapz(np.exp(0j * t), t).real:.4f}，理论 {T:.4f}")
+print(f"<e^(jt), e^(j2t)> = {abs(trapz(np.exp(-1j * t), t)):.2e}，理论 0")
 sq = np.where((t % T) < np.pi, 1.0, -1.0)
-def c(n):
-    return trapz(sq * np.exp(-1j * n * t), t) / T
+def c(n): return trapz(sq * np.exp(-1j * n * t), t) / T
 for n in (1, 3):
     print(f"c_{n} = {c(n):.4f}，c_-{n} = {c(-n):.4f}")
+print(f"功率和 |n|<=9 奇 = {sum(abs(c(n))**2 for n in range(-9, 10, 2)):.4f}，理论 1")
 
 # 矩形脉冲的连续频谱
-def rect(x, tau):
-    return np.where(np.abs(x) < tau / 2, 1.0, 0.0)
-def ctft(f, x, w):
-    return trapz(f * np.exp(-1j * w * x), x)
+def rect(x, tau): return np.where(np.abs(x) < tau / 2, 1.0, 0.0)
+def ctft(f, x, w): return trapz(f * np.exp(-1j * w * x), x)
 x = -20 + (np.arange(400000) + 0.5) * (40 / 400000)
 for tau in (1.0, 2.0):
     w0 = 2 * np.pi / tau
     F0 = ctft(rect(x, tau), x, 0).real
     Fz = abs(ctft(rect(x, tau), x, w0))
-    print(f"τ={tau}: F(0)={F0:.4f}, |F(2π/τ)|={Fz:.2e}")`);
+    print(f"τ={tau}: F(0)={F0:.4f}, |F(2π/τ)|={Fz:.2e}")
+
+# 周期脉冲串：T c_n = Pτ(nω0)
+Tp, tau, xp = 8.0, 1.0, np.linspace(-4, 4, 80001)
+w0 = 2 * np.pi / Tp
+for n in (1, 2, 3):
+    cn = trapz(rect(xp, tau) * np.exp(-1j * n * w0 * xp), xp) / Tp
+    Pn = tau * np.sinc(n * w0 * tau / (2 * np.pi))  # np.sinc(x)=sin(πx)/(πx)
+    print(f"n={n}: T c_n={Tp * cn.real:.4f}, Pτ(nω0)={Pn:.4f}")`);
     }
 
     // 侧边目录高亮
