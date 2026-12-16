@@ -648,6 +648,7 @@
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 周期脉冲串的谱线</span>
           <div class="demo-head-actions">
+            <button class="btn-mini ctft-envelope-toggle" type="button" aria-pressed="true">隐藏包络</button>
             <button class="btn-mini ctft-reset" type="button">重置</button>
           </div>
         </div>
@@ -665,6 +666,10 @@
         </div>
         <canvas id="ctft-canvas" role="img"
           aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line ctft-stem" aria-hidden="true"></i>谱线 \(Tc_n\)</span>
+          <span data-legend="envelope"><i class="legend-line ctft-envelope" aria-hidden="true"></i>包络 \(P_\tau(\omega)\)</span>
+        </div>
         <div class="demo-stats">
           <div class="stats-row">
             <div><span>周期 $T$</span><b data-stat="period">—</b></div>
@@ -674,11 +679,11 @@
           </div>
         </div>
         <p class="demo-note">
-          图中竖线是 \(T c_n\)，曲线是 5.3 推导的单脉冲频谱
+          图中竖线是 \(T c_n\)，绿色曲线是 5.3 推导的单脉冲频谱包络
           \(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)。
           增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
           减小 \(\tau\)，主瓣变宽。
-          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5。
+          试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5；也可以点「隐藏包络」只看离散谱线，再点「显示包络」对照包络。
         </p>
       </div>
 
@@ -689,6 +694,58 @@
         归一化高度 \(Tc_n\) 趋于连续频谱 \(P_\tau(\omega)\)，
         这正是 5.2 中让周期趋于无穷、把级数变成傅里叶变换的具体例子。
       </p>
+
+      <div class="callout">
+        <strong>小结 · 单个矩形脉冲与周期矩形脉冲串的频谱对比：</strong>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>对比项</th>
+                <th>单个矩形脉冲 \(p_\tau(t)\)</th>
+                <th>周期矩形脉冲串 \(x_T(t)\)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>时域</td>
+                <td>非周期，只在 \(|t|\lt\tau/2\) 内为 1；能量有限，等于 \(\tau\)</td>
+                <td>以周期 \(T\) 重复（\(\tau\lt T\)）；能量无穷，平均功率有限，等于 \(\tau/T\)</td>
+              </tr>
+              <tr>
+                <td>工具</td>
+                <td>连续傅里叶变换（CTFT）</td>
+                <td>傅里叶级数（复系数 \(c_n\)）</td>
+              </tr>
+              <tr>
+                <td>谱型</td>
+                <td><strong>连续谱</strong></td>
+                <td><strong>离散线谱</strong>，落在包络 \(P_\tau(\omega)\) 上，只在 \(\omega=n\omega_0\) 处有值，\(\omega_0=2\pi/T\)</td>
+              </tr>
+              <tr>
+                <td>公式</td>
+                <td>\(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)</td>
+                <td>\(c_n=\dfrac1T P_\tau(n\omega_0)=\dfrac{\tau}{T}\operatorname{sinc}\!\left(\dfrac{n\pi\tau}{T}\right)\)</td>
+              </tr>
+              <tr>
+                <td>读数</td>
+                <td>峰值 \(P_\tau(0)=\tau\)；第一零点 \(\omega=\pm2\pi/\tau\)</td>
+                <td>直流 \(c_0=\tau/T\)；谱线间隔 \(\omega_0=2\pi/T\)</td>
+              </tr>
+              <tr>
+                <td>含义</td>
+                <td>幅度谱密度（每单位角频率）</td>
+                <td>各次谐波的复振幅</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>联系</strong>：\(Tc_n=P_\tau(n\omega_0)\)，离散谱线是单脉冲连续频谱的等间隔采样。
+          脉宽 \(\tau\) 决定 sinc 包络，周期 \(T\) 只决定采样疏密；\(T\to\infty\) 时 \(\omega_0\to0\)，
+          离散谱线趋于连续频谱，回到 5.2 的傅里叶变换定义。
+        </p>
+      </div>
 
       <!-- ── 5.5 性质 ──────────────────────── -->
       <h2 id="properties">5.5 傅里叶变换的性质</h2>

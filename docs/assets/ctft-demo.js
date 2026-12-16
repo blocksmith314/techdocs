@@ -39,6 +39,8 @@ export function initCtftDemo(root) {
   const periodOut = root.querySelector("[data-out='period']");
   const tauOut = root.querySelector("[data-out='tau']");
   const resetBtn = root.querySelector(".ctft-reset");
+  const envToggle = root.querySelector(".ctft-envelope-toggle");
+  const envLegend = root.querySelector("[data-legend='envelope']");
   const stPeriod = root.querySelector("[data-stat='period']");
   const stTau = root.querySelector("[data-stat='tau']");
   const stW0 = root.querySelector("[data-stat='w0']");
@@ -49,6 +51,7 @@ export function initCtftDemo(root) {
   const Y_MAX = 3.3;
   const DEFAULTS = { period: 8, tau: 1 };
   let geom = null;
+  let showEnvelope = true;
 
   function palette() {
     return PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
@@ -67,6 +70,14 @@ export function initCtftDemo(root) {
 
   function fmt(v) {
     return Math.abs(v) < 0.0005 ? "0.000" : v.toFixed(3);
+  }
+
+  function syncEnvelopeToggle() {
+    if (envToggle) {
+      envToggle.textContent = showEnvelope ? "隐藏包络" : "显示包络";
+      envToggle.setAttribute("aria-pressed", String(showEnvelope));
+    }
+    if (envLegend) envLegend.hidden = !showEnvelope;
   }
 
   function updateStats() {
@@ -217,7 +228,7 @@ export function initCtftDemo(root) {
     ctx.fillStyle = p.muted;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("频域：T c_n 与包络 Pτ(ω)", x0, freq.top - 2);
+    ctx.fillText(showEnvelope ? "频域：T c_n 与包络 Pτ(ω)" : "频域：T c_n", x0, freq.top - 2);
 
     // 网格与刻度
     ctx.save();
@@ -253,20 +264,6 @@ export function initCtftDemo(root) {
     ctx.font = "600 12px ui-monospace, Menlo, monospace";
     ctx.fillText("ω", x1 - 2, y0 - 12);
 
-    // 包络 Pτ(ω)
-    ctx.strokeStyle = p.envelope;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const N = 700;
-    for (let i = 0; i <= N; i++) {
-      const w = -W_MAX + (i / N) * 2 * W_MAX;
-      const x = wx(w);
-      const y = wy(envelope(w, tau));
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
     // 离散谱线 T c_n
     const nMin = Math.ceil(-W_MAX / w0);
     const nMax = Math.floor(W_MAX / w0);
@@ -283,9 +280,28 @@ export function initCtftDemo(root) {
       ctx.fill();
     }
 
+    // 包络 Pτ(ω)：画在谱线之上，避免被密集的竖线和圆点遮挡
+    if (showEnvelope) {
+      ctx.save();
+      ctx.strokeStyle = p.envelope;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      const N = 700;
+      for (let i = 0; i <= N; i++) {
+        const w = -W_MAX + (i / N) * 2 * W_MAX;
+        const x = wx(w);
+        const y = wy(envelope(w, tau));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 图例标注：固定在右上角，避免谱线密集时重叠
-    label("Pτ(ω)", x1 - 84, freq.top + 22, p.envelope, "left");
-    label("T c_n", x1 - 84, freq.top + 44, p.stem, "left");
+    if (showEnvelope) label("Pτ(ω)", x1 - 84, freq.top + 22, p.envelope, "left");
+    label("T c_n", x1 - 84, freq.top + (showEnvelope ? 44 : 22), p.stem, "left");
   }
 
   function draw() {
@@ -309,12 +325,22 @@ export function initCtftDemo(root) {
   function reset() {
     periodEl.value = String(DEFAULTS.period);
     tauEl.value = String(DEFAULTS.tau);
+    showEnvelope = true;
+    syncEnvelopeToggle();
     updateStats();
     draw();
   }
 
   if (resetBtn) resetBtn.addEventListener("click", reset);
+  if (envToggle) {
+    envToggle.addEventListener("click", () => {
+      showEnvelope = !showEnvelope;
+      syncEnvelopeToggle();
+      draw();
+    });
+  }
 
+  syncEnvelopeToggle();
   updateStats();
   window.addEventListener("theme-change", draw);
   new ResizeObserver(resize).observe(canvas);
@@ -325,6 +351,12 @@ export function initCtftDemo(root) {
     tau: () => values().tau,
     w0: () => values().w0,
     zero: () => TAU / values().tau,
+    showEnvelope: () => showEnvelope,
+    setEnvelope: (visible) => {
+      showEnvelope = !!visible;
+      syncEnvelopeToggle();
+      draw();
+    },
     reset,
     set: (period, tau) => {
       periodEl.value = String(period);

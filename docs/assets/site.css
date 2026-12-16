@@ -830,6 +830,8 @@ html[data-theme="light"] .next-chapter {
 .legend-line.euler3d-sin { border-top-color: var(--ok); }
 .legend-line.sinc-pulse { border-top-color: var(--accent); }
 .legend-line.sinc-spectrum { border-top-color: var(--accent2); }
+.legend-line.ctft-stem { border-top-color: var(--accent2); }
+.legend-line.ctft-envelope { border-top-color: var(--ok); }
 .legend-line.shift-orig { border-top-style: dashed; border-top-color: var(--muted); }
 .legend-line.shift-shift { border-top-color: var(--accent); }
 .legend-line.shift-phase { border-top-color: var(--accent2); }
