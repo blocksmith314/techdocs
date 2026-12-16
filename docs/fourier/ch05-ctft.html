@@ -67,17 +67,17 @@
       <h1>连续傅里叶变换</h1>
       <p class="lead">
         这一章先把第三章的实傅里叶级数改写成复指数形式，用正交性求出复系数；
-        再让周期 \(T\to\infty\)，把离散谱线变成连续频谱，得到傅里叶变换
-        \(F(\omega)=\int f(t)e^{-j\omega t}\,dt\)；
+        再让周期 $T\to\infty$，把离散谱线变成连续频谱，得到傅里叶变换
+        $F(\omega)=\int f(t)e^{-j\omega t}\,dt$；
         然后用矩形脉冲的 sinc 频谱理解时域与频域的尺度关系，
         并通过周期脉冲串体会离散谱线是单脉冲频谱的等间隔采样。
       </p>
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
-          <li>复指数级数用正交性求系数；让周期趋于无穷，傅里叶级数变成傅里叶变换：\(F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt\)。</li>
-          <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；周期重复后，归一化谱线 \(Tc_n=P_\tau(n\omega_0)\) 是单脉冲频谱的等间隔采样，周期越大谱线越密。</li>
-          <li>实信号满足 \(F(-\omega)=\overline{F(\omega)}\)；Parseval 等式把时域能量与频域能量联系起来。</li>
+          <li>复指数级数用正交性求系数；让周期趋于无穷，傅里叶级数变成傅里叶变换：$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$。</li>
+          <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；周期重复后，归一化谱线 $Tc_n=P_\tau(n\omega_0)$ 是单脉冲频谱的等间隔采样，周期越大谱线越密。</li>
+          <li>实信号满足 $F(-\omega)=\overline{F(\omega)}$；Parseval 等式把时域能量与频域能量联系起来。</li>
         </ul>
       </div>
 
@@ -86,48 +86,41 @@
 
       <h3>5.1.1 复内积与正交性</h3>
       <p>
-        第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质，
-        只是内积要对第二个函数取共轭：
+        第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质：
+        定义复内积
+        $\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt$，
+        对 $f(t)=e^{jn\omega_0t}$、$g(t)=e^{jm\omega_0t}$
+        （$\omega_0=2\pi/T$），有
       </p>
-      $$\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt$$
-      <p>
-        取 $f(t)=e^{jn\omega_0t}$、$g(t)=e^{jm\omega_0t}$，其中
-        $\omega_0=2\pi/T$：
-      </p>
-      $$\begin{aligned}
-      \langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
-      &=\int_0^T e^{j(n-m)\omega_0t}\,dt\\
-      &=\begin{cases}
+      $$\langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
+      =\begin{cases}
       T,&n=m,\\
       0,&n\ne m.
-      \end{cases}
-      \end{aligned}$$
+      \end{cases}$$
       <p>
-        当 $n=m$ 时被积函数是 1，积分为 $T$；当 $n\ne m$ 时，
-        $e^{j(n-m)\omega_0t}$ 在一个完整周期上的积分为 0。
+        积分区间也可以取任意长度为 $T$ 的完整周期，例如 $[-T/2,T/2]$；
+        后面的 5.2 与 5.4 就会使用居中区间。证明如下：
       </p>
       <div class="proof-block">
         <h4>证明：复指数系的正交性</h4>
         <p>
-          复内积定义为
-          \(\langle f,g\rangle=\int_0^T f(t)\overline{g(t)}\,dt\)。
-          对第二个函数取共轭，可以保证模长平方
-          \(\|f\|^2=\langle f,f\rangle=\int_0^T|f(t)|^2\,dt\ge0\) 是非负实数（仅当 \(f\equiv0\) 时为 0）。
+          内积中对第二个函数取共轭，可以保证模长平方
+          $\|f\|^2=\langle f,f\rangle=\int_0^T|f(t)|^2\,dt\ge0$ 是非负实数（仅当 $f\equiv0$ 时为 0）。
         </p>
-        <p>取 \(f(t)=e^{jn\omega_0t}\)、\(g(t)=e^{jm\omega_0t}\)，则</p>
+        <p>取 $f(t)=e^{jn\omega_0t}$、$g(t)=e^{jm\omega_0t}$，则</p>
         $$\begin{aligned}
         \langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
         &=\int_0^T e^{jn\omega_0t}e^{-jm\omega_0t}\,dt\\
         &=\int_0^T e^{j(n-m)\omega_0t}\,dt
         \end{aligned}$$
-        <p>令 \(k=n-m\)，则 \(k\) 是整数。</p>
+        <p>令 $k=n-m$，则 $k$ 是整数。</p>
         <p>
-          当 \(k=0\) 时，被积函数为 \(1\)，所以
+          当 $k=0$ 时，被积函数为 $1$，所以
         </p>
         $$\int_0^T 1\,dt=T$$
         <p>
-          当 \(k\ne0\) 时，令 \(\alpha=k\omega_0\ne0\)，利用
-          \(\int e^{j\alpha t}\,dt=\dfrac{e^{j\alpha t}}{j\alpha}\)：
+          当 $k\ne0$ 时，令 $\alpha=k\omega_0\ne0$，利用
+          $\int e^{j\alpha t}\,dt=\dfrac{e^{j\alpha t}}{j\alpha}$：
         </p>
         $$\begin{aligned}
         \int_0^T e^{jk\omega_0t}\,dt
@@ -135,9 +128,9 @@
         &=\frac{e^{jk\omega_0T}-1}{jk\omega_0}
         \end{aligned}$$
         <p>
-          由 \(\omega_0=\dfrac{2\pi}{T}\) 得
-          \(k\omega_0T=2\pi k\)，而 \(k\) 为整数时 \(e^{j2\pi k}=1\)，
-          所以分子 \(e^{j2\pi k}-1=0\)，积分为 \(0\)。
+          由 $\omega_0=\dfrac{2\pi}{T}$ 得
+          $k\omega_0T=2\pi k$，而 $k$ 为整数时 $e^{j2\pi k}=1$，
+          所以分子 $e^{j2\pi k}-1=0$，积分为 $0$。
         </p>
         <p>合起来得到</p>
         $$\langle e^{jn\omega_0t},e^{jm\omega_0t}\rangle
@@ -148,10 +141,10 @@
       </div>
 
       <h3>5.1.2 复指数级数</h3>
-      <p>第三章把周期为 \(T\) 的信号写成实傅里叶级数：</p>
+      <p>第三章把周期为 $T$ 的信号写成实傅里叶级数：</p>
       $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}
       (a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
-      <p>其中 \(a_n,b_n\) 对应 \(n\ge1\)，实系数为</p>
+      <p>其中 $a_n,b_n$ 对应 $n\ge1$，实系数为</p>
       $$\begin{aligned}
       a_0&=\frac{2}{T}\int_0^T f(t)\,dt\\
       a_n&=\frac{2}{T}\int_0^T f(t)\cos(n\omega_0t)\,dt\\
@@ -175,7 +168,7 @@
       &=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}
       \end{aligned}$$
       <p>
-        当 \(n\le-1\) 时，\(-n\ge1\)，所以 \(a_{-n},b_{-n}\)
+        当 $n\le-1$ 时，$-n\ge1$，所以 $a_{-n},b_{-n}$
         就是对应的正下标实系数。于是
       </p>
       $$c_n=\begin{cases}
@@ -186,12 +179,12 @@
 
       <h3>5.1.3 复傅里叶系数</h3>
       <p>
-        利用 5.1.2 的系数定义，可以把 \(c_n\) 直接写成积分。
-        当 \(n=0\) 时，
+        利用 5.1.2 的系数定义，可以把 $c_n$ 直接写成积分。
+        当 $n=0$ 时，
       </p>
       $$c_0=\frac{a_0}{2}
       =\frac{1}{T}\int_0^T f(t)\,dt$$
-      <p>当 \(n\ge1\) 时，</p>
+      <p>当 $n\ge1$ 时，</p>
       $$\begin{aligned}
       c_n&=\frac{a_n-jb_n}{2}\\
       &=\frac{1}{T}\int_0^T f(t)
@@ -199,8 +192,8 @@
       &=\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt
       \end{aligned}$$
       <p>
-        由 5.1.1 的正交性，同一积分公式对任意整数 \(n\) 成立。
-        对实信号 \(f(t)\)，取共轭可得
+        由 5.1.1 的正交性，同一积分公式对任意整数 $n$ 成立。
+        对实信号 $f(t)$，取共轭可得
       </p>
       $$\begin{aligned}
       c_{-n}&=\frac{1}{T}\int_0^T f(t)e^{jn\omega_0t}\,dt\\
@@ -208,33 +201,33 @@
       =\overline{c_n}
       \end{aligned}$$
       <p>
-        所以 \(|c_{-n}|=|c_n|\)、相位相反：双边幅度谱关于 \(n=0\) 对称。
+        所以 $|c_{-n}|=|c_n|$、相位相反：双边幅度谱关于 $n=0$ 对称。
         这个性质称为共轭对称（conjugate symmetry）。
-        一个实正弦的振幅因此被平均分到 \(\pm n\) 两条谱线上。
+        一个实正弦的振幅因此被平均分到 $\pm n$ 两条谱线上。
       </p>
-      <p>对实信号，取 \(n>0\)，把正、负频率两项配成一对：</p>
+      <p>对实信号，取 $n>0$，把正、负频率两项配成一对：</p>
       $$\begin{aligned}
       c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}
       &=c_ne^{jn\omega_0t}+\overline{c_ne^{jn\omega_0t}}\\
       &=2\operatorname{Re}\{c_ne^{jn\omega_0t}\}
       \end{aligned}$$
       <p>
-        若 \(c_n=|c_n|e^{j\phi_n}\)，这一对就是
-        \(2|c_n|\cos(n\omega_0t+\phi_n)\)。
-        单独看 \(c_ne^{jn\omega_0t}\) 是复数，不能表示实信号；必须与共轭的负频率项合并，
-        虚部才会抵消。因此每条复谱线的模长 \(|c_n|\) 只是对应实正弦振幅的一半。
+        若 $c_n=|c_n|e^{j\phi_n}$，这一对就是
+        $2|c_n|\cos(n\omega_0t+\phi_n)$。
+        单独看 $c_ne^{jn\omega_0t}$ 是复数，不能表示实信号；必须与共轭的负频率项合并，
+        虚部才会抵消。因此每条复谱线的模长 $|c_n|$ 只是对应实正弦振幅的一半。
       </p>
 
-      <h3>5.1.4 例：单频余弦 \(f(t)=\cos t\) 的双边谱</h3>
+      <h3>5.1.4 例：单频余弦 $f(t)=\cos t$ 的双边谱</h3>
       <p>
-        先看最简单的周期信号：\(f(t)=\cos t\)，周期 \(T=2\pi\)，基频 \(\omega_0=1\)。
+        先看最简单的周期信号：$f(t)=\cos t$，周期 $T=2\pi$，基频 $\omega_0=1$。
         用欧拉公式把它写成复指数：
       </p>
       $$\cos t=\frac{e^{jt}+e^{-jt}}{2}
       =\frac12e^{j\cdot1\cdot t}+\frac12e^{-j\cdot1\cdot t}$$
       <p>与复指数级数对比：</p>
       $$f(t)=\sum_{n=-\infty}^{\infty}c_ne^{jnt}$$
-      <p>只有 \(n=1\) 和 \(n=-1\) 两项非零：</p>
+      <p>只有 $n=1$ 和 $n=-1$ 两项非零：</p>
       $$c_1=\frac12,\qquad c_{-1}=\frac12,\qquad c_n=0\quad(n\ne\pm1)$$
       <p>也可以直接代入复系数公式验证：</p>
       $$\begin{aligned}
@@ -243,30 +236,30 @@
       \left(e^{j(1-n)t'}+e^{-j(1+n)t'}\right)dt'
       \end{aligned}$$
       <p>
-        由 5.1.1 的正交性，第一项只在 \(n=1\) 时积分为 \(2\pi\)，
-        第二项只在 \(n=-1\) 时积分为 \(2\pi\)，其余情形均为 0。因此
+        由 5.1.1 的正交性，第一项只在 $n=1$ 时积分为 $2\pi$，
+        第二项只在 $n=-1$ 时积分为 $2\pi$，其余情形均为 0。因此
       </p>
       $$c_n=\begin{cases}
       \dfrac12,&n=\pm1,\\[4pt]
       0,&n\ne\pm1
       \end{cases}$$
       <p>
-        这与 5.1.3 的共轭对称一致：\(c_{-1}=\overline{c_1}=\dfrac12\)，
-        两条谱线的模长都是 \(\dfrac12\)，相位都是 \(0\)。把这一对共轭项相加：
+        这与 5.1.3 的共轭对称一致：$c_{-1}=\overline{c_1}=\dfrac12$，
+        两条谱线的模长都是 $\dfrac12$，相位都是 $0$。把这一对共轭项相加：
       </p>
       $$c_1e^{jt}+c_{-1}e^{-jt}
       =\frac12e^{jt}+\frac12e^{-jt}
       =\cos t$$
       <p>
-        可见一个实余弦在双边谱上是 \(\pm1\) 两条等幅谱线，
-        每条谱线的模长 \(\dfrac12\) 是实余弦振幅的一半。
+        可见一个实余弦在双边谱上是 $\pm1$ 两条等幅谱线，
+        每条谱线的模长 $\dfrac12$ 是实余弦振幅的一半。
         与下一个例子的方波相比，余弦只有单一频率，系数为实数，且非零项只有两项。
       </p>
 
       <h3>5.1.5 例：标准方波的双边谱</h3>
       <p>
-        第三章的标准方波在 \(0&lt;t&lt;\pi\) 取 \(1\)、在 \(\pi&lt;t&lt;2\pi\) 取 \(-1\)，
-        周期 \(T=2\pi\)，所以 \(\omega_0=1\)：
+        第三章的标准方波在 $0&lt;t&lt;\pi$ 取 $1$、在 $\pi&lt;t&lt;2\pi$ 取 $-1$，
+        周期 $T=2\pi$，所以 $\omega_0=1$：
       </p>
       $$f(t)=\begin{cases}
       1,&0&lt;t&lt;\pi,\\
@@ -279,10 +272,10 @@
       \int_0^\pi e^{-jnt}\,dt-\int_\pi^{2\pi}e^{-jnt}\,dt
       \right]
       \end{aligned}$$
-      <p>\(n=0\) 时，两段积分正好抵消：</p>
+      <p>$n=0$ 时，两段积分正好抵消：</p>
       $$c_0=\frac{1}{2\pi}\left(\int_0^\pi 1\,dt-\int_\pi^{2\pi}1\,dt\right)=0$$
       <p>
-        当 \(n\ne0\) 时，利用 \(\int e^{-jnt}\,dt=\dfrac{j}{n}e^{-jnt}\)，
+        当 $n\ne0$ 时，利用 $\int e^{-jnt}\,dt=\dfrac{j}{n}e^{-jnt}$，
         两段积分分别为
       </p>
       $$\begin{aligned}
@@ -294,7 +287,7 @@
       &=\frac{j}{n}\left(e^{-j2n\pi}-e^{-jn\pi}\right)\\
       &=\frac{j}{n}\left(1-e^{-jn\pi}\right)
       \end{aligned}$$
-      <p>这里用了整数 \(n\) 时 \(e^{-j2n\pi}=1\)。代回上式：</p>
+      <p>这里用了整数 $n$ 时 $e^{-j2n\pi}=1$。代回上式：</p>
       $$\begin{aligned}
       c_n&=\frac{1}{2\pi}\cdot\frac{j}{n}
       \left[\left(e^{-jn\pi}-1\right)-\left(1-e^{-jn\pi}\right)\right]\\
@@ -302,18 +295,18 @@
       &=\frac{j}{n\pi}\left((-1)^n-1\right)
       \end{aligned}$$
       <p>
-        最后一步用了 \(e^{-jn\pi}=(-1)^n\)。于是 \(n\) 为偶数时
-        \((-1)^n=1\)，系数为 \(0\)；\(n\) 为奇数时 \((-1)^n=-1\)，系数为
-        \(-\dfrac{2j}{n\pi}\)：
+        最后一步用了 $e^{-jn\pi}=(-1)^n$。于是 $n$ 为偶数时
+        $(-1)^n=1$，系数为 $0$；$n$ 为奇数时 $(-1)^n=-1$，系数为
+        $-\dfrac{2j}{n\pi}$：
       </p>
       $$c_n=\begin{cases}
       -\dfrac{2j}{n\pi},& n\ \text{为奇数},\\[4pt]
       0,& n\ \text{为偶数}
       \end{cases}$$
       <p>
-        这与第三章的实系数一致：对 \(n>0\)，\(a_n=0\)、\(b_n=\dfrac{4}{n\pi}\)
-        （\(n\) 为奇数），而
-        \(c_n=\dfrac{a_n-jb_n}{2}=-\dfrac{2j}{n\pi}\)。
+        这与第三章的实系数一致：对 $n>0$，$a_n=0$、$b_n=\dfrac{4}{n\pi}$
+        （$n$ 为奇数），而
+        $c_n=\dfrac{a_n-jb_n}{2}=-\dfrac{2j}{n\pi}$。
       </p>
       <p>负频率系数是 $c_{-n}=+\dfrac{2j}{n\pi}=\overline{c_n}$。幅度和相位分别为</p>
       $$|c_n|=\frac{2}{|n|\pi}\quad(n\ \text{为奇数})$$
@@ -321,38 +314,38 @@
       -90^\circ,&n>0,\\
       +90^\circ,&n<0.
       \end{cases}$$
-      <p>列出前几项非零系数（基波 \(n=\pm1\)，三次谐波 \(n=\pm3\)）：</p>
+      <p>列出前几项非零系数（基波 $n=\pm1$，三次谐波 $n=\pm3$）：</p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>频率编号 \(n\)</th><th>复系数 \(c_n=-\dfrac{2j}{n\pi}\)</th><th>共轭关系验证</th></tr>
+            <tr><th>频率编号 $n$</th><th>复系数 $c_n=-\dfrac{2j}{n\pi}$</th><th>共轭关系验证</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td>\(n=+1\)</td>
-              <td>\(c_1=-\dfrac{2j}{\pi}\)</td>
-              <td>模长 \(\dfrac{2}{\pi}\)，辐角 \(-\dfrac{\pi}{2}\)</td>
+              <td>$n=+1$</td>
+              <td>$c_1=-\dfrac{2j}{\pi}$</td>
+              <td>模长 $\dfrac{2}{\pi}$，辐角 $-\dfrac{\pi}{2}$</td>
             </tr>
             <tr>
-              <td>\(n=-1\)</td>
-              <td>\(c_{-1}=+\dfrac{2j}{\pi}\)</td>
-              <td>等于 \(\overline{c_1}\)</td>
+              <td>$n=-1$</td>
+              <td>$c_{-1}=+\dfrac{2j}{\pi}$</td>
+              <td>等于 $\overline{c_1}$</td>
             </tr>
             <tr>
-              <td>\(n=+3\)</td>
-              <td>\(c_3=-\dfrac{2j}{3\pi}\)</td>
-              <td>模长 \(\dfrac{2}{3\pi}\)，辐角 \(-\dfrac{\pi}{2}\)</td>
+              <td>$n=+3$</td>
+              <td>$c_3=-\dfrac{2j}{3\pi}$</td>
+              <td>模长 $\dfrac{2}{3\pi}$，辐角 $-\dfrac{\pi}{2}$</td>
             </tr>
             <tr>
-              <td>\(n=-3\)</td>
-              <td>\(c_{-3}=+\dfrac{2j}{3\pi}\)</td>
-              <td>等于 \(\overline{c_3}\)</td>
+              <td>$n=-3$</td>
+              <td>$c_{-3}=+\dfrac{2j}{3\pi}$</td>
+              <td>等于 $\overline{c_3}$</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p>
-        现在把 \(n=+1\) 和 \(n=-1\) 这一对反向旋转的向量加起来，看看发生什么：
+        现在把 $n=+1$ 和 $n=-1$ 这一对反向旋转的向量加起来，看看发生什么：
       </p>
       $$\begin{aligned}
       c_1e^{jt}+c_{-1}e^{-jt}
@@ -362,15 +355,15 @@
       \end{aligned}$$
       <p>
         两项各自都是复数（旋转向量），但系数互为共轭、旋转方向相反，
-        相加后虚部完全抵消，变回实正弦 \(\dfrac{4}{\pi}\sin t\)。
-        对所有正奇数 \(n\) 成对合并，就还原出第三章的方波正弦级数：
+        相加后虚部完全抵消，变回实正弦 $\dfrac{4}{\pi}\sin t$。
+        对所有正奇数 $n$ 成对合并，就还原出第三章的方波正弦级数：
       </p>
       $$f(t)=\frac{4}{\pi}
       \left(\sin t+\frac13\sin 3t+\frac15\sin 5t+\cdots\right)$$
       <p>
         所以正、负频率不是两个新的物理频率：它们只是同一条实正弦谱线
-        在复指数形式下的两项，每项模长为 \(\dfrac{2}{|n|\pi}\)；
-        对 \(n>0\) 合并后的振幅为 \(\dfrac{4}{n\pi}\)。
+        在复指数形式下的两项，每项模长为 $\dfrac{2}{|n|\pi}$；
+        对 $n>0$ 合并后的振幅为 $\dfrac{4}{n\pi}$。
       </p>
       <p>下面的演示画出标准方波的双边复频谱：上方是幅度，下方是相位。</p>
 
@@ -418,17 +411,17 @@
 
       <h3>5.1.6 复傅里叶级数的性质</h3>
       <p>
-        设周期为 \(T\) 的信号 \(f(t)\) 的复傅里叶系数为 \(c_n\)，
-        基频为 \(\omega_0=2\pi/T\)。
+        设周期为 $T$ 的信号 $f(t)$ 的复傅里叶系数为 $c_n$，
+        基频为 $\omega_0=2\pi/T$。
       </p>
       <ul>
         <li>
-          <strong>时移</strong>：时域延迟 \(f(t-t_0)\) 的复系数为
-          \(c_ne^{-jn\omega_0t_0}\)，模长不变，只改变相位。
+          <strong>时移</strong>：时域延迟 $f(t-t_0)$ 的复系数为
+          $c_ne^{-jn\omega_0t_0}$，模长不变，只改变相位。
         </li>
         <li>
-          <strong>求导</strong>：在导数可展开的条件下，\(f'(t)\) 的复系数为
-          \(jn\omega_0c_n\)，把微分变成乘以 \(jn\omega_0\)。
+          <strong>求导</strong>：在导数可展开的条件下，$f'(t)$ 的复系数为
+          $jn\omega_0c_n$，把微分变成乘以 $jn\omega_0$。
         </li>
         <li>
           <strong>Parseval 恒等式</strong>：一个周期内的平均功率等于所有频率分量
@@ -439,7 +432,7 @@
       =\sum_{n=-\infty}^{\infty}|c_n|^2$$
       <div class="proof-block">
         <h4>证明：Parseval 恒等式</h4>
-        <p>设 \(f(t)\) 的周期为 \(T\)，复系数为 \(c_n\)，由复傅里叶级数</p>
+        <p>设 $f(t)$ 的周期为 $T$，复系数为 $c_n$，由复傅里叶级数</p>
         $$f(t)=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}$$
         <p>两边取共轭：</p>
         $$\overline{f(t)}=\sum_{n=-\infty}^{\infty}\overline{c_n}e^{-jn\omega_0t}$$
@@ -456,7 +449,7 @@
         \end{aligned}$$
         <p>
           其中第三步交换了求和与积分（对分段光滑的周期信号成立），
-          括号内的积分正是复系数 \(c_n\) 的定义。
+          括号内的积分正是复系数 $c_n$ 的定义。
         </p>
       </div>
 
@@ -468,7 +461,7 @@
       <!-- ── 5.2 从级数到变换 ───────────────── -->
       <h2 id="ctft">5.2 从级数到变换</h2>
       <p>
-        5.1 已经把周期为 \(T\) 的信号写成复指数级数：
+        5.1 已经把周期为 $T$ 的信号写成复指数级数：
       </p>
       $$\begin{aligned}
       f_T(t)&=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}\\
@@ -477,36 +470,36 @@
       <div class="definition">
         <p class="definition-title">记号说明 · 两个 t 的区别</p>
         <p>
-          第一式中的 \(t\) 是<strong>自由时间变量</strong>，表示任意时刻，
-          最终得到的是时间函数 \(f_T(t)\)。
+          第一式中的 $t$ 是<strong>自由时间变量</strong>，表示任意时刻，
+          最终得到的是时间函数 $f_T(t)$。
         </p>
         <p>
-          第二式中的 \(t'\) 是<strong>积分变量</strong>（也叫哑变量）：
-          它只在积分号内有效，在区间 \([-T/2,T/2]\) 上扫描一个周期，
-          积分完成后就消失。因此 \(c_n\) 只依赖频率编号 \(n\)，
-          是一个常复数，不含时间变量 \(t\)。
+          第二式中的 $t'$ 是<strong>积分变量</strong>（也叫哑变量）：
+          它只在积分号内有效，在区间 $[-T/2,T/2]$ 上扫描一个周期，
+          积分完成后就消失。因此 $c_n$ 只依赖频率编号 $n$，
+          是一个常复数，不含时间变量 $t$。
         </p>
         <p>
-          用 \(t'\) 而不是 \(t\)，是为了避免与第一式中的自由变量混淆；
-          习惯上把 \(c_n\) 写成
-          \(\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt\)
-          也可以，但这里的 \(t\) 只是积分号内的局部记号，与外面的 \(t\) 含义不同。
+          用 $t'$ 而不是 $t$，是为了避免与第一式中的自由变量混淆；
+          习惯上把 $c_n$ 写成
+          $\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt$
+          也可以，但这里的 $t$ 只是积分号内的局部记号，与外面的 $t$ 含义不同。
         </p>
       </div>
-      <p>把 \(c_n\) 代入级数：</p>
+      <p>把 $c_n$ 代入级数：</p>
       $$f_T(t)=\sum_{n=-\infty}^{\infty}
       \left(\frac1T\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'\right)e^{jn\omega_0t}$$
       <p>
-        由 \(\Delta\omega=\dfrac{2\pi}{T}\)，即
-        \(\dfrac1T=\dfrac{\Delta\omega}{2\pi}\)，上式写成
+        由 $\Delta\omega=\dfrac{2\pi}{T}$，即
+        $\dfrac1T=\dfrac{\Delta\omega}{2\pi}$，上式写成
       </p>
       $$f_T(t)=\frac1{2\pi}\sum_{n=-\infty}^{\infty}
       \left(\int_{-T/2}^{T/2}f_T(t')e^{-jn\omega_0t'}\,dt'\right)
       e^{jn\omega_0t}\,\Delta\omega$$
       <p>
-        当 \(T\to\infty\) 时，\(\Delta\omega\to0\)：离散频率 \(n\omega_0\)
-        变成连续频率 \(\omega\)，级数求和中的 \(\sum\Delta\omega\)
-        变成积分 \(\int d\omega\)：
+        当 $T\to\infty$ 时，$\Delta\omega\to0$：离散频率 $n\omega_0$
+        变成连续频率 $\omega$，级数求和中的 $\sum\Delta\omega$
+        变成积分 $\int d\omega$：
       </p>
       $$\text{离散频率 }n\omega_0
       \xrightarrow{\Delta\omega\to0}
@@ -517,40 +510,41 @@
       $$f(t)=\frac1{2\pi}\int_{-\infty}^{\infty}
       \left(\int_{-\infty}^{\infty}f(t')e^{-j\omega t'}\,dt'\right)
       e^{j\omega t}\,d\omega$$
-      <p>把括号内的积分记为 \(F(\omega)\)，得到<strong>傅里叶变换</strong>：</p>
+      <p>把括号内的积分记为 $F(\omega)$，得到<strong>傅里叶变换</strong>：</p>
       $$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$$
       <p>代回上式，得到<strong>傅里叶逆变换</strong>：</p>
       $$f(t)=\frac1{2\pi}\int_{-\infty}^{\infty}
       F(\omega)e^{j\omega t}\,d\omega$$
       <p>
-        若改用线性频率 \(\mu\)（单位 Hz），由 \(\omega=2\pi\mu\)、
-        \(d\omega=2\pi\,d\mu\)，得到
+        若改用线性频率 $\mu$（单位 Hz），由 $\omega=2\pi\mu$、
+        $d\omega=2\pi\,d\mu$，得到
       </p>
-      $$F(\mu)=\int_{-\infty}^{\infty}f(t)e^{-j2\pi\mu t}\,dt$$
-      $$f(t)=\int_{-\infty}^{\infty}F(\mu)e^{j2\pi\mu t}\,d\mu$$
+      $$\tilde F(\mu)=\int_{-\infty}^{\infty}f(t)e^{-j2\pi\mu t}\,dt$$
+      $$f(t)=\int_{-\infty}^{\infty}\tilde F(\mu)e^{j2\pi\mu t}\,d\mu$$
       <p>
-        这里 \(F(\mu)=F(2\pi\mu)\)，只是同一频谱用不同频率单位表示：
-        角频率 \(\omega\) 的单位是 rad/s，线性频率 \(\mu\) 的单位是 Hz。
-      </p>
-      <p>
-        本章主要使用正变换；逆变换的严格证明和 \(\delta\) 函数留到第六章。
-        若 \(\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty\) 且 \(f\) 分段光滑，
-        变换存在；更一般的情形可以用 \(\delta\) 函数处理。
+        这里 $\tilde F(\mu)=F(2\pi\mu)$，只是同一频谱用不同频率单位表示：
+        角频率 $\omega$ 的单位是 rad/s，线性频率 $\mu$ 的单位是 Hz。
+        引入 $\tilde F$ 只是为了区分两种自变量，避免同一个符号 $F$ 表示两个函数。
       </p>
       <p>
-        \(F(\omega)\) 是复值函数，\(|F(\omega)|\) 称为<strong>幅度谱密度</strong>
-        （magnitude spectrum density），\(\angle F(\omega)\) 称为
+        本章主要使用正变换；逆变换的严格证明和 $\delta$ 函数留到第六章。
+        若 $\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty$ 且 $f$ 分段光滑，
+        变换存在；更一般的情形可以用 $\delta$ 函数处理。
+      </p>
+      <p>
+        $F(\omega)$ 是复值函数，$|F(\omega)|$ 称为<strong>幅度谱密度</strong>
+        （magnitude spectrum density），$\angle F(\omega)$ 称为
         <strong>相位谱</strong>。
       </p>
       <p>
         下面先用矩形脉冲算出傅里叶变换的具体例子，
         再在 5.4 回到周期脉冲串，用实际谱线直观看到
-        \(T\to\infty\) 时离散谱线如何密集成连续频谱。
+        $T\to\infty$ 时离散谱线如何密集成连续频谱。
       </p>
 
       <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
       <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
-      <p>最常用的例子是宽度为 \(\tau\) 的矩形脉冲：</p>
+      <p>最常用的例子是宽度为 $\tau$ 的矩形脉冲：</p>
       $$p_\tau(t)=\begin{cases}
       1,&|t|\lt\tau/2,\\
       0,&|t|\gt\tau/2.
@@ -563,23 +557,23 @@
       &=\tau\,\operatorname{sinc}\left(\frac{\omega\tau}{2}\right)
       \end{aligned}$$
       <p>
-        其中 \(\operatorname{sinc}x=\dfrac{\sin x}{x}\)，并约定
-        \(\operatorname{sinc}0=1\)。零点出现在 \(\omega\tau/2=k\pi\)，即
+        其中 $\operatorname{sinc}x=\dfrac{\sin x}{x}$，并约定
+        $\operatorname{sinc}0=1$。零点出现在 $\omega\tau/2=k\pi$，即
       </p>
       $$\omega=\frac{2\pi k}{\tau},\qquad k=\pm1,\pm2,\dots$$
       <p>
-        主瓣位于 \(-\dfrac{2\pi}{\tau}\lt\omega\lt\dfrac{2\pi}{\tau}\)，
+        主瓣位于 $-\dfrac{2\pi}{\tau}\lt\omega\lt\dfrac{2\pi}{\tau}$，
         宽度为
       </p>
       $$\text{主瓣宽度}=\frac{4\pi}{\tau}$$
       <p>
-        并且 \(P_\tau(0)=\tau\)。因此脉冲越窄，频谱主瓣越宽；
+        并且 $P_\tau(0)=\tau$。因此脉冲越窄，频谱主瓣越宽；
         脉冲越宽，主瓣越窄。这是时域与频域之间的<strong>尺度倒数关系</strong>。
       </p>
 
       <p>
         下面直接观察单个矩形脉冲的 sinc 频谱，
-        拖动 \(\tau\) 体会上述尺度倒数关系：
+        拖动 $\tau$ 体会上述尺度倒数关系：
       </p>
 
       <div class="demo-card" id="sinc-demo">
@@ -599,8 +593,8 @@
         <canvas id="sinc-canvas" role="img"
           aria-label="单个矩形脉冲及其 sinc 频谱：上方是宽度为 τ 的矩形脉冲，下方是连续频谱 Pτ(ω)，标出峰值、第一零点与主瓣宽度"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
-          <span><i class="legend-line sinc-pulse" aria-hidden="true"></i>时域脉冲 \(p_\tau(t)\)</span>
-          <span><i class="legend-line sinc-spectrum" aria-hidden="true"></i>频谱 \(P_\tau(\omega)\)</span>
+          <span><i class="legend-line sinc-pulse" aria-hidden="true"></i>时域脉冲 $p_\tau(t)$</span>
+          <span><i class="legend-line sinc-spectrum" aria-hidden="true"></i>频谱 $P_\tau(\omega)$</span>
         </div>
         <div class="demo-stats">
           <div class="stats-row">
@@ -611,9 +605,9 @@
           </div>
         </div>
         <p class="demo-note">
-          上图是宽度为 \(\tau\) 的矩形脉冲，下图是它的连续频谱
-          \(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)。
-          高亮区域为主瓣，两侧第一个零点位于 \(\omega=\pm2\pi/\tau\)。
+          上图是宽度为 $\tau$ 的矩形脉冲，下图是它的连续频谱
+          $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
+          高亮区域为主瓣，两侧第一个零点位于 $\omega=\pm2\pi/\tau$。
           脉冲越窄，频域主瓣越宽、峰值越低；脉冲越宽，主瓣越窄、峰值越高。
           试一试：把 τ 从 1 拖到 0.4，观察第一零点如何从约 6.3 移到约 15.7。
         </p>
@@ -622,12 +616,12 @@
       <!-- ── 5.4 周期性矩形脉冲 ─────────────── -->
       <h2 id="periodic-pulse">5.4 周期性矩形脉冲</h2>
       <p>
-        把 5.3 的矩形脉冲 \(p_\tau(t)\) 以周期 \(T\) 重复
-        （要求 \(\tau\lt T\)，各脉冲互不重叠），就得到周期矩形脉冲串：
+        把 5.3 的矩形脉冲 $p_\tau(t)$ 以周期 $T$ 重复
+        （要求 $\tau\lt T$，各脉冲互不重叠），就得到周期矩形脉冲串：
       </p>
       $$x_T(t)=\sum_{k=-\infty}^{\infty}p_\tau(t-kT)$$
       <p>
-        把它代入 5.1 的复系数公式。取 \([-T/2,T/2]\) 为一个周期，
+        把它代入 5.1 的复系数公式。取 $[-T/2,T/2]$ 为一个周期，
         其中只含一个完整脉冲，因此
       </p>
       $$\begin{aligned}
@@ -636,15 +630,15 @@
       &=\frac1T P_\tau(n\omega_0)
       \end{aligned}$$
       <p>
-        其中 \(\omega_0=2\pi/T\)，最后一步正是 5.3 中 \(P_\tau(\omega)\)
-        的定义在 \(\omega=n\omega_0\) 处的取值。整理得
+        其中 $\omega_0=2\pi/T$，最后一步正是 5.3 中 $P_\tau(\omega)$
+        的定义在 $\omega=n\omega_0$ 处的取值。整理得
       </p>
       $$Tc_n=P_\tau(n\omega_0)
       =\tau\,\operatorname{sinc}\left(\frac{n\omega_0\tau}{2}\right)$$
       <p>
-        也就是说，周期脉冲串的离散谱线 \(Tc_n\) 正好落在单脉冲连续频谱
-        \(P_\tau(\omega)\) 这个包络上：包络形状只由脉宽 \(\tau\) 决定，
-        周期 \(T\) 只决定采样位置 \(\omega=n\omega_0\) 的疏密。
+        也就是说，周期脉冲串的离散谱线 $Tc_n$ 正好落在单脉冲连续频谱
+        $P_\tau(\omega)$ 这个包络上：包络形状只由脉宽 $\tau$ 决定，
+        周期 $T$ 只决定采样位置 $\omega=n\omega_0$ 的疏密。
       </p>
 
       <div class="demo-card" id="ctft-demo">
@@ -670,8 +664,8 @@
         <canvas id="ctft-canvas" role="img"
           aria-label="周期脉冲串的时域波形与离散频谱：上方是周期为 T、脉宽为 τ 的脉冲串，下方是谱线 T c_n 与单脉冲频谱包络 Pτ(ω)"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
-          <span><i class="legend-line ctft-stem" aria-hidden="true"></i>谱线 \(Tc_n\)</span>
-          <span data-legend="envelope"><i class="legend-line ctft-envelope" aria-hidden="true"></i>包络 \(P_\tau(\omega)\)</span>
+          <span><i class="legend-line ctft-stem" aria-hidden="true"></i>谱线 $Tc_n$</span>
+          <span data-legend="envelope"><i class="legend-line ctft-envelope" aria-hidden="true"></i>包络 $P_\tau(\omega)$</span>
         </div>
         <div class="demo-stats">
           <div class="stats-row">
@@ -682,20 +676,27 @@
           </div>
         </div>
         <p class="demo-note">
-          图中竖线是 \(T c_n\)，绿色曲线是 5.3 推导的单脉冲频谱包络
-          \(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)。
-          增大 \(T\)，谱线间隔 \(\omega_0=2\pi/T\) 变小，竖线逐渐贴合包络；
-          减小 \(\tau\)，主瓣变宽。
+          图中竖线是 $T c_n$，绿色曲线是 5.3 推导的单脉冲频谱包络
+          $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
+          增大 $T$，谱线间隔 $\omega_0=2\pi/T$ 变小，竖线逐渐贴合包络；
+          减小 $\tau$，主瓣变宽。
           试一试：把 T 从 8 拖到 20，再把 τ 调到 0.5；也可以点「隐藏包络」只看离散谱线，再点「显示包络」对照包络。
         </p>
       </div>
 
       <p>
-        固定 \(\tau\) 观察演示：改变 \(T\) 只改变采样间隔 \(\omega_0=2\pi/T\)，
-        竖线始终落在同一包络上，且 \(T\) 越大谱线越密。
-        当 \(T\to\infty\) 时，\(\omega_0\to0\)，谱线间隔趋于零，
-        归一化高度 \(Tc_n\) 趋于连续频谱 \(P_\tau(\omega)\)，
+        固定 $\tau$ 观察演示：改变 $T$ 只改变采样间隔 $\omega_0=2\pi/T$，
+        竖线始终落在同一包络上，且 $T$ 越大谱线越密。
+        当 $T\to\infty$ 时，$\omega_0\to0$，谱线间隔趋于零，
+        归一化高度 $Tc_n$ 趋于连续频谱 $P_\tau(\omega)$，
         这正是 5.2 中让周期趋于无穷、把级数变成傅里叶变换的具体例子。
+      </p>
+
+      <p>
+        特例核对：取 $T=2\pi$、$\tau=\pi$（占空比 50%），有
+        $x_T(t)=\bigl[1+f(t+\pi/2)\bigr]/2$，其中 $f(t)$ 是 5.1.5 的标准方波。
+        对 5.1.5 的 $c_n$ 使用时移与线性性质，再乘以 $T$，也能得到
+        $Tc_n=P_\tau(n\omega_0)$，与上面的推导互相印证。
       </p>
 
       <div class="callout">
@@ -705,35 +706,35 @@
             <thead>
               <tr>
                 <th>对比项</th>
-                <th>单个矩形脉冲 \(p_\tau(t)\)</th>
-                <th>周期矩形脉冲串 \(x_T(t)\)</th>
+                <th>单个矩形脉冲 $p_\tau(t)$</th>
+                <th>周期矩形脉冲串 $x_T(t)$</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>时域</td>
-                <td>非周期，只在 \(|t|\lt\tau/2\) 内为 1；能量有限，等于 \(\tau\)</td>
-                <td>以周期 \(T\) 重复（\(\tau\lt T\)）；能量无穷，平均功率有限，等于 \(\tau/T\)</td>
+                <td>非周期，只在 $|t|\lt\tau/2$ 内为 1；能量有限，等于 $\tau$</td>
+                <td>以周期 $T$ 重复（$\tau\lt T$）；能量无穷，平均功率有限，等于 $\tau/T$</td>
               </tr>
               <tr>
                 <td>工具</td>
                 <td>连续傅里叶变换（CTFT）</td>
-                <td>傅里叶级数（复系数 \(c_n\)）</td>
+                <td>傅里叶级数（复系数 $c_n$）</td>
               </tr>
               <tr>
                 <td>谱型</td>
                 <td><strong>连续谱</strong></td>
-                <td><strong>离散线谱</strong>，落在包络 \(P_\tau(\omega)\) 上，只在 \(\omega=n\omega_0\) 处有值，\(\omega_0=2\pi/T\)</td>
+                <td><strong>离散线谱</strong>，归一化高度 $Tc_n=P_\tau(n\omega_0)$ 落在包络 $P_\tau(\omega)$ 上，只在 $\omega=n\omega_0$ 处有值，$\omega_0=2\pi/T$</td>
               </tr>
               <tr>
                 <td>公式</td>
-                <td>\(P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)\)</td>
-                <td>\(c_n=\dfrac1T P_\tau(n\omega_0)=\dfrac{\tau}{T}\operatorname{sinc}\!\left(\dfrac{n\pi\tau}{T}\right)\)</td>
+                <td>$P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$</td>
+                <td>$c_n=\dfrac1T P_\tau(n\omega_0)=\dfrac{\tau}{T}\operatorname{sinc}\!\left(\dfrac{n\pi\tau}{T}\right)$</td>
               </tr>
               <tr>
                 <td>读数</td>
-                <td>峰值 \(P_\tau(0)=\tau\)；第一零点 \(\omega=\pm2\pi/\tau\)</td>
-                <td>直流 \(c_0=\tau/T\)；谱线间隔 \(\omega_0=2\pi/T\)</td>
+                <td>峰值 $P_\tau(0)=\tau$；第一零点 $\omega=\pm2\pi/\tau$</td>
+                <td>直流 $c_0=\tau/T$；谱线间隔 $\omega_0=2\pi/T$</td>
               </tr>
               <tr>
                 <td>含义</td>
@@ -744,8 +745,8 @@
           </table>
         </div>
         <p>
-          <strong>联系</strong>：\(Tc_n=P_\tau(n\omega_0)\)，离散谱线是单脉冲连续频谱的等间隔采样。
-          脉宽 \(\tau\) 决定 sinc 包络，周期 \(T\) 只决定采样疏密；\(T\to\infty\) 时 \(\omega_0\to0\)，
+          <strong>联系</strong>：$Tc_n=P_\tau(n\omega_0)$，离散谱线是单脉冲连续频谱的等间隔采样。
+          脉宽 $\tau$ 决定 sinc 包络，周期 $T$ 只决定采样疏密；$T\to\infty$ 时 $\omega_0\to0$，
           离散谱线趋于连续频谱，回到 5.2 的傅里叶变换定义。
         </p>
       </div>
@@ -761,19 +762,19 @@
             <tr><th>性质</th><th>时域</th><th>频域</th></tr>
           </thead>
           <tbody>
-            <tr><td>线性</td><td>\(af(t)+bg(t)\)</td><td>\(aF(\omega)+bG(\omega)\)</td></tr>
-            <tr><td>时移</td><td>\(f(t-t_0)\)</td><td>\(e^{-j\omega t_0}F(\omega)\)</td></tr>
-            <tr><td>频移（调制）</td><td>\(e^{j\omega_0t}f(t)\)</td><td>\(F(\omega-\omega_0)\)</td></tr>
-            <tr><td>尺度</td><td>\(f(at)\)</td><td>\(\dfrac{1}{|a|}F\left(\dfrac{\omega}{a}\right)\)</td></tr>
-            <tr><td>共轭</td><td>\(\overline{f(t)}\)</td><td>\(\overline{F(-\omega)}\)</td></tr>
-            <tr><td>实信号</td><td>\(f(t)\in\mathbb R\)</td><td>\(F(-\omega)=\overline{F(\omega)}\)</td></tr>
+            <tr><td>线性</td><td>$af(t)+bg(t)$</td><td>$aF(\omega)+bG(\omega)$</td></tr>
+            <tr><td>时移</td><td>$f(t-t_0)$</td><td>$e^{-j\omega t_0}F(\omega)$</td></tr>
+            <tr><td>频移（调制）</td><td>$e^{j\omega_0t}f(t)$</td><td>$F(\omega-\omega_0)$</td></tr>
+            <tr><td>尺度</td><td>$f(at)$</td><td>$\dfrac{1}{|a|}F\left(\dfrac{\omega}{a}\right)$</td></tr>
+            <tr><td>共轭</td><td>$\overline{f(t)}$</td><td>$\overline{F(-\omega)}$</td></tr>
+            <tr><td>实信号</td><td>$f(t)\in\mathbb R$</td><td>$F(-\omega)=\overline{F(\omega)}$</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        时移只改变相位，不改变幅度谱；尺度变换把时间压缩 \(a\) 倍，
-        频谱就展宽 \(a\) 倍、高度变成 \(1/|a|\)。对实信号，
-        \(F(-\omega)=\overline{F(\omega)}\)，所以幅度谱关于 \(\omega=0\) 偶对称，
+        时移只改变相位，不改变幅度谱；尺度变换把时间压缩 $a$ 倍，
+        频谱就展宽 $a$ 倍、高度变成 $1/|a|$。对实信号，
+        $F(-\omega)=\overline{F(\omega)}$，所以幅度谱关于 $\omega=0$ 偶对称，
         相位谱奇对称。5.3 的单脉冲演示已经体现了尺度性质：脉宽与主瓣宽度成反比。
       </p>
       <p>
@@ -797,8 +798,8 @@
         <canvas id="shift-canvas" role="img"
           aria-label="时移性质的演示：上方是原高斯脉冲与向右平移 t₀ 后的脉冲，中间是两条完全重合的幅度谱，下方是斜率为负 t₀ 的线性相位谱"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
-          <span><i class="legend-line shift-orig" aria-hidden="true"></i>原信号 \(f(t)\)</span>
-          <span><i class="legend-line shift-shift" aria-hidden="true"></i>移位 \(f(t-t_0)\)</span>
+          <span><i class="legend-line shift-orig" aria-hidden="true"></i>原信号 $f(t)$</span>
+          <span><i class="legend-line shift-shift" aria-hidden="true"></i>移位 $f(t-t_0)$</span>
           <span><i class="legend-line shift-phase" aria-hidden="true"></i>相位谱</span>
         </div>
         <div class="demo-stats">
@@ -810,8 +811,8 @@
           </div>
         </div>
         <p class="demo-note">
-          以高斯脉冲 \(f(t)=e^{-t^2/2}\) 为例，它的频谱是
-          \(F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}\)。
+          以高斯脉冲 $f(t)=e^{-t^2/2}$ 为例，它的频谱是
+          $F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}$。
           拖动 t₀：时域波形平移，幅度谱完全不变，相位谱变成一条过原点、斜率为 −t₀ 的直线
           （纵轴为展开后的相位，单位 rad）。
           试一试：把 t₀ 从 0 拖到 2，确认中间的幅度曲线始终重合，而下方相位直线越来越陡。
@@ -838,8 +839,8 @@
           aria-label="调制（频移）的演示：上方是基带高斯脉冲乘以余弦后的时域振荡与包络，下方是原基带频谱与居中在正负荷载频处的两个半高频谱副本"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
           <span><i class="legend-line mod-signal" aria-hidden="true"></i>调制信号与频谱副本</span>
-          <span><i class="legend-line mod-env" aria-hidden="true"></i>包络 \(\pm f(t)\)</span>
-          <span><i class="legend-line mod-orig" aria-hidden="true"></i>原基带频谱 \(F(\omega)\)</span>
+          <span><i class="legend-line mod-env" aria-hidden="true"></i>包络 $\pm f(t)$</span>
+          <span><i class="legend-line mod-orig" aria-hidden="true"></i>原基带频谱 $F(\omega)$</span>
         </div>
         <div class="demo-stats">
           <div class="stats-row">
@@ -850,10 +851,10 @@
           </div>
         </div>
         <p class="demo-note">
-          以高斯脉冲 \(f(t)=e^{-t^2/2}\) 为例，
-          \(F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}\)。
-          乘以 \(\cos(\omega_0t)\) 后，频谱变成
-          \(\tfrac12[F(\omega-\omega_0)+F(\omega+\omega_0)]\)：
+          以高斯脉冲 $f(t)=e^{-t^2/2}$ 为例，
+          $F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}$。
+          乘以 $\cos(\omega_0t)$ 后，频谱变成
+          $\tfrac12[F(\omega-\omega_0)+F(\omega+\omega_0)]$：
           原频谱被搬到 ±ω₀ 两侧，高度各减半。
           试一试：把 ω₀ 拖到 0，两峰合并回基带；再把 ω₀ 调到 4，
           看两个副本分开而高度保持为原来的一半。
@@ -865,7 +866,7 @@
       $$\int_{-\infty}^{\infty}|f(t)|^2\,dt
       =\frac{1}{2\pi}\int_{-\infty}^{\infty}|F(\omega)|^2\,d\omega$$
       <p>
-        它说明时域能量与频域能量相等；\(|F(\omega)|^2/(2\pi)\) 可以看成
+        它说明时域能量与频域能量相等；$|F(\omega)|^2/(2\pi)$ 可以看成
         能量在频率上的密度。
       </p>
 
@@ -873,7 +874,7 @@
       <h2 id="python">Python 实验</h2>
       <p>
         用 numpy 核对复指数正交性、方波复系数与功率和（Parseval）、
-        矩形脉冲的连续频谱，以及周期脉冲串的 \(Tc_n=P_\tau(n\omega_0)\)。
+        矩形脉冲的连续频谱，以及周期脉冲串的 $Tc_n=P_\tau(n\omega_0)$。
         修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
@@ -895,54 +896,69 @@
       <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
 
       <details class="exercise">
-        <summary>练习 1 · 求标准方波的 \(c_1\)、\(c_{-1}\)，并解释与 \(b_1\) 的倍数关系</summary>
+        <summary>练习 1 · 求标准方波的 $c_1$、$c_{-1}$，解释与 $b_1$ 的倍数关系，并用 Parseval 恒等式求 $\sum_{k=0}^{\infty}\dfrac{1}{(2k+1)^2}$</summary>
         <div class="answer">
-          标准方波的 \(b_1=\dfrac{4}{\pi}\)。由 \(c_n=\dfrac{a_n-jb_n}{2}\)，
-          且 \(a_1=0\)，得
-          \(c_1=\dfrac{-j b_1}{2}=-\dfrac{2j}{\pi}\)。
+          标准方波的 $b_1=\dfrac{4}{\pi}$。由 $c_n=\dfrac{a_n-jb_n}{2}$，
+          且 $a_1=0$，得
+          $c_1=\dfrac{-j b_1}{2}=-\dfrac{2j}{\pi}$。
           共轭对称给出
-          \(c_{-1}=\overline{c_1}=+\dfrac{2j}{\pi}\)。
-          因此 \(|c_1|=|c_{-1}|=\dfrac{2}{\pi}\)，正好是 \(b_1\) 的一半：
+          $c_{-1}=\overline{c_1}=+\dfrac{2j}{\pi}$。
+          因此 $|c_1|=|c_{-1}|=\dfrac{2}{\pi}$，正好是 $b_1$ 的一半：
           复系数把实正弦的振幅平均分给了正、负两条谱线。
+          再利用 Parseval 恒等式。方波的平均功率为
+          $\dfrac1T\int_0^{2\pi}|f(t)|^2\,dt=1$，且 $|c_n|=\dfrac{2}{|n|\pi}$
+          （$n$ 为非零奇数），所以
+          $$1=\sum_{n\ \text{为奇数}}|c_n|^2
+          =2\sum_{k=0}^{\infty}\left(\frac{2}{(2k+1)\pi}\right)^2
+          =\frac{8}{\pi^2}\sum_{k=0}^{\infty}\frac{1}{(2k+1)^2}$$
+          解得
+          $$\sum_{k=0}^{\infty}\frac{1}{(2k+1)^2}=\frac{\pi^2}{8}$$
         </div>
       </details>
 
       <details class="exercise">
-        <summary>练习 2 · 求矩形脉冲的频谱与第一零点；脉宽变成 \(2\tau\) 时主瓣怎样变化？</summary>
+        <summary>练习 2 · 求矩形脉冲的频谱与第一零点；脉宽变成 $2\tau$ 时主瓣怎样变化？把脉冲以周期 $T$ 重复后，$c_n$ 与 $P_\tau(n\omega_0)$ 有什么关系？取 $T=8,\ \tau=1$，$n=8$ 的谱线为何为零？</summary>
         <div class="answer">
           由定义
-          \(P_\tau(\omega)=\displaystyle\int_{-\tau/2}^{\tau/2}e^{-j\omega t}dt\)。
-          当 \(\omega\ne0\) 时，
+          $P_\tau(\omega)=\displaystyle\int_{-\tau/2}^{\tau/2}e^{-j\omega t}dt$。
+          当 $\omega\ne0$ 时，
           $$P_\tau(\omega)
           =\left[\frac{e^{-j\omega t}}{-j\omega}\right]_{-\tau/2}^{\tau/2}
           =\frac{2\sin(\omega\tau/2)}{\omega}$$
-          \(=\tau\operatorname{sinc}(\omega\tau/2)\)。
-          当 \(\omega=0\) 时，积分值为 \(\tau\)，与极限一致。
-          \(\operatorname{sinc}\) 的零点在 \(\omega\tau/2=k\pi\)，
-          所以第一零点为 \(\omega=2\pi/\tau\)，主瓣宽度为 \(4\pi/\tau\)。
-          把脉宽变成 \(2\tau\) 时，\(p_{2\tau}(t)=p_\tau(t/2)\)。
-          由尺度性质，取 \(a=1/2\)：
+          $=\tau\operatorname{sinc}(\omega\tau/2)$。
+          当 $\omega=0$ 时，积分值为 $\tau$，与极限一致。
+          $\operatorname{sinc}$ 的零点在 $\omega\tau/2=k\pi$，
+          所以第一零点为 $\omega=2\pi/\tau$，主瓣宽度为 $4\pi/\tau$。
+          把脉宽变成 $2\tau$ 时，$p_{2\tau}(t)=p_\tau(t/2)$。
+          由尺度性质，取 $a=1/2$：
           $$P_{2\tau}(\omega)
           =2P_\tau(2\omega)
           =2\tau\operatorname{sinc}(\omega\tau)
           =\frac{2\sin(\omega\tau)}{\omega}$$
-          第一零点移到 \(\pi/\tau\)，主瓣宽度缩小到 \(2\pi/\tau\)。
+          第一零点移到 $\pi/\tau$，主瓣宽度缩小到 $2\pi/\tau$。
+          把 $p_\tau(t)$ 以周期 $T$ 重复，按 5.4 的推导，
+          $$c_n=\frac1T P_\tau(n\omega_0),\qquad Tc_n=P_\tau(n\omega_0)$$
+          取 $T=8$、$\tau=1$，则 $\omega_0=2\pi/8=\pi/4$。
+          $n=8$ 时 $\omega=8\omega_0=2\pi$，正好落在第一零点
+          $\omega=2\pi/\tau=2\pi$ 上，所以 $P_\tau(8\omega_0)=0$，
+          即 $c_8=0$：这条谱线恰好在包络零点处消失。
+          （一般地，当 $T/\tau$ 为整数时，$n=T/\tau$ 的谱线落在第一零点上。）
         </div>
       </details>
 
       <details class="exercise">
-        <summary>练习 3 · 证明 \(f(t)\cos(\omega_0t)\) 的频谱是 \(\frac12[F(\omega-\omega_0)+F(\omega+\omega_0)]\)</summary>
+        <summary>练习 3 · 证明 $f(t)\cos(\omega_0t)$ 的频谱是 $\frac12[F(\omega-\omega_0)+F(\omega+\omega_0)]$</summary>
         <div class="answer">
           用欧拉公式
-          \(\cos(\omega_0t)=\dfrac{e^{j\omega_0t}+e^{-j\omega_0t}}{2}\)。
+          $\cos(\omega_0t)=\dfrac{e^{j\omega_0t}+e^{-j\omega_0t}}{2}$。
           由频移性质，
-          \(e^{j\omega_0t}f(t)\leftrightarrow F(\omega-\omega_0)\)，
-          \(e^{-j\omega_0t}f(t)\leftrightarrow F(\omega+\omega_0)\)。
+          $e^{j\omega_0t}f(t)\leftrightarrow F(\omega-\omega_0)$，
+          $e^{-j\omega_0t}f(t)\leftrightarrow F(\omega+\omega_0)$。
           两者线性组合即得
           $$f(t)\cos(\omega_0t)
           \longleftrightarrow
           \frac12\left[F(\omega-\omega_0)+F(\omega+\omega_0)\right]$$
-          所以调制会把原频谱搬移到 \(\pm\omega_0\)，幅度各减半。
+          所以调制会把原频谱搬移到 $\pm\omega_0$，幅度各减半。
           对实信号，这两个搬移后的频谱互为共轭。
         </div>
       </details>
@@ -950,7 +966,7 @@
       <div class="next-chapter">
         <span class="kicker">下一章 · 筹备中</span>
         <b>傅里叶逆变换</b>
-        <p>从 \(F(\omega)\) 还原 \(f(t)\)：\(\delta\) 函数的筛选性质与逆变换的严格证明。</p>
+        <p>从 $F(\omega)$ 还原 $f(t)$：$\delta$ 函数的筛选性质与逆变换的严格证明。</p>
       </div>
     </article>
   </div>

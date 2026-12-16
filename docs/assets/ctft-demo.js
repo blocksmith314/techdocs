@@ -11,7 +11,7 @@ const PALETTES = {
     pulseFill: "rgba(76, 201, 240, 0.18)",
     pulse: "#4cc9f0",
     stem: "#ffb703",
-    envelope: "#7ee787",
+    envelope: "#35d07f",
     labelBg: "rgba(11, 16, 32, 0.86)",
     labelBorder: "rgba(139, 160, 192, 0.35)",
   },
