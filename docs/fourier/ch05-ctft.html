@@ -416,6 +416,10 @@
       </p>
       <ul>
         <li>
+          <strong>线性</strong>：若 $f(t)$、$g(t)$ 的复系数分别为 $c_n$、$d_n$，
+          则 $af(t)+bg(t)$ 的复系数为 $ac_n+bd_n$。
+        </li>
+        <li>
           <strong>时移</strong>：时域延迟 $f(t-t_0)$ 的复系数为
           $c_ne^{-jn\omega_0t_0}$，模长不变，只改变相位。
         </li>
@@ -544,7 +548,7 @@
 
       <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
       <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
-      <p>最常用的例子是宽度为 $\tau$ 的矩形脉冲：</p>
+      <p>最常用的例子是宽度为 $\tau$ 的矩形脉冲（rectangular pulse）：</p>
       $$p_\tau(t)=\begin{cases}
       1,&|t|\lt\tau/2,\\
       0,&|t|\gt\tau/2.
@@ -562,7 +566,8 @@
       </p>
       $$\omega=\frac{2\pi k}{\tau},\qquad k=\pm1,\pm2,\dots$$
       <p>
-        主瓣位于 $-\dfrac{2\pi}{\tau}\lt\omega\lt\dfrac{2\pi}{\tau}$，
+        离原点最近的两个零点 $\omega=\pm\dfrac{2\pi}{\tau}$ 称为第一零点（first zero）。
+        主瓣（main lobe）位于 $-\dfrac{2\pi}{\tau}\lt\omega\lt\dfrac{2\pi}{\tau}$，
         宽度为
       </p>
       $$\text{主瓣宽度}=\frac{4\pi}{\tau}$$
@@ -617,7 +622,8 @@
       <h2 id="periodic-pulse">5.4 周期性矩形脉冲</h2>
       <p>
         把 5.3 的矩形脉冲 $p_\tau(t)$ 以周期 $T$ 重复
-        （要求 $\tau\lt T$，各脉冲互不重叠），就得到周期矩形脉冲串：
+        （要求 $\tau\lt T$，各脉冲互不重叠），就得到周期矩形脉冲串
+        （periodic rectangular pulse train）：
       </p>
       $$x_T(t)=\sum_{k=-\infty}^{\infty}p_\tau(t-kT)$$
       <p>
@@ -845,7 +851,7 @@
         <div class="demo-stats">
           <div class="stats-row">
             <div><span>载频 $\omega_0$</span><b data-stat="w0">—</b></div>
-            <div><span>频谱峰位</span><b data-stat="peakpos">—</b></div>
+            <div><span>副本中心</span><b data-stat="peakpos">—</b></div>
             <div><span>$\omega=\omega_0$ 处幅度</span><b data-stat="peak">—</b></div>
             <div><span>原基带峰值</span><b data-stat="basepeak">—</b></div>
           </div>
@@ -855,9 +861,11 @@
           $F(\omega)=\sqrt{2\pi}\,e^{-\omega^2/2}$。
           乘以 $\cos(\omega_0t)$ 后，频谱变成
           $\tfrac12[F(\omega-\omega_0)+F(\omega+\omega_0)]$：
-          原频谱被搬到 ±ω₀ 两侧，高度各减半。
-          试一试：把 ω₀ 拖到 0，两峰合并回基带；再把 ω₀ 调到 4，
-          看两个副本分开而高度保持为原来的一半。
+          原频谱被搬到 ±ω₀ 两侧，每份高度是原来的一半，±ω₀ 是两个副本的中心。
+          ω₀ 较小时两份副本重叠，合成频谱只在 ω=0 处有一个峰（高斯情形约 ω₀≤1）；
+          ω₀ 增大后，两个副本才逐渐分开成两个峰。
+          试一试：把 ω₀ 从 0 慢慢拖到 4，观察单峰如何分成两个峰；
+          再留意 ω₀ 很大时，每个峰的高度约为原峰值的一半。
         </p>
       </div>
       <p>
@@ -1043,12 +1051,12 @@ for tau in (1.0, 2.0):
     F0 = ctft(rect(x, tau), x, 0).real
     Fz = abs(ctft(rect(x, tau), x, w0))
     print(f"τ={tau}: F(0)={F0:.4f}, |F(2π/τ)|={Fz:.2e}")
-
 # 周期脉冲串：T c_n = Pτ(nω0)
-Tp, tau, xp = 8.0, 1.0, np.linspace(-4, 4, 80001)
+Tp, tau = 8.0, 1.0
 w0 = 2 * np.pi / Tp
+sp = np.linspace(-tau / 2, tau / 2, 40001)  # 只在脉冲支撑内积分
 for n in (1, 2, 3):
-    cn = trapz(rect(xp, tau) * np.exp(-1j * n * w0 * xp), xp) / Tp
+    cn = trapz(np.exp(-1j * n * w0 * sp), sp) / Tp
     Pn = tau * np.sinc(n * w0 * tau / (2 * np.pi))  # np.sinc(x)=sin(πx)/(πx)
     print(f"n={n}: T c_n={Tp * cn.real:.4f}, Pτ(nω0)={Pn:.4f}")`);
     }
