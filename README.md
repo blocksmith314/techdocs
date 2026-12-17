@@ -8,13 +8,12 @@
 
 | 教程 | 状态 | 入口 |
 |---|---|---|
-| 傅里叶变换 · 交互式讲义 | 第一至五章已上线 | `docs/fourier/` |
+| 傅里叶变换 · 交互式讲义 | 第一至六章已上线 | `docs/fourier/` |
 
 ## 后续规划
 
 | 章节 | 主题 |
 |---|---|
-| 第 6 章 | 傅里叶逆变换 |
 | 第 7 章 | 离散傅里叶变换（DFT） |
 | 第 8 章 | 快速傅里叶变换（FFT） |
 | 第 9 章 | 短时傅里叶变换（STFT） |
@@ -40,7 +39,8 @@ docs/
 │   ├── ch02-trig.html
 │   ├── ch03-series.html
 │   ├── ch04-euler.html
-│   └── ch05-ctft.html
+│   ├── ch05-ctft.html
+│   └── ch06-inverse.html
 └── .nojekyll           # 让 GitHub Pages 按原样发布（不做 Jekyll 处理）
 ```
 

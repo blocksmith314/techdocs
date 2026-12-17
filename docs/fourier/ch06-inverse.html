@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第六章 · 傅里叶逆变换与 δ 函数 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="引入 δ 函数及其筛选性质，写出常见信号的广义傅里叶变换与周期信号的冲激谱；再用 Dirichlet 核证明傅里叶逆变换，为离散采样与 DFT 做准备。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch06-inverse.html" class="active">第六章 傅里叶逆变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#inverse">6.1 从频谱回到时域</a>
+      <a href="#delta">6.2 δ 函数与筛选性质</a>
+      <a href="#generalized-ft">6.3 常见信号的广义傅里叶变换</a>
+      <a href="#inversion-proof">6.4 逆变换的严格证明</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第六章 · 傅里叶逆变换</span>
+      </nav>
+      <p class="eyebrow">第六章 · CHAPTER 06</p>
+      <h1>傅里叶逆变换与 δ 函数</h1>
+      <p class="lead">
+        第五章用 $T\to\infty$ 从傅里叶级数得到连续傅里叶变换，
+        并把逆变换的严格证明和 $\delta$ 函数留到了本章。
+        这一章先引入 $\delta$ 函数与筛选性质，用它写出常见信号的广义频谱；
+        再用 Dirichlet 核证明逆变换确实能从 $F(\omega)$ 还原 $f(t)$，
+        并为下一章把连续频谱变成离散序列做准备。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>$\delta$ 函数不是普通函数，而是在积分号下起作用的广义函数：$\int f(t)\delta(t-t_0)\,dt=f(t_0)$。</li>
+          <li>引入 $\delta$ 后，常数与周期信号也有频谱：$1\leftrightarrow 2\pi\delta(\omega)$，周期信号的频谱是一串冲激 $2\pi\sum c_n\delta(\omega-n\omega_0)$。</li>
+          <li>在绝对可积、分段光滑的条件下，逆变换的截断积分由 Dirichlet 核趋于 $\delta$，从而还原 $f(t)$；跳变点收敛到左右极限的平均。</li>
+        </ul>
+      </div>
+
+      <!-- ── 6.1 从频谱回到时域 ─────────────── -->
+      <h2 id="inverse">6.1 从频谱回到时域</h2>
+      <p>
+        第五章得到了一对变换：
+      </p>
+      $$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt,
+      \qquad
+      f(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\omega)e^{j\omega t}\,d\omega$$
+      <p>
+        正变换把时域信号分解到各个频率上，得到频谱 $F(\omega)$；
+        逆变换则相反，把每个频率分量 $F(\omega)e^{j\omega t}\,d\omega/(2\pi)$
+        重新叠加回时域。第五章用 $T\to\infty$ 从级数推导出逆变换公式，
+        但没有严格证明它确实还原 $f(t)$；本章 6.4 会补上这个证明。
+      </p>
+      <p>
+        直接对整个频率轴积分要求无穷多频率分量同时参与；
+        先看一个实际的近似：只保留有限频带 $[-\Omega,\Omega]$，定义<strong>截断逆积分</strong>
+      </p>
+      $$f_\Omega(t)=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}F(\omega)e^{j\omega t}\,d\omega$$
+      <p>
+        当 $\Omega\to\infty$ 时，希望 $f_\Omega(t)\to f(t)$。
+        以 5.3 的矩形脉冲为例，$f(t)=p_\tau(t)$，它的频谱是
+        $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
+        因为 $P_\tau$ 是实偶函数，截断逆积分可以写成
+      </p>
+      $$f_\Omega(t)=\frac{1}{\pi}\int_0^\Omega P_\tau(\omega)\cos(\omega t)\,d\omega$$
+      <p>
+        下面拖动 $\Omega$ 观察有限频带合成时域信号的过程（固定 $\tau=1$）：
+      </p>
+
+      <div class="demo-card" id="inverse-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 截断逆变换合成矩形脉冲</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini inverse-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>截断频率 Ω</span>
+            <input type="range" min="2" max="25" step="0.5" value="10" data-ctrl="omega" aria-label="截断频率 Ω">
+            <output data-out="omega">10.0</output>
+          </label>
+        </div>
+        <canvas id="inverse-canvas" role="img"
+          aria-label="截断逆变换：上方是矩形脉冲的频谱 Pτ(ω) 与积分频带负 Ω 到 Ω，下方是截断逆积分 fΩ(t) 逼近矩形脉冲 pτ(t)，跳变附近有振荡过冲"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line inverse-spectrum" aria-hidden="true"></i>频谱 $P_\tau(\omega)$</span>
+          <span><i class="legend-line inverse-signal" aria-hidden="true"></i>截断逆积分 $f_\Omega(t)$</span>
+          <span><i class="legend-line inverse-target" aria-hidden="true"></i>目标脉冲 $p_\tau(t)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>截断频率 $\Omega$</span><b data-stat="omega">—</b></div>
+            <div><span>$f_\Omega(0)$</span><b data-stat="center">—</b></div>
+            <div><span>$f_\Omega(\tau/2)$</span><b data-stat="edge">—</b></div>
+            <div><span>曲线最大值</span><b data-stat="max">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          固定 $\tau=1$。上图的阴影是逆积分所用的频带 $[-\Omega,\Omega]$，曲线是
+          $P_\tau(\omega)=\operatorname{sinc}(\omega/2)$；下图实线是数值计算的
+          $f_\Omega(t)$，虚线是目标矩形脉冲 $p_\tau(t)$。
+          增大 $\Omega$：脉冲内部 $f_\Omega(0)\to 1$，跳变点 $t=\pm 0.5$ 处趋于 $0.5$，
+          但跳变附近始终有振荡过冲（约 9%），这是有限频带截断造成的 Gibbs 现象。
+          试一试：把 Ω 从 2 拖到 25，观察 $f_\Omega(0)$、$f_\Omega(\tau/2)$ 如何振荡收敛，
+          以及边缘过冲如何变窄。
+        </p>
+      </div>
+
+      <!-- ── 6.2 δ 函数与筛选性质 ─────────────── -->
+      <h2 id="delta">6.2 δ 函数与筛选性质</h2>
+      <p>
+        截断逆积分为什么会还原 $f(t)$？关键在于当 $\Omega\to\infty$ 时，
+        核函数会集中到 $t=0$ 一点。为此先引入一个面积恒为 1、宽度趋于 0 的脉冲族。
+        取
+      </p>
+      $$\delta_\varepsilon(t)=\begin{cases}
+      \dfrac{1}{2\varepsilon}, & |t|\lt\varepsilon,\\[4pt]
+      0, & |t|\gt\varepsilon,
+      \end{cases}
+      \qquad
+      \int_{-\infty}^{\infty}\delta_\varepsilon(t)\,dt=1$$
+      <p>
+        对任意在 $t_0$ 连续的函数 $f(t)$，它作为权重作用在 $f$ 上：
+      </p>
+      $$\int_{-\infty}^{\infty}f(t)\delta_\varepsilon(t-t_0)\,dt
+      =\frac{1}{2\varepsilon}\int_{t_0-\varepsilon}^{t_0+\varepsilon}f(t)\,dt
+      \xrightarrow{\varepsilon\to0^+}f(t_0)$$
+      <p>
+        当 $\varepsilon\to0$ 时，$\delta_\varepsilon$ 越来越高、越来越窄，
+        但它对连续函数 $f$ 的加权积分只“挑出”$f$ 在 $t_0$ 处的值。
+        把这个极限抽象成一个符号 $\delta(t)$，就得到 <strong>Dirac $\delta$ 函数</strong>
+        （Dirac delta function）。它不是普通意义上的函数，而是一个
+        <strong>广义函数</strong>（generalized function，也称分布 distribution）：
+        它的意义来自与连续函数做积分时的筛选性质，而不是某个具体的函数值。
+        换用高斯脉冲等任何面积保持 1 的窄脉冲族，极限都相同。
+      </p>
+      <p>
+        $\delta$ 函数的核心性质是<strong>筛选性质</strong>：
+        与 $\delta(t-t_0)$ 相乘再积分，相当于在 $t_0$ 处取样。
+        下面的演示用宽度为 $2\varepsilon$ 的矩形近似脉冲观察这个极限：
+      </p>
+
+      <div class="demo-card" id="delta-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · δ 函数的近似与筛选性质</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini delta-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>核参数 ε</span>
+            <input type="range" min="0.05" max="1" step="0.05" value="0.5" data-ctrl="eps" aria-label="近似 δ 的窗口参数 ε">
+            <output data-out="eps">0.50</output>
+          </label>
+          <label class="ctrl-row">
+            <span>取样位置 t₀</span>
+            <input type="range" min="-2" max="2" step="0.1" value="1" data-ctrl="t0" aria-label="取样位置 t₀">
+            <output data-out="t0">1.0</output>
+          </label>
+        </div>
+        <canvas id="delta-canvas" role="img"
+          aria-label="δ 函数近似与筛选性质：f(t) 曲线和以 t₀ 为中心、宽度 2ε 的积分窗口，窗口平均随 ε 缩小趋于 f(t₀)"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line delta-f" aria-hidden="true"></i>被积函数 $f(t)$</span>
+          <span><i class="legend-line delta-average" aria-hidden="true"></i>窗口平均 $\int f\,\delta_\varepsilon$</span>
+          <span><i class="legend-line delta-target" aria-hidden="true"></i>真值 $f(t_0)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗口宽度 $2\varepsilon$</span><b data-stat="width">—</b></div>
+            <div><span>筛选积分 $\int f\,\delta_\varepsilon$</span><b data-stat="integral">—</b></div>
+            <div><span>真值 $f(t_0)$</span><b data-stat="target">—</b></div>
+            <div><span>误差</span><b data-stat="error">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          这里取 $f(t)=1+0.5\cos(2t)$，$\delta_\varepsilon(t)=\frac{1}{2\varepsilon}$（$|t|\lt\varepsilon$）。
+          筛选积分 $\int f(t)\delta_\varepsilon(t-t_0)\,dt$ 正好是 $f$ 在窗口
+          $[t_0-\varepsilon,t_0+\varepsilon]$ 上的平均值；
+          阴影窗口的宽度是 $2\varepsilon$，$\delta_\varepsilon$ 的高度是 $\frac{1}{2\varepsilon}$。
+          缩小 $\varepsilon$（窗口变窄），窗口平均趋于 $f(t_0)$。
+          试一试：把 ε 从 0.5 拖到 0.05，再拖动 t₀ 到不同位置，观察误差如何随窗口变窄而减小。
+        </p>
+      </div>
+
+      <ul>
+        <li>
+          <strong>筛选性质</strong>：若 $f$ 在 $t_0$ 连续，则
+          $\displaystyle\int_{-\infty}^{\infty}f(t)\delta(t-t_0)\,dt=f(t_0)$。
+          特别地，$\int_{-\infty}^{\infty}\delta(t)\,dt=1$。
+        </li>
+        <li>
+          <strong>冲激串采样</strong>：
+          $\displaystyle\int_{-\infty}^{\infty}f(t)\sum_{k=-\infty}^{\infty}\delta(t-kT)\,dt
+          =\sum_{k=-\infty}^{\infty}f(kT)$。
+          它把连续函数 $f$ 变成间隔为 $T$ 的采样值之和，是下一章离散化的起点。
+        </li>
+        <li>
+          <strong>偶对称</strong>：$\delta(-t)=\delta(t)$，可由近似脉冲的对称性看出。
+        </li>
+        <li>
+          <strong>尺度性质</strong>：对 $a\ne0$，
+          $\delta(at)=\dfrac{1}{|a|}\delta(t)$。
+        </li>
+      </ul>
+      <div class="proof-block">
+        <h4>推导：尺度性质</h4>
+        <p>
+          对任意连续函数 $f$，作代换 $u=at$：
+          当 $a&gt;0$ 时 $du=a\,dt$，当 $a&lt;0$ 时 $du=a\,dt$ 且积分上下限交换，
+          两种情形合起来得到
+        </p>
+        $$\int_{-\infty}^{\infty}f(t)\delta(at)\,dt
+        =\frac{1}{|a|}\int_{-\infty}^{\infty}f\!\left(\frac{u}{a}\right)\delta(u)\,du
+        =\frac{1}{|a|}f(0)$$
+        <p>
+          所以 $\delta(at)$ 与 $\frac{1}{|a|}\delta(t)$ 对任意连续 $f$
+          给出相同的积分值，即 $\delta(at)=\frac{1}{|a|}\delta(t)$。
+        </p>
+      </div>
+
+      <!-- ── 6.3 广义傅里叶变换 ─────────────── -->
+      <h2 id="generalized-ft">6.3 常见信号的广义傅里叶变换</h2>
+      <p>
+        有了 $\delta$ 函数，傅里叶变换可以推广到不满足绝对可积条件的常见信号。
+        计算时仍然套用正变换
+        $F(\omega)=\int f(t)e^{-j\omega t}\,dt$，只是积分按 $\delta$ 的筛选性质理解。
+        先看几种最基本的信号。
+      </p>
+      <p>
+        <strong>单位冲激</strong>：由筛选性质，
+        $\int_{-\infty}^{\infty}\delta(t)e^{-j\omega t}\,dt=1$；
+        平移后的冲激给出
+        $\delta(t-t_0)\leftrightarrow e^{-j\omega t_0}$。
+      </p>
+      <p>
+        <strong>常数 $1$</strong>：它不绝对可积，不能用普通积分直接计算。
+        反过来用逆变换验证：若 $F(\omega)=2\pi\delta(\omega)$，则
+      </p>
+      $$\frac{1}{2\pi}\int_{-\infty}^{\infty}2\pi\delta(\omega)e^{j\omega t}\,d\omega
+      =e^{j\cdot0\cdot t}=1$$
+      <p>
+        所以 $1\leftrightarrow 2\pi\delta(\omega)$。
+        再用频移性质（或直接对逆变换用筛选性质）得到
+      </p>
+      $$e^{j\omega_0 t}\leftrightarrow 2\pi\delta(\omega-\omega_0)$$
+      <p>
+        把欧拉公式代入并利用线性性，得到正、余弦的冲激频谱：
+      </p>
+      $$\begin{aligned}
+      \cos(\omega_0t)&\leftrightarrow
+      \pi\left[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\right]\\
+      \sin(\omega_0t)&\leftrightarrow
+      j\pi\left[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)\right]
+      \end{aligned}$$
+      <p>
+        常用变换对汇总如下：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>时域 $f(t)$</th><th>频域 $F(\omega)$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$\delta(t)$</td><td>$1$</td></tr>
+            <tr><td>$\delta(t-t_0)$</td><td>$e^{-j\omega t_0}$</td></tr>
+            <tr><td>$1$</td><td>$2\pi\delta(\omega)$</td></tr>
+            <tr><td>$e^{j\omega_0t}$</td><td>$2\pi\delta(\omega-\omega_0)$</td></tr>
+            <tr><td>$\cos(\omega_0t)$</td><td>$\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]$</td></tr>
+            <tr><td>$\sin(\omega_0t)$</td><td>$j\pi[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)]$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        对周期为 $T$ 的信号，5.1 已把它写成复指数级数
+        $f_T(t)=\sum c_ne^{jn\omega_0t}$，其中 $\omega_0=2\pi/T$。
+        对每一项使用上面的 $e^{j\omega_0t}$ 变换对，由线性性得到
+      </p>
+      $$f_T(t)=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}
+      \;\longleftrightarrow\;
+      F_T(\omega)=2\pi\sum_{n=-\infty}^{\infty}c_n\,\delta(\omega-n\omega_0)$$
+      <p>
+        也就是说，周期信号的频谱是间隔为 $\omega_0$ 的一串冲激，
+        每个冲激的“面积权重”是 $2\pi c_n$。
+        这与 5.4 的离散谱线不同：傅里叶级数的谱线高度是 $c_n$（5.4 演示画的是 $Tc_n$），
+        而傅里叶变换把周期信号写成冲激时权重是 $2\pi c_n$，两者只差一个归一化常数。
+        例如对 5.4 的周期矩形脉冲串，
+        $c_n=\frac1T P_\tau(n\omega_0)$，所以冲激权重为
+      </p>
+      $$2\pi c_n=\frac{2\pi}{T}P_\tau(n\omega_0)=\omega_0 P_\tau(n\omega_0)$$
+      <p>
+        它仍然落在单脉冲的 sinc 包络上，只是每个冲激代表一条离散谱线。
+      </p>
+      <p>
+        最后介绍<strong>对偶性</strong>：若 $f(t)\leftrightarrow F(\omega)$，则
+      </p>
+      $$F(t)\;\longleftrightarrow\;2\pi f(-\omega)$$
+      <p>
+        简要验证：把 $F(t)=\int f(x)e^{-jtx}\,dx$ 代入 $F(t)$ 的正变换，
+      </p>
+      $$\int_{-\infty}^{\infty}F(t)e^{-j\omega t}\,dt
+      =\int_{-\infty}^{\infty}f(x)
+      \left[\int_{-\infty}^{\infty}e^{-jt(x+\omega)}\,dt\right]dx
+      =2\pi\int_{-\infty}^{\infty}f(x)\delta(x+\omega)\,dx
+      =2\pi f(-\omega)$$
+      <p>
+        其中方括号内的积分按 $\delta$ 函数的积分表示理解为 $2\pi\delta(x+\omega)$。
+        对偶性可以把已知的变换对翻转成新的变换对，后面的练习会用到它。
+      </p>
+      <p>
+        作为 $\delta$ 函数的一个典型应用，周期为 $T$ 的冲激串
+        $\sum_k\delta(t-kT)$ 的复系数为 $c_n=1/T$，代入周期信号的公式得到
+      </p>
+      $$\sum_{k=-\infty}^{\infty}\delta(t-kT)
+      \;\longleftrightarrow\;
+      \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
+      \qquad \omega_0=\frac{2\pi}{T}$$
+      <p>
+        这个结果表示“时域周期采样对应频域周期延拓”，
+        正好是第 7 章讨论采样与混叠的出发点。
+      </p>
+
+      <!-- ── 6.4 逆变换的严格证明 ─────────────── -->
+      <h2 id="inversion-proof">6.4 逆变换的严格证明</h2>
+      <p>
+        现在补上第五章留下的证明。先把思路写成一个直观的形式：
+        在逆变换中代入 $F(\omega)$，如果交换积分次序，并利用
+        $\delta$ 函数的积分表示
+      </p>
+      $$\frac{1}{2\pi}\int_{-\infty}^{\infty}e^{j\omega(t-t')}\,d\omega=\delta(t-t')$$
+      <p>
+        那么
+      </p>
+      $$\begin{aligned}
+      \frac{1}{2\pi}\int_{-\infty}^{\infty}F(\omega)e^{j\omega t}\,d\omega
+      &=\frac{1}{2\pi}\int_{-\infty}^{\infty}
+      \left(\int_{-\infty}^{\infty}f(t')e^{-j\omega t'}\,dt'\right)e^{j\omega t}\,d\omega\\
+      &=\int_{-\infty}^{\infty}f(t')
+      \left[\frac{1}{2\pi}\int_{-\infty}^{\infty}e^{j\omega(t-t')}\,d\omega\right]dt'\\
+      &=\int_{-\infty}^{\infty}f(t')\delta(t-t')\,dt'=f(t)
+      \end{aligned}$$
+      <p>
+        这个推导说明了逆变换公式的来源，但交换无穷积分次序、
+        以及把内层积分当成 $\delta$ 函数都需要更严格的处理。
+        下面用有限频带截断和 Dirichlet 核给出严格证明。
+      </p>
+      <div class="proof-block">
+        <h4>定理与证明：傅里叶逆变换</h4>
+        <p>
+          设 $f(t)$ 在 $(-\infty,\infty)$ 上绝对可积，
+          $\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty$，
+          且 $f$ 在任意有限区间上分段光滑。记它的傅里叶变换为
+          $F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$。
+          定义对称截断的逆积分
+        </p>
+        $$f_\Omega(t)=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}F(\omega)e^{j\omega t}\,d\omega$$
+        <p>
+          则当 $\Omega\to\infty$ 时：在 $f$ 的连续点处 $f_\Omega(t)\to f(t)$；
+          在跳变点处 $f_\Omega(t)$ 收敛到左右极限的平均
+          $\frac12[f(t^-)+f(t^+)]$。
+        </p>
+        <p>
+          <strong>第一步：化成 Dirichlet 核。</strong>
+          把 $F(\omega)$ 的定义代入 $f_\Omega$。因为 $|\omega|\le\Omega$
+          是有界区间，且 $f$ 绝对可积，可以交换积分次序：
+        </p>
+        $$\begin{aligned}
+        f_\Omega(t)
+        &=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}
+        \left(\int_{-\infty}^{\infty}f(t')e^{-j\omega t'}\,dt'\right)e^{j\omega t}\,d\omega\\
+        &=\int_{-\infty}^{\infty}f(t')
+        \left[\frac{1}{2\pi}\int_{-\Omega}^{\Omega}e^{j\omega(t-t')}\,d\omega\right]dt'
+        \end{aligned}$$
+        <p>
+          括号中的积分可以直接算出。令 $u=t-t'$，则
+        </p>
+        $$D_\Omega(u)=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}e^{j\omega u}\,d\omega
+        =\frac{\sin(\Omega u)}{\pi u},
+        \qquad D_\Omega(0)=\frac{\Omega}{\pi}$$
+        <p>
+          所以
+        </p>
+        $$f_\Omega(t)=\int_{-\infty}^{\infty}f(t')D_\Omega(t-t')\,dt'$$
+        <p>
+          <strong>第二步：$D_\Omega$ 的性质。</strong>
+          由换元 $v=\Omega u$ 和 Dirichlet 积分
+          $\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=\pi$，有
+        </p>
+        $$\int_{-\infty}^{\infty}D_\Omega(u)\,du
+        =\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=1$$
+        <p>
+          又因为 $D_\Omega$ 是偶函数，且对任意固定的 $\eta&gt;0$，
+          当 $\Omega\to\infty$ 时 $D_\Omega(u)$ 在 $|u|\ge\eta$ 上快速振荡，
+          有
+        </p>
+        $$\lim_{\Omega\to\infty}\int_{|u|\ge\eta}D_\Omega(u)\,du=0,
+        \qquad
+        \lim_{\Omega\to\infty}\int_{-\eta}^{\eta}D_\Omega(u)\,du=1$$
+        <p>
+          也就是说，$D_\Omega$ 的全部“面积”逐渐集中到原点附近，
+          起到 $\delta$ 函数的作用。
+        </p>
+        <p>
+          <strong>第三步：取极限。</strong>
+          先设 $t$ 是 $f$ 的连续点。固定 $\eta&gt;0$，
+          把积分拆成 $|u|\lt\eta$ 和 $|u|\ge\eta$ 两部分。
+          当 $\Omega\to\infty$ 时，外部积分趋于 0；内部积分写成
+          $f(t)+[f(t+u)-f(t)]$，其中第一项由上面的归一化性质给出 $f(t)$。
+          由于 $f$ 在 $t$ 附近分段光滑，$|f(t+u)-f(t)|=O(u)$，
+          结合 $|D_\Omega(u)|\le 1/(\pi|u|)$，余项在 $|u|\lt\eta$ 上一致有界，
+          可先令 $\Omega\to\infty$ 再令 $\eta\to0$ 使其趋于 0。
+          因此 $f_\Omega(t)\to f(t)$。
+        </p>
+        <p>
+          若 $t$ 是跳变点，把 $u&gt;0$ 和 $u&lt;0$ 两侧分别按上面的方法处理，
+          分别得到 $f(t^+)/2$ 和 $f(t^-)/2$，合起来就是
+          $\frac12[f(t^-)+f(t^+)]$。证毕。
+        </p>
+      </div>
+      <p>
+        直观上，这正是 6.2 中 $\delta_\varepsilon$ 的筛选性质：
+        $D_\Omega(t-t')$ 在 $\Omega\to\infty$ 时就是 $\delta(t-t')$，
+        而逆变换就是对 $f(t')$ 做加权筛选。
+        如果 $F(\omega)$ 本身还绝对可积，那么上面的极限可以直接取成普通积分；
+        对于不绝对可积的情形，对称截断的定义保证了结论仍然成立。
+      </p>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用 numpy 数值观察两件事：窄脉冲近似 $\delta_\varepsilon$ 的筛选积分如何趋于 $f(t_0)$，
+        以及截断逆积分如何用矩形脉冲的频谱还原时域波形。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 利用 δ 函数的筛选性质和尺度性质计算积分</summary>
+        <div class="answer">
+          (1) 求 $\displaystyle\int_{-\infty}^{\infty}(t^2+1)\delta(t-2)\,dt$。
+          由筛选性质取 $t=2$，得 $2^2+1=5$。
+
+          (2) 求 $\displaystyle\int_{-\infty}^{\infty}\sin t\,\delta\!\left(t-\frac{\pi}{2}\right)dt$。
+          取 $t=\frac{\pi}{2}$，得 $\sin\frac{\pi}{2}=1$。
+
+          (3) 求 $\displaystyle\int_{-\infty}^{\infty}e^{-t}\delta(2t-2)\,dt$。
+          由尺度性质 $\delta(2t-2)=\frac12\delta(t-1)$，所以
+          $$\frac12\int_{-\infty}^{\infty}e^{-t}\delta(t-1)\,dt
+          =\frac12e^{-1}$$
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 用 δ 函数求 $\cos(\omega_0t)$ 与 $\sin(\omega_0t)$ 的傅里叶变换</summary>
+        <div class="answer">
+          由 $1\leftrightarrow 2\pi\delta(\omega)$ 和频移性质，
+          $e^{j\omega_0t}\leftrightarrow 2\pi\delta(\omega-\omega_0)$，
+          $e^{-j\omega_0t}\leftrightarrow 2\pi\delta(\omega+\omega_0)$。
+          代入欧拉公式
+          $\cos(\omega_0t)=\dfrac{e^{j\omega_0t}+e^{-j\omega_0t}}{2}$，得
+          $$\cos(\omega_0t)\leftrightarrow
+          \pi\left[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\right]$$
+          同样，
+          $\sin(\omega_0t)=\dfrac{e^{j\omega_0t}-e^{-j\omega_0t}}{2j}$，得
+          $$\sin(\omega_0t)\leftrightarrow
+          j\pi\left[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)\right]$$
+          结果的虚部与实信号频谱的共轭对称一致：$\cos$ 的频谱是实偶的冲激对，
+          $\sin$ 的频谱是纯虚奇的冲激对。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 用对偶性求 $P_\tau(t)=\tau\operatorname{sinc}(t\tau/2)$ 的傅里叶变换</summary>
+        <div class="answer">
+          已知矩形脉冲 $p_\tau(t)$（偶函数）的傅里叶变换为
+          $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
+          对偶性指出：若 $f(t)\leftrightarrow F(\omega)$，则
+          $F(t)\leftrightarrow 2\pi f(-\omega)$。
+          这里取 $f=p_\tau$、$F=P_\tau$，于是
+          $$P_\tau(t)\leftrightarrow 2\pi p_\tau(-\omega)$$
+          因为 $p_\tau$ 是偶函数，$p_\tau(-\omega)=p_\tau(\omega)$，所以
+          $$\tau\operatorname{sinc}\!\left(\frac{t\tau}{2}\right)
+          \leftrightarrow 2\pi\,p_\tau(\omega)$$
+          也就是说，sinc 形脉冲的频谱是矩形窗（高度为 $2\pi$），
+          与 5.3 的矩形脉冲—sinc 变换对互为对偶。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>离散傅里叶变换（DFT）</b>
+        <p>从连续信号到离散序列：采样、混叠、频率栅格与 DFT 的定义。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第六章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initDeltaDemo } from "../assets/delta-demo.js";
+    import { initInverseDemo } from "../assets/inverse-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const deltaDemo = document.getElementById("delta-demo");
+    if (deltaDemo) initDeltaDemo(deltaDemo);
+
+    const inverseDemo = document.getElementById("inverse-demo");
+    if (inverseDemo) initInverseDemo(inverseDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+def trapz(y, x): return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+
+# δ 函数近似与筛选性质
+def delta_eps(t, eps):
+    return np.exp(-(t / eps) ** 2) / (np.sqrt(np.pi) * eps)
+def f(t): return 1 + 0.5 * np.cos(2 * t)
+t = np.linspace(-4, 4, 200001)
+t0 = 1.0
+for eps in (0.5, 0.2, 0.05):
+    I = trapz(f(t) * delta_eps(t - t0, eps), t)
+    print(f"ε={eps}: ∫f δ_ε = {I:.4f}，f(t0)={f(t0):.4f}")
+
+# 截断逆积分：还原 τ=1 的矩形脉冲
+def P(w): return np.sinc(w / (2 * np.pi))  # Pτ(ω)=sinc(ω/2)
+for Om in (4.0, 12.0, 25.0):
+    w = np.linspace(0, Om, 40001)
+    def inv(tt): return trapz(P(w) * np.cos(w * tt), w) / np.pi
+    print(f"Ω={Om:4.1f}: fΩ(0)={inv(0):.4f}, fΩ(0.5)={inv(0.5):.4f}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((link) => ({ link, el: document.querySelector(link.getAttribute("href")) }))
+      .filter((t) => t.el);
+    if (targets.length) {
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 120;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= offset) current = t;
+          else break;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom) current = targets[targets.length - 1];
+        for (const t of targets) {
+          t.link.classList.toggle("active", t === current);
+        }
+      };
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      updateActive();
+    }
+  </script>
+
+</body>
+</html>

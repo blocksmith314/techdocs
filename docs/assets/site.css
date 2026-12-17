@@ -722,6 +722,8 @@ html[data-theme="light"] .next-chapter {
 #sinc-canvas { width: 100%; height: 480px; display: block; }
 #shift-canvas { width: 100%; height: 500px; display: block; }
 #modulation-canvas { width: 100%; height: 460px; display: block; }
+#delta-canvas { width: 100%; height: 420px; display: block; }
+#inverse-canvas { width: 100%; height: 520px; display: block; }
 #euler3d-canvas {
   width: 100%;
   max-width: 440px;
@@ -759,6 +761,8 @@ html[data-theme="light"] .next-chapter {
   #sinc-canvas { height: 420px; }
   #shift-canvas { height: 440px; }
   #modulation-canvas { height: 400px; }
+  #delta-canvas { height: 380px; }
+  #inverse-canvas { height: 480px; }
   #euler3d-canvas { height: 380px; }
   #arch-spiral-canvas, #log-spiral-canvas { height: 360px; }
   #euler-canvas { height: 340px; }
@@ -832,6 +836,12 @@ html[data-theme="light"] .next-chapter {
 .legend-line.sinc-spectrum { border-top-color: var(--accent2); }
 .legend-line.ctft-stem { border-top-color: var(--accent2); }
 .legend-line.ctft-envelope { border-top-color: var(--ok); }
+.legend-line.delta-f { border-top-color: var(--accent); }
+.legend-line.delta-average { border-top-color: var(--accent2); }
+.legend-line.delta-target { border-top-style: dashed; border-top-color: var(--muted); }
+.legend-line.inverse-spectrum { border-top-color: var(--accent2); }
+.legend-line.inverse-signal { border-top-color: var(--accent); }
+.legend-line.inverse-target { border-top-style: dashed; border-top-color: var(--muted); }
 .legend-line.shift-orig { border-top-style: dashed; border-top-color: var(--muted); }
 .legend-line.shift-shift { border-top-color: var(--accent); }
 .legend-line.shift-phase { border-top-color: var(--accent2); }
