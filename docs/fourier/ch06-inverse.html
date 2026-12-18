@@ -68,7 +68,7 @@
         第五章用 $T\to\infty$ 从傅里叶级数得到连续傅里叶变换，
         并把逆变换的严格证明和 $\delta$ 函数留到了本章。
         这一章先引入 $\delta$ 函数与筛选性质，用它写出常见信号的广义频谱；
-        再用 Dirichlet 核证明逆变换确实能从 $F(\omega)$ 还原 $f(t)$，
+        再用 Dirichlet 核（Dirichlet kernel）证明逆变换确实能从 $F(\omega)$ 还原 $f(t)$，
         并为下一章把连续频谱变成离散序列做准备。
       </p>
       <div class="takeaways">
@@ -144,7 +144,7 @@
           $P_\tau(\omega)=\operatorname{sinc}(\omega/2)$；下图实线是数值计算的
           $f_\Omega(t)$，虚线是目标矩形脉冲 $p_\tau(t)$。
           增大 $\Omega$：脉冲内部 $f_\Omega(0)\to 1$，跳变点 $t=\pm 0.5$ 处趋于 $0.5$，
-          但跳变附近始终有振荡过冲（约 9%），这是有限频带截断造成的 Gibbs 现象。
+          但跳变附近始终有振荡过冲（$\Omega\to\infty$ 时约 9%），这是有限频带截断造成的 Gibbs 现象。
           试一试：把 Ω 从 2 拖到 25，观察 $f_\Omega(0)$、$f_\Omega(\tau/2)$ 如何振荡收敛，
           以及边缘过冲如何变窄。
         </p>
@@ -159,7 +159,7 @@
       </p>
       $$\delta_\varepsilon(t)=\begin{cases}
       \dfrac{1}{2\varepsilon}, & |t|\lt\varepsilon,\\[4pt]
-      0, & |t|\gt\varepsilon,
+      0, & |t|\ge\varepsilon,
       \end{cases}
       \qquad
       \int_{-\infty}^{\infty}\delta_\varepsilon(t)\,dt=1$$
@@ -179,7 +179,7 @@
         换用高斯脉冲等任何面积保持 1 的窄脉冲族，极限都相同。
       </p>
       <p>
-        $\delta$ 函数的核心性质是<strong>筛选性质</strong>：
+        $\delta$ 函数的核心性质是<strong>筛选性质</strong>（sifting property）：
         与 $\delta(t-t_0)$ 相乘再积分，相当于在 $t_0$ 处取样。
         下面的演示用宽度为 $2\varepsilon$ 的矩形近似脉冲观察这个极限：
       </p>
@@ -235,7 +235,7 @@
           特别地，$\int_{-\infty}^{\infty}\delta(t)\,dt=1$。
         </li>
         <li>
-          <strong>冲激串采样</strong>：
+          <strong>冲激串（impulse train）采样</strong>：
           $\displaystyle\int_{-\infty}^{\infty}f(t)\sum_{k=-\infty}^{\infty}\delta(t-kT)\,dt
           =\sum_{k=-\infty}^{\infty}f(kT)$。
           它把连续函数 $f$ 变成间隔为 $T$ 的采样值之和，是下一章离散化的起点。
@@ -328,17 +328,17 @@
       <p>
         也就是说，周期信号的频谱是间隔为 $\omega_0$ 的一串冲激，
         每个冲激的“面积权重”是 $2\pi c_n$。
-        这与 5.4 的离散谱线不同：傅里叶级数的谱线高度是 $c_n$（5.4 演示画的是 $Tc_n$），
-        而傅里叶变换把周期信号写成冲激时权重是 $2\pi c_n$，两者只差一个归一化常数。
-        例如对 5.4 的周期矩形脉冲串，
-        $c_n=\frac1T P_\tau(n\omega_0)$，所以冲激权重为
+        与 5.4 的离散谱线对照：5.4 演示画的是归一化谱线高度 $Tc_n$，而冲激权重是
       </p>
-      $$2\pi c_n=\frac{2\pi}{T}P_\tau(n\omega_0)=\omega_0 P_\tau(n\omega_0)$$
+      $$2\pi c_n=\frac{2\pi}{T}(Tc_n)=\omega_0(Tc_n)$$
       <p>
-        它仍然落在单脉冲的 sinc 包络上，只是每个冲激代表一条离散谱线。
+        即比演示中的谱线高度多乘一个间隔因子 $\omega_0$（$\omega_0=2\pi/T$）。
+        对 5.4 的周期矩形脉冲串，代入 $c_n=\frac1T P_\tau(n\omega_0)$ 得
+        $2\pi c_n=\omega_0 P_\tau(n\omega_0)$，它仍然落在单脉冲的 sinc 包络上，
+        只是每个冲激代表一条离散谱线。
       </p>
       <p>
-        最后介绍<strong>对偶性</strong>：若 $f(t)\leftrightarrow F(\omega)$，则
+        最后介绍<strong>对偶性</strong>（duality）：若 $f(t)\leftrightarrow F(\omega)$，则
       </p>
       $$F(t)\;\longleftrightarrow\;2\pi f(-\omega)$$
       <p>
@@ -362,8 +362,9 @@
       \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
       \qquad \omega_0=\frac{2\pi}{T}$$
       <p>
-        这个结果表示“时域周期采样对应频域周期延拓”，
-        正好是第 7 章讨论采样与混叠的出发点。
+        第 7 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
+        在频域就相当于与冲激串卷积，得到“时域周期采样对应频域周期延拓”；
+        这里的结果正是讨论采样与混叠的出发点。
       </p>
 
       <!-- ── 6.4 逆变换的严格证明 ─────────────── -->
@@ -435,13 +436,15 @@
         $$\int_{-\infty}^{\infty}D_\Omega(u)\,du
         =\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=1$$
         <p>
-          又因为 $D_\Omega$ 是偶函数，且对任意固定的 $\eta&gt;0$，
-          当 $\Omega\to\infty$ 时 $D_\Omega(u)$ 在 $|u|\ge\eta$ 上快速振荡，
-          有
+          又因为 $D_\Omega$ 是偶函数，对任意固定的 $\eta&gt;0$，作代换 $v=\Omega u$：
         </p>
-        $$\lim_{\Omega\to\infty}\int_{|u|\ge\eta}D_\Omega(u)\,du=0,
-        \qquad
-        \lim_{\Omega\to\infty}\int_{-\eta}^{\eta}D_\Omega(u)\,du=1$$
+        $$\int_{-\eta}^{\eta}D_\Omega(u)\,du
+        =\frac{2}{\pi}\int_0^{\Omega\eta}\frac{\sin v}{v}\,dv
+        \xrightarrow{\Omega\to\infty}1$$
+        <p>
+          再结合总积分为 $1$，立即得到补区间上的积分趋于 $0$：
+        </p>
+        $$\lim_{\Omega\to\infty}\int_{|u|\ge\eta}D_\Omega(u)\,du=0$$
         <p>
           也就是说，$D_\Omega$ 的全部“面积”逐渐集中到原点附近，
           起到 $\delta$ 函数的作用。
@@ -449,16 +452,18 @@
         <p>
           <strong>第三步：取极限。</strong>
           先设 $t$ 是 $f$ 的连续点。固定 $\eta&gt;0$，
-          把积分拆成 $|u|\lt\eta$ 和 $|u|\ge\eta$ 两部分。
-          当 $\Omega\to\infty$ 时，外部积分趋于 0；内部积分写成
-          $f(t)+[f(t+u)-f(t)]$，其中第一项由上面的归一化性质给出 $f(t)$。
-          由于 $f$ 在 $t$ 附近分段光滑，$|f(t+u)-f(t)|=O(u)$，
+          把 $f_\Omega(t)-f(t)$ 按 $|u|\lt\eta$ 和 $|u|\ge\eta$ 拆开。
+          外部积分中 $f(t+u)$ 关于 $u$ 绝对可积，乘以振荡因子 $\sin(\Omega u)$ 后
+          由 Riemann–Lebesgue 引理趋于 $0$；内部积分写成
+          $f(t)+[f(t+u)-f(t)]$ 后，第一项随 $\int_{-\eta}^{\eta}D_\Omega(u)\,du\to1$
+          趋于 $f(t)$。由于 $f$ 在 $t$ 附近分段光滑，$|f(t+u)-f(t)|=O(u)$，
           结合 $|D_\Omega(u)|\le 1/(\pi|u|)$，余项在 $|u|\lt\eta$ 上一致有界，
-          可先令 $\Omega\to\infty$ 再令 $\eta\to0$ 使其趋于 0。
+          可先令 $\Omega\to\infty$，再令 $\eta\to0$ 使其趋于 $0$。
           因此 $f_\Omega(t)\to f(t)$。
         </p>
         <p>
-          若 $t$ 是跳变点，把 $u&gt;0$ 和 $u&lt;0$ 两侧分别按上面的方法处理，
+          若 $t$ 是跳变点，由于 $D_\Omega$ 是偶函数，正、负半轴各占总面积的一半。
+          把 $u&gt;0$ 和 $u&lt;0$ 两侧分别按上面的方法处理，
           分别得到 $f(t^+)/2$ 和 $f(t^-)/2$，合起来就是
           $\frac12[f(t^-)+f(t^+)]$。证毕。
         </p>
@@ -474,8 +479,8 @@
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
-        用 numpy 数值观察两件事：窄脉冲近似 $\delta_\varepsilon$ 的筛选积分如何趋于 $f(t_0)$，
-        以及截断逆积分如何用矩形脉冲的频谱还原时域波形。
+        用 numpy 数值观察三件事：窄脉冲近似 $\delta_\varepsilon$（这里用高斯核）的筛选积分如何趋于 $f(t_0)$，
+        $\delta_\varepsilon$ 的傅里叶变换如何趋于 1，以及截断逆积分如何用矩形脉冲的频谱还原时域波形。
         修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
       </p>
 
@@ -501,10 +506,10 @@
         <div class="answer">
           (1) 求 $\displaystyle\int_{-\infty}^{\infty}(t^2+1)\delta(t-2)\,dt$。
           由筛选性质取 $t=2$，得 $2^2+1=5$。
-
+          <br><br>
           (2) 求 $\displaystyle\int_{-\infty}^{\infty}\sin t\,\delta\!\left(t-\frac{\pi}{2}\right)dt$。
           取 $t=\frac{\pi}{2}$，得 $\sin\frac{\pi}{2}=1$。
-
+          <br><br>
           (3) 求 $\displaystyle\int_{-\infty}^{\infty}e^{-t}\delta(2t-2)\,dt$。
           由尺度性质 $\delta(2t-2)=\frac12\delta(t-1)$，所以
           $$\frac12\int_{-\infty}^{\infty}e^{-t}\delta(t-1)\,dt
@@ -526,7 +531,7 @@
           $\sin(\omega_0t)=\dfrac{e^{j\omega_0t}-e^{-j\omega_0t}}{2j}$，得
           $$\sin(\omega_0t)\leftrightarrow
           j\pi\left[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)\right]$$
-          结果的虚部与实信号频谱的共轭对称一致：$\cos$ 的频谱是实偶的冲激对，
+          两个结果的对称性符合实信号频谱的共轭对称：$\cos$ 的频谱是实偶的冲激对，
           $\sin$ 的频谱是纯虚奇的冲激对。
         </div>
       </details>
@@ -543,8 +548,8 @@
           因为 $p_\tau$ 是偶函数，$p_\tau(-\omega)=p_\tau(\omega)$，所以
           $$\tau\operatorname{sinc}\!\left(\frac{t\tau}{2}\right)
           \leftrightarrow 2\pi\,p_\tau(\omega)$$
-          也就是说，sinc 形脉冲的频谱是矩形窗（高度为 $2\pi$），
-          与 5.3 的矩形脉冲—sinc 变换对互为对偶。
+          也就是说，sinc 形脉冲的频谱是宽度为 $\tau$、高度为 $2\pi$ 的矩形脉冲
+          $2\pi p_\tau(\omega)$，与 5.3 的矩形脉冲—sinc 变换对互为对偶。
         </div>
       </details>
 
@@ -597,7 +602,7 @@
       initPyRunner(runner, `import numpy as np
 def trapz(y, x): return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
 
-# δ 函数近似与筛选性质
+# δ 函数近似与筛选性质（用高斯核，与正文矩形核同一极限）
 def delta_eps(t, eps):
     return np.exp(-(t / eps) ** 2) / (np.sqrt(np.pi) * eps)
 def f(t): return 1 + 0.5 * np.cos(2 * t)
@@ -606,6 +611,11 @@ t0 = 1.0
 for eps in (0.5, 0.2, 0.05):
     I = trapz(f(t) * delta_eps(t - t0, eps), t)
     print(f"ε={eps}: ∫f δ_ε = {I:.4f}，f(t0)={f(t0):.4f}")
+
+# 广义变换对：δ_ε 的频谱随 ε→0 趋于 1
+for eps in (0.5, 0.2, 0.05):
+    F_eps = trapz(delta_eps(t, eps) * np.exp(-1j * 2 * t), t)
+    print(f"ε={eps}: FT[δ_ε](ω=2) = {F_eps.real:.4f}，理论 1")
 
 # 截断逆积分：还原 τ=1 的矩形脉冲
 def P(w): return np.sinc(w / (2 * np.pi))  # Pτ(ω)=sinc(ω/2)
