@@ -300,9 +300,16 @@
       <h2 id="generalized-ft">6.3 常见信号的广义傅里叶变换</h2>
       <p>
         有了 $\delta$ 函数，傅里叶变换可以推广到不满足绝对可积条件的常见信号。
-        计算时仍然套用正变换
-        $F(\omega)=\int f(t)e^{-j\omega t}\,dt$，只是积分按 $\delta$ 的筛选性质理解。
-        先看几种最基本的信号。
+        本节按三步展开：先求 $\delta$、常数、复指数与正余弦这几类基本信号的变换对；
+        再利用线性性写出周期信号的冲激谱，并与 5.4 的离散谱线对照；
+        最后介绍对偶性，它可以把已知变换对“翻转”成新的变换对。
+      </p>
+
+      <h3>6.3.1 基本广义变换对</h3>
+      <p>
+        计算时仍然套用正变换 $F(\omega)=\int f(t)e^{-j\omega t}\,dt$，
+        只是积分按 $\delta$ 的筛选性质理解；对不绝对可积的常数，
+        则反过来用逆变换验证。
       </p>
       <p>
         <strong>单位冲激</strong>：由筛选性质，
@@ -349,10 +356,12 @@
         </table>
       </div>
 
+      <h3>6.3.2 周期信号与冲激串</h3>
       <p>
+        任意周期信号都是复指数的线性组合，因此利用 6.3.1 的
+        $e^{j\omega_0t}$ 变换对和线性性，就能直接写出它的广义傅里叶变换。
         对周期为 $T$ 的信号，5.1 已把它写成复指数级数
-        $f_T(t)=\sum c_ne^{jn\omega_0t}$，其中 $\omega_0=2\pi/T$。
-        对每一项使用上面的 $e^{j\omega_0t}$ 变换对，由线性性得到
+        $f_T(t)=\sum c_ne^{jn\omega_0t}$，其中 $\omega_0=2\pi/T$。逐项变换得
       </p>
       $$f_T(t)=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}
       \;\longleftrightarrow\;
@@ -370,7 +379,83 @@
         只是每个冲激代表一条离散谱线。
       </p>
       <p>
-        最后介绍<strong>对偶性</strong>（duality）：若 $f(t)\leftrightarrow F(\omega)$，则
+        下面的演示把两种表示放在同一纵轴下对比：
+        上图是 5.4 的归一化谱线高度 $Tc_n$，下图是 6.3 的冲激权重 $2\pi c_n$。
+      </p>
+
+      <div class="demo-card" id="spectrum-compare-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 谱线高度与冲激权重对比</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini spectrum-compare-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>周期 T</span>
+            <input type="range" min="4" max="20" step="0.5" value="8" data-ctrl="period" aria-label="周期 T">
+            <output data-out="period">8.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>脉宽 τ</span>
+            <input type="range" min="0.5" max="2" step="0.1" value="1" data-ctrl="tau" aria-label="矩形脉冲宽度 τ">
+            <output data-out="tau">1.0</output>
+          </label>
+        </div>
+        <canvas id="spectrum-compare-canvas" role="img"
+          aria-label="周期脉冲串两种频谱表示对比：上图是归一化谱线高度 Tc_n 与 sinc 包络 Pτ(ω)，下图是冲激权重 2πc_n 与缩放后的包络 ω0Pτ(ω)，两图共用纵轴"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line compare-height" aria-hidden="true"></i>谱线高度 $Tc_n$（上图）</span>
+          <span><i class="legend-line compare-envelope" aria-hidden="true"></i>包络 $P_\tau(\omega)$</span>
+          <span><i class="legend-line compare-weight" aria-hidden="true"></i>冲激权重 $2\pi c_n$（下图）</span>
+          <span><i class="legend-line compare-scaled" aria-hidden="true"></i>缩放包络 $\omega_0P_\tau(\omega)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>周期 $T$</span><b data-stat="period">—</b></div>
+            <div><span>谱线间隔 $\omega_0$</span><b data-stat="w0">—</b></div>
+            <div><span>$n=1$：$Tc_1$</span><b data-stat="tc1">—</b></div>
+            <div><span>$n=1$：$2\pi c_1$</span><b data-stat="imp1">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>上图（5.4 的离散谱线）：</strong>竖线高度是归一化谱线高度
+            $Tc_n=P_\tau(n\omega_0)$，它们落在单脉冲频谱的 sinc 包络 $P_\tau(\omega)$ 上；
+            改变 $T$ 只改变谱线间隔 $\omega_0=2\pi/T$，不改变包络形状。
+          </p>
+          <p>
+            <strong>下图（6.3 的冲激谱）：</strong>每个冲激的权重是
+            $2\pi c_n=\omega_0(Tc_n)$，即高度等于上图谱线高度乘以 $\omega_0$；
+            虚线是缩放后的包络 $\omega_0P_\tau(\omega)$。两图使用同一纵轴刻度，可以直接比较高度。
+          </p>
+          <p>
+            <strong>试一试：</strong>固定 $\tau=1$，把 $T$ 从 4 拖到 20：
+            上图包络不变、谱线变密；下图冲激间隔变小的同时，高度也按 $\omega_0=2\pi/T$
+            缩小（$T=4$ 时比上图高，$T=20$ 时明显更矮）。
+            再固定 $T$ 拖动 $\tau$，观察两图主瓣怎样随脉宽变化。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        <strong>特例：冲激串。</strong>周期为 $T$ 的冲激串
+        $\sum_k\delta(t-kT)$ 本身也是周期信号，它的复系数为 $c_n=1/T$，
+        代入上面的周期信号公式得到
+      </p>
+      $$\sum_{k=-\infty}^{\infty}\delta(t-kT)
+      \;\longleftrightarrow\;
+      \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
+      \qquad \omega_0=\frac{2\pi}{T}$$
+      <p>
+        第 7 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
+        在频域就相当于与冲激串卷积，得到“时域周期采样对应频域周期延拓”；
+        这里的结果正是讨论采样与混叠的出发点。
+      </p>
+
+      <h3>6.3.3 对偶性</h3>
+      <p>
+        对偶性（duality）是得到新变换对的另一个工具：若 $f(t)\leftrightarrow F(\omega)$，则
       </p>
       $$F(t)\;\longleftrightarrow\;2\pi f(-\omega)$$
       <p>
@@ -384,19 +469,8 @@
       <p>
         其中方括号内的积分按 $\delta$ 函数的积分表示理解为 $2\pi\delta(x+\omega)$。
         对偶性可以把已知的变换对翻转成新的变换对，后面的练习会用到它。
-      </p>
-      <p>
-        作为 $\delta$ 函数的一个典型应用，周期为 $T$ 的冲激串
-        $\sum_k\delta(t-kT)$ 的复系数为 $c_n=1/T$，代入周期信号的公式得到
-      </p>
-      $$\sum_{k=-\infty}^{\infty}\delta(t-kT)
-      \;\longleftrightarrow\;
-      \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
-      \qquad \omega_0=\frac{2\pi}{T}$$
-      <p>
-        第 7 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
-        在频域就相当于与冲激串卷积，得到“时域周期采样对应频域周期延拓”；
-        这里的结果正是讨论采样与混叠的出发点。
+        至此，基本信号的变换对和主要工具都已齐备；6.4 将回到 6.1 留下的问题，
+        严格证明傅里叶逆变换。
       </p>
 
       <!-- ── 6.4 逆变换的严格证明 ─────────────── -->
@@ -621,6 +695,7 @@
   <script type="module">
     import { initDeltaDemo } from "../assets/delta-demo.js";
     import { initInverseDemo } from "../assets/inverse-demo.js";
+    import { initSpectrumCompareDemo } from "../assets/spectrum-compare-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const deltaDemo = document.getElementById("delta-demo");
@@ -628,6 +703,9 @@
 
     const inverseDemo = document.getElementById("inverse-demo");
     if (inverseDemo) initInverseDemo(inverseDemo);
+
+    const compareDemo = document.getElementById("spectrum-compare-demo");
+    if (compareDemo) initSpectrumCompareDemo(compareDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
