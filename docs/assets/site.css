@@ -869,7 +869,12 @@ html[data-theme="light"] .next-chapter {
 }
 .demo-note li + li { margin-top: 6px; }
 .demo-note li::marker { color: var(--accent); }
-.demo-note p { margin: 8px 0 0; }
+.demo-note p {
+  margin: 8px 0 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
 
 a.next-chapter { display: block; color: var(--muted); text-decoration: none; }
 a.next-chapter:hover { border-color: rgba(76, 201, 240, .5); }

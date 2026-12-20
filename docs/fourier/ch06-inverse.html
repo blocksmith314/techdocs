@@ -102,11 +102,23 @@
       <p>
         当 $\Omega\to\infty$ 时，希望 $f_\Omega(t)\to f(t)$。
         以 5.3 的矩形脉冲为例，$f(t)=p_\tau(t)$，它的频谱是
-        $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
-        因为 $P_\tau$ 是实偶函数，截断逆积分可以写成
+        $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$，
+        它是实偶函数。代入截断逆积分，逐步利用欧拉公式、奇偶对称化简：
       </p>
-      $$f_\Omega(t)=\frac{1}{\pi}\int_0^\Omega P_\tau(\omega)\cos(\omega t)\,d\omega$$
+      $$\begin{aligned}
+      f_\Omega(t)
+      &=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}P_\tau(\omega)e^{j\omega t}\,d\omega\\
+      &=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}P_\tau(\omega)
+      \bigl[\cos(\omega t)+j\sin(\omega t)\bigr]\,d\omega\\
+      &=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}P_\tau(\omega)\cos(\omega t)\,d\omega
+      +\underbrace{\frac{j}{2\pi}\int_{-\Omega}^{\Omega}P_\tau(\omega)\sin(\omega t)\,d\omega}_{=0}\\
+      &=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}P_\tau(\omega)\cos(\omega t)\,d\omega\\
+      &=\frac{1}{\pi}\int_0^\Omega P_\tau(\omega)\cos(\omega t)\,d\omega
+      \end{aligned}$$
       <p>
+        其中虚部积分是奇函数在对称区间上的积分，因此为 0；
+        剩下的实部被积函数是偶函数，在 $[-\Omega,\Omega]$ 上的积分等于
+        $[0,\Omega]$ 上的积分的两倍，于是 $\dfrac{2}{2\pi}=\dfrac{1}{\pi}$。
         下面拖动 $\Omega$ 观察有限频带合成时域信号的过程（固定 $\tau=1$）：
       </p>
 
@@ -139,15 +151,34 @@
             <div><span>曲线最大值</span><b data-stat="max">—</b></div>
           </div>
         </div>
-        <p class="demo-note">
-          固定 $\tau=1$。上图的阴影是逆积分所用的频带 $[-\Omega,\Omega]$，曲线是
-          $P_\tau(\omega)=\operatorname{sinc}(\omega/2)$；下图实线是数值计算的
-          $f_\Omega(t)$，虚线是目标矩形脉冲 $p_\tau(t)$。
-          增大 $\Omega$：脉冲内部 $f_\Omega(0)\to 1$，跳变点 $t=\pm 0.5$ 处趋于 $0.5$，
-          但跳变附近始终有振荡过冲（$\Omega\to\infty$ 时约 9%），这是有限频带截断造成的 Gibbs 现象。
-          试一试：把 Ω 从 2 拖到 25，观察 $f_\Omega(0)$、$f_\Omega(\tau/2)$ 如何振荡收敛，
-          以及边缘过冲如何变窄。
-        </p>
+        <div class="demo-note">
+          <p>
+            <strong>上图（频域）：</strong>固定 $\tau=1$，曲线是矩形脉冲的频谱
+            $P_\tau(\omega)=\operatorname{sinc}(\omega/2)$；阴影表示截断逆积分实际保留的频带
+            $[-\Omega,\Omega]$，两条竖虚线位于 $\pm\Omega$。
+            拖动 $\Omega$ 时，阴影会随之变宽或变窄。
+          </p>
+          <p>
+            <strong>下图（时域）：</strong>实线是对阴影内的频谱做截断逆积分得到的
+            $f_\Omega(t)=\frac{1}{\pi}\int_0^\Omega P_\tau(\omega)\cos(\omega t)\,d\omega$
+            （数值计算），虚线是目标矩形脉冲 $p_\tau(t)$，跳变点在 $t=\pm 0.5$。
+            $\Omega$ 较小时，阴影只覆盖零频附近的一小段，下方曲线平缓而宽；
+            增大 $\Omega$ 后：
+            在脉冲区间 $|t|\lt0.5$ 内，$f_\Omega(t)\to 1$（如中心点 $f_\Omega(0)\to1$）；
+            在脉冲区间外 $|t|\gt0.5$，$f_\Omega(t)\to 0$；
+            在跳变点 $t=\pm0.5$ 处，$f_\Omega(t)\to 0.5$。
+          </p>
+          <p>
+            <strong>注意：</strong>即使 $\Omega$ 很大，跳变附近仍有过冲振荡
+            （$\Omega\to\infty$ 时约 9%），这是有限频带截断造成的 Gibbs 现象；
+            它只会随 $\Omega$ 增大而变窄，不会消失。
+          </p>
+          <p>
+            <strong>试一试：</strong>先把 $\Omega$ 拖到较小的 2，观察阴影很窄时下方曲线多么平缓；
+            再慢慢拖到 25，对照上下两图，看 $f_\Omega(0)$、$f_\Omega(\tau/2)$ 如何振荡收敛，
+            以及边缘过冲如何变窄。
+          </p>
+        </div>
       </div>
 
       <!-- ── 6.2 δ 函数与筛选性质 ─────────────── -->
