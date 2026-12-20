@@ -1,5 +1,5 @@
 // 交互演示：δ 函数的矩形近似与筛选性质
-// 调节窗口宽度 ε 与取样位置 t0，观察窗口平均趋于 f(t0)。
+// 调节窗口宽度 ε 与取样位置 t0，观察 f(t) 在窗口内的平均值趋于 f(t0)。
 
 const PALETTES = {
   dark: {
@@ -124,7 +124,7 @@ export function initDeltaDemo(root) {
     ctx.fillStyle = p.muted;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("时域：f(t) 与窗口平均", x0, top - 20);
+    ctx.fillText("时域：f(t) 与窗口内平均值", x0, top - 20);
 
     // 网格与刻度
     ctx.save();
@@ -200,7 +200,7 @@ export function initDeltaDemo(root) {
     }
     ctx.stroke();
 
-    // 窗口平均线段
+    // 窗口内平均值线段
     ctx.strokeStyle = p.average;
     ctx.lineWidth = 3;
     line(bandL, ty(integral), bandR, ty(integral));

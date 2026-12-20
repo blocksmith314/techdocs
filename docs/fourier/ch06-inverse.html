@@ -235,10 +235,10 @@
           </label>
         </div>
         <canvas id="delta-canvas" role="img"
-          aria-label="δ 函数近似与筛选性质：f(t) 曲线和以 t₀ 为中心、宽度 2ε 的积分窗口，窗口平均随 ε 缩小趋于 f(t₀)"></canvas>
+          aria-label="δ 函数近似与筛选性质：f(t) 曲线和以 t₀ 为中心、宽度 2ε 的积分窗口，f(t) 在窗口内的平均值随 ε 缩小趋于 f(t₀)"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
           <span><i class="legend-line delta-f" aria-hidden="true"></i>被积函数 $f(t)$</span>
-          <span><i class="legend-line delta-average" aria-hidden="true"></i>窗口平均 $\int f\,\delta_\varepsilon$</span>
+          <span><i class="legend-line delta-average" aria-hidden="true"></i>窗口内平均值 $\int f\,\delta_\varepsilon$</span>
           <span><i class="legend-line delta-target" aria-hidden="true"></i>真值 $f(t_0)$</span>
         </div>
         <div class="demo-stats">
@@ -254,7 +254,8 @@
           筛选积分 $\int f(t)\delta_\varepsilon(t-t_0)\,dt$ 正好是 $f$ 在窗口
           $[t_0-\varepsilon,t_0+\varepsilon]$ 上的平均值；
           阴影窗口的宽度是 $2\varepsilon$，$\delta_\varepsilon$ 的高度是 $\frac{1}{2\varepsilon}$。
-          缩小 $\varepsilon$（窗口变窄），窗口平均趋于 $f(t_0)$。
+          缩小 $\varepsilon$（窗口变窄），函数 $f(t)$ 在窗口
+          $[t_0-\varepsilon,t_0+\varepsilon]$ 内的平均值趋于 $f(t_0)$。
           试一试：把 ε 从 0.5 拖到 0.05，再拖动 t₀ 到不同位置，观察误差如何随窗口变窄而减小。
         </p>
       </div>
