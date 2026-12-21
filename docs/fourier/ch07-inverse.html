@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>第六章 · 傅里叶逆变换与 δ 函数 — 傅里叶变换 · 交互式讲义</title>
+<title>第七章 · 傅里叶逆变换与 δ 函数 — 傅里叶变换 · 交互式讲义</title>
 <meta name="description" content="引入 δ 函数及其筛选性质，写出常见信号的广义傅里叶变换与周期信号的冲激谱；再用 Dirichlet 核证明傅里叶逆变换，为离散采样与 DFT 做准备。">
 <script>
   (function () {
@@ -37,7 +37,7 @@
       <nav class="site-nav">
         <a href="../index.html">目录</a>
         <a href="./index.html">傅里叶变换</a>
-        <a href="./ch06-inverse.html" class="active">第六章 傅里叶逆变换</a>
+        <a href="./ch07-inverse.html" class="active">第七章 傅里叶逆变换</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
       </nav>
     </div>
@@ -46,10 +46,10 @@
   <div class="page">
     <aside class="toc">
       <div class="toc-title">本页目录</div>
-      <a href="#inverse">6.1 从频谱回到时域</a>
-      <a href="#delta">6.2 δ 函数与筛选性质</a>
-      <a href="#generalized-ft">6.3 常见信号的广义傅里叶变换</a>
-      <a href="#inversion-proof">6.4 逆变换的严格证明</a>
+      <a href="#inverse">7.1 从频谱回到时域</a>
+      <a href="#delta">7.2 δ 函数与筛选性质</a>
+      <a href="#generalized-ft">7.3 常见信号的广义傅里叶变换</a>
+      <a href="#inversion-proof">7.4 逆变换的严格证明</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -60,12 +60,12 @@
         <span class="sep">/</span>
         <a href="./index.html">傅里叶变换</a>
         <span class="sep">/</span>
-        <span>第六章 · 傅里叶逆变换</span>
+        <span>第七章 · 傅里叶逆变换</span>
       </nav>
-      <p class="eyebrow">第六章 · CHAPTER 06</p>
+      <p class="eyebrow">第七章 · CHAPTER 07</p>
       <h1>傅里叶逆变换与 δ 函数</h1>
       <p class="lead">
-        第五章用 $T\to\infty$ 从傅里叶级数得到连续傅里叶变换，
+        第六章用 $T\to\infty$ 从傅里叶级数得到连续傅里叶变换，
         并把逆变换的严格证明和 $\delta$ 函数留到了本章。
         这一章先引入 $\delta$ 函数与筛选性质，用它写出常见信号的广义频谱；
         再用 Dirichlet 核（Dirichlet kernel）证明逆变换确实能从 $F(\omega)$ 还原 $f(t)$，
@@ -80,10 +80,10 @@
         </ul>
       </div>
 
-      <!-- ── 6.1 从频谱回到时域 ─────────────── -->
-      <h2 id="inverse">6.1 从频谱回到时域</h2>
+      <!-- ── 7.1 从频谱回到时域 ─────────────── -->
+      <h2 id="inverse">7.1 从频谱回到时域</h2>
       <p>
-        第五章得到了一对变换：
+        第六章得到了一对变换：
       </p>
       $$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt,
       \qquad
@@ -91,8 +91,8 @@
       <p>
         正变换把时域信号分解到各个频率上，得到频谱 $F(\omega)$；
         逆变换则相反，把每个频率分量 $F(\omega)e^{j\omega t}\,d\omega/(2\pi)$
-        重新叠加回时域。第五章用 $T\to\infty$ 从级数推导出逆变换公式，
-        但没有严格证明它确实还原 $f(t)$；本章 6.4 会补上这个证明。
+        重新叠加回时域。第六章用 $T\to\infty$ 从级数推导出逆变换公式，
+        但没有严格证明它确实还原 $f(t)$；本章 7.4 会补上这个证明。
       </p>
       <p>
         直接对整个频率轴积分要求无穷多频率分量同时参与；
@@ -101,7 +101,7 @@
       $$f_\Omega(t)=\frac{1}{2\pi}\int_{-\Omega}^{\Omega}F(\omega)e^{j\omega t}\,d\omega$$
       <p>
         当 $\Omega\to\infty$ 时，希望 $f_\Omega(t)\to f(t)$。
-        以 5.3 的矩形脉冲为例，$f(t)=p_\tau(t)$，它的频谱是
+        以 6.3 的矩形脉冲为例，$f(t)=p_\tau(t)$，它的频谱是
         $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$，
         它是实偶函数。代入截断逆积分，逐步利用欧拉公式、奇偶对称化简：
       </p>
@@ -181,8 +181,8 @@
         </div>
       </div>
 
-      <!-- ── 6.2 δ 函数与筛选性质 ─────────────── -->
-      <h2 id="delta">6.2 δ 函数与筛选性质</h2>
+      <!-- ── 7.2 δ 函数与筛选性质 ─────────────── -->
+      <h2 id="delta">7.2 δ 函数与筛选性质</h2>
       <p>
         截断逆积分为什么会还原 $f(t)$？关键在于当 $\Omega\to\infty$ 时，
         核函数会集中到 $t=0$ 一点。为此先引入一个面积恒为 1、宽度趋于 0 的脉冲族。
@@ -296,16 +296,16 @@
         </p>
       </div>
 
-      <!-- ── 6.3 广义傅里叶变换 ─────────────── -->
-      <h2 id="generalized-ft">6.3 常见信号的广义傅里叶变换</h2>
+      <!-- ── 7.3 广义傅里叶变换 ─────────────── -->
+      <h2 id="generalized-ft">7.3 常见信号的广义傅里叶变换</h2>
       <p>
         有了 $\delta$ 函数，傅里叶变换可以推广到不满足绝对可积条件的常见信号。
         本节按三步展开：先求 $\delta$、常数、复指数与正余弦这几类基本信号的变换对；
-        再利用线性性写出周期信号的冲激谱，并与 5.4 的离散谱线对照；
+        再利用线性性写出周期信号的冲激谱，并与 6.4 的离散谱线对照；
         最后介绍对偶性，它可以把已知变换对“翻转”成新的变换对。
       </p>
 
-      <h3>6.3.1 基本广义变换对</h3>
+      <h3>7.3.1 基本广义变换对</h3>
       <p>
         计算时仍然套用正变换 $F(\omega)=\int f(t)e^{-j\omega t}\,dt$，
         只是积分按 $\delta$ 的筛选性质理解；对不绝对可积的常数，
@@ -356,11 +356,11 @@
         </table>
       </div>
 
-      <h3>6.3.2 周期信号与冲激串</h3>
+      <h3>7.3.2 周期信号与冲激串</h3>
       <p>
-        任意周期信号都是复指数的线性组合，因此利用 6.3.1 的
+        任意周期信号都是复指数的线性组合，因此利用 7.3.1 的
         $e^{j\omega_0t}$ 变换对和线性性，就能直接写出它的广义傅里叶变换。
-        对周期为 $T$ 的信号，5.1 已把它写成复指数级数
+        对周期为 $T$ 的信号，6.1 已把它写成复指数级数
         $f_T(t)=\sum c_ne^{jn\omega_0t}$，其中 $\omega_0=2\pi/T$。逐项变换得
       </p>
       $$f_T(t)=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}
@@ -369,18 +369,18 @@
       <p>
         也就是说，周期信号的频谱是间隔为 $\omega_0$ 的一串冲激，
         每个冲激的“面积权重”是 $2\pi c_n$。
-        与 5.4 的离散谱线对照：5.4 演示画的是归一化谱线高度 $Tc_n$，而冲激权重是
+        与 6.4 的离散谱线对照：6.4 演示画的是归一化谱线高度 $Tc_n$，而冲激权重是
       </p>
       $$2\pi c_n=\frac{2\pi}{T}(Tc_n)=\omega_0(Tc_n)$$
       <p>
         即比演示中的谱线高度多乘一个间隔因子 $\omega_0$（$\omega_0=2\pi/T$）。
-        对 5.4 的周期矩形脉冲串，代入 $c_n=\frac1T P_\tau(n\omega_0)$ 得
+        对 6.4 的周期矩形脉冲串，代入 $c_n=\frac1T P_\tau(n\omega_0)$ 得
         $2\pi c_n=\omega_0 P_\tau(n\omega_0)$，它仍然落在单脉冲的 sinc 包络上，
         只是每个冲激代表一条离散谱线。
       </p>
       <p>
         下面的演示把两种表示放在同一纵轴下对比：
-        上图是 5.4 的归一化谱线高度 $Tc_n$，下图是 6.3 的冲激权重 $2\pi c_n$。
+        上图是 6.4 的归一化谱线高度 $Tc_n$，下图是 7.3 的冲激权重 $2\pi c_n$。
       </p>
 
       <div class="demo-card" id="spectrum-compare-demo">
@@ -420,12 +420,12 @@
         </div>
         <div class="demo-note">
           <p>
-            <strong>上图（5.4 的离散谱线）：</strong>竖线高度是归一化谱线高度
+            <strong>上图（6.4 的离散谱线）：</strong>竖线高度是归一化谱线高度
             $Tc_n=P_\tau(n\omega_0)$，它们落在单脉冲频谱的 sinc 包络 $P_\tau(\omega)$ 上；
             改变 $T$ 只改变谱线间隔 $\omega_0=2\pi/T$，不改变包络形状。
           </p>
           <p>
-            <strong>下图（6.3 的冲激谱）：</strong>每个冲激的权重是
+            <strong>下图（7.3 的冲激谱）：</strong>每个冲激的权重是
             $2\pi c_n=\omega_0(Tc_n)$，即高度等于上图谱线高度乘以 $\omega_0$；
             虚线是缩放后的包络 $\omega_0P_\tau(\omega)$。两图使用同一纵轴刻度，可以直接比较高度。
           </p>
@@ -448,12 +448,12 @@
       \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
       \qquad \omega_0=\frac{2\pi}{T}$$
       <p>
-        第 7 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
+        第 8 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
         在频域就相当于与冲激串卷积，得到“时域周期采样对应频域周期延拓”；
         这里的结果正是讨论采样与混叠的出发点。
       </p>
 
-      <h3>6.3.3 对偶性</h3>
+      <h3>7.3.3 对偶性</h3>
       <p>
         对偶性（duality）是得到新变换对的另一个工具：若 $f(t)\leftrightarrow F(\omega)$，则
       </p>
@@ -469,14 +469,14 @@
       <p>
         其中方括号内的积分按 $\delta$ 函数的积分表示理解为 $2\pi\delta(x+\omega)$。
         对偶性可以把已知的变换对翻转成新的变换对，后面的练习会用到它。
-        至此，基本信号的变换对和主要工具都已齐备；6.4 将回到 6.1 留下的问题，
+        至此，基本信号的变换对和主要工具都已齐备；7.4 将回到 7.1 留下的问题，
         严格证明傅里叶逆变换。
       </p>
 
-      <!-- ── 6.4 逆变换的严格证明 ─────────────── -->
-      <h2 id="inversion-proof">6.4 逆变换的严格证明</h2>
+      <!-- ── 7.4 逆变换的严格证明 ─────────────── -->
+      <h2 id="inversion-proof">7.4 逆变换的严格证明</h2>
       <p>
-        现在补上第五章留下的证明。先把思路写成一个直观的形式：
+        现在补上第六章留下的证明。先把思路写成一个直观的形式：
         在逆变换中代入 $F(\omega)$，如果交换积分次序，并利用
         $\delta$ 函数的积分表示
       </p>
@@ -575,7 +575,7 @@
         </p>
       </div>
       <p>
-        直观上，这正是 6.2 中 $\delta_\varepsilon$ 的筛选性质：
+        直观上，这正是 7.2 中 $\delta_\varepsilon$ 的筛选性质：
         $D_\Omega(t-t')$ 在 $\Omega\to\infty$ 时就是 $\delta(t-t')$，
         而逆变换就是对 $f(t')$ 做加权筛选。
         如果 $F(\omega)$ 本身还绝对可积，那么上面的极限可以直接取成普通积分；
@@ -655,7 +655,7 @@
           $$\tau\operatorname{sinc}\!\left(\frac{t\tau}{2}\right)
           \leftrightarrow 2\pi\,p_\tau(\omega)$$
           也就是说，sinc 形脉冲的频谱是宽度为 $\tau$、高度为 $2\pi$ 的矩形脉冲
-          $2\pi p_\tau(\omega)$，与 5.3 的矩形脉冲—sinc 变换对互为对偶。
+          $2\pi p_\tau(\omega)$，与 6.3 的矩形脉冲—sinc 变换对互为对偶。
         </div>
       </details>
 
@@ -669,7 +669,7 @@
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第六章</span>
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第七章</span>
       <span>TechDocs</span>
     </div>
   </footer>

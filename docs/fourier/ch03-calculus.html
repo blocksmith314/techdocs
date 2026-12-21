@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第三章 · 微积分基础：导数与积分 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从变化率与导数出发，系统介绍求导法则、黎曼积分、微积分基本定理、函数平均值、含参积分与反常积分，为傅里叶级数和傅里叶变换的推导准备工具。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch03-calculus.html" class="active">第三章 微积分基础</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#derivative">3.1 变化率与导数</a>
+      <a href="#integral">3.2 从求和到积分</a>
+      <a href="#ftc">3.3 微积分基本定理</a>
+      <a href="#average">3.4 平均值与含参积分</a>
+      <a href="#improper">3.5 反常积分与收敛</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第三章 · 微积分基础</span>
+      </nav>
+      <p class="eyebrow">第三章 · CHAPTER 03</p>
+      <h1>微积分基础：导数与积分</h1>
+      <p class="lead">
+        前两章用向量、三角函数和内积描述周期现象，接下来需要用积分把“连续求和”变成可计算的公式，
+        用导数刻画瞬时变化。这一章系统整理后面反复用到的微积分工具：
+        导数与求导法则、黎曼积分、微积分基本定理、函数平均值、含参积分求导以及反常积分，
+        为第 4 章的傅里叶系数和第 6、7 章的连续傅里叶变换与逆变换做好准备。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>导数是平均变化率的极限，描述瞬时变化率；掌握常用导数与乘积、商、链式求导法则。</li>
+          <li>定积分是黎曼和的极限；微积分基本定理把积分与导数联系起来：$\int_a^b f(x)\,dx=F(b)-F(a)$，且 $\dfrac{d}{dx}\int_a^x f(t)\,dt=f(x)$。</li>
+          <li>平均值 = 积分 ÷ 区间长度；含参积分求导与反常积分收敛性（如 Dirichlet 积分 $\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=\pi$）是傅里叶逆变换和 δ 函数的重要工具。</li>
+        </ul>
+      </div>
+
+      <h2 id="derivative">3.1 变化率与导数</h2>
+      <p>
+        导数描述的是<strong>瞬时变化率</strong>：当自变量只改变一点点时，函数值改变得有多快。
+      </p>
+
+      <h3>3.1.1 平均变化率与割线</h3>
+      <p>设 $y=f(x)$。在区间 $[x_0,x_0+\Delta x]$ 上，函数的平均变化率是</p>
+      $$\frac{\Delta y}{\Delta x}
+      =\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}$$
+      <p>
+        几何上，这是曲线上两点 $(x_0,f(x_0))$ 与
+        $(x_0+\Delta x,f(x_0+\Delta x))$ 连线的斜率，也就是<strong>割线斜率</strong>。
+      </p>
+
+      <h3>3.1.2 导数的定义</h3>
+      <p>
+        让 $\Delta x\to0$，平均变化率的极限就是<strong>瞬时变化率</strong>。
+        如果这个极限存在，就称函数 $f$ 在 $x_0$ 处<strong>可导</strong>，
+        并把这个极限称为 $f$ 在 $x_0$ 处的<strong>导数</strong>（derivative）：
+      </p>
+      $$f'(x_0)=\lim_{\Delta x\to0}
+      \frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}$$
+      <p>也常把 $\Delta x$ 写成 $h$：</p>
+      $$f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}$$
+      <p>
+        导数在物理上表示瞬时速度、瞬时增长率等。
+      </p>
+
+      <h3>3.1.3 导数的几何意义</h3>
+      <p>
+        设曲线上一点 $P(x_0,f(x_0))$，以及它附近的一点
+        $Q(x_0+\Delta x,f(x_0+\Delta x))$。
+        3.1.1 中的割线 $PQ$ 的斜率 $\Delta y/\Delta x$，在
+        $\Delta x\to0$（即 $Q\to P$）时趋近 $P$ 点切线的斜率。
+        因此，3.1.2 定义的导数 $f'(x_0)$ 就是曲线在 $P$ 点切线的斜率。
+      </p>
+      <p>
+        这也解释了<strong>“可导”</strong>的几何含义：
+        曲线在 $P$ 点有唯一的非竖直切线。
+      </p>
+      <figure class="proof-figure">
+        <svg class="derivative-svg" viewBox="0 0 420 300" role="img"
+          aria-labelledby="derivative-geometry-title">
+          <title id="derivative-geometry-title">割线 PQ 随 Q 趋近 P 而趋近切线的示意图</title>
+          <path class="svg-axis" d="M 38 252 H 400"/>
+          <path class="svg-axis" d="M 38 252 V 28"/>
+          <text class="svg-label" x="404" y="256">x</text>
+          <text class="svg-label" x="34" y="24" text-anchor="end">y</text>
+
+          <path class="svg-curve" d="M 60 250 Q 190 250 320 47"/>
+          <text class="svg-label accent" x="250" y="52">y=f(x)</text>
+
+          <line class="svg-tangent" x1="130" y1="243" x2="330" y2="99"/>
+          <line class="svg-secant" x1="180" y1="207" x2="330" y2="45"/>
+          <text class="svg-label" x="336" y="115">切线</text>
+          <text class="svg-label accent2" x="336" y="60">割线</text>
+
+          <line class="svg-slope" x1="180" y1="207" x2="300" y2="207"/>
+          <line class="svg-slope" x1="300" y1="207" x2="300" y2="77"/>
+          <text class="svg-label" x="240" y="225" text-anchor="middle">Δx</text>
+          <text class="svg-label" x="308" y="150">Δy</text>
+
+          <circle class="svg-point-p" cx="180" cy="207" r="4"/>
+          <circle class="svg-point-q" cx="300" cy="77" r="4"/>
+          <text class="svg-label" x="168" y="197" text-anchor="end">P</text>
+          <text class="svg-label accent2" x="288" y="66" text-anchor="end">Q</text>
+
+          <text class="svg-label" x="180" y="270" text-anchor="middle">x₀</text>
+          <text class="svg-label" x="300" y="270" text-anchor="middle">x₀+Δx</text>
+        </svg>
+        <figcaption>
+          当 $Q$ 沿曲线趋近 $P$ 时，割线 $PQ$ 的斜率
+          $\Delta y/\Delta x$ 趋近 $P$ 点切线的斜率 $f'(x_0)$。
+          图中橙色为割线，另一条为切线。
+        </figcaption>
+      </figure>
+
+      <h3>3.1.4 简单例子：f(x)=x²</h3>
+      <p>求 $f(x)=x^2$ 在 $x=3$ 处的导数。先算差商：</p>
+      $$\begin{aligned}
+      \frac{f(3+h)-f(3)}{h}
+      &=\frac{(3+h)^2-9}{h}\\
+      &=\frac{9+6h+h^2-9}{h}\\
+      &=6+h
+      \end{aligned}$$
+      <p>令 $h\to0$：</p>
+      $$f'(3)=\lim_{h\to0}(6+h)=6$$
+      <p>
+        所以曲线 $y=x^2$ 在 $x=3$ 处的切线斜率是 6；切线方程是
+        $y-9=6(x-3)$。对任意 $x$ 做同样的计算，可以得到
+        $f'(x)=2x$。
+      </p>
+
+      <h3>3.1.5 常用导数</h3>
+      <p>
+        由导数定义和基本求导法则，可以得到下面这些常用结果；
+        后面的推导会直接使用其中的指数、对数和三角函数。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>函数 / 表达式</th><th>导数</th></tr></thead>
+          <tbody>
+            <tr><td colspan="2"><strong>幂函数与根式</strong></td></tr>
+            <tr><td>$x^n$</td><td>$nx^{n-1}$</td></tr>
+            <tr><td>$\dfrac1x$</td><td>$-\dfrac1{x^2}$</td></tr>
+            <tr><td>$\sqrt x$</td><td>$\dfrac1{2\sqrt x}$</td></tr>
+            <tr><td colspan="2"><strong>指数与对数</strong></td></tr>
+            <tr><td>$e^x$</td><td>$e^x$</td></tr>
+            <tr><td>$a^x$</td><td>$a^x\ln a$</td></tr>
+            <tr><td>$\ln x$</td><td>$\dfrac1x$</td></tr>
+            <tr><td>$\log_a x$</td><td>$\dfrac1{x\ln a}$</td></tr>
+            <tr><td colspan="2"><strong>三角函数</strong></td></tr>
+            <tr><td>$\sin x$</td><td>$\cos x$</td></tr>
+            <tr><td>$\cos x$</td><td>$-\sin x$</td></tr>
+            <tr><td>$\tan x$</td><td>$\sec^2x=\dfrac1{\cos^2x}$</td></tr>
+            <tr><td>$\cot x$</td><td>$-\csc^2x=-\dfrac1{\sin^2x}$</td></tr>
+            <tr><td>$\sec x$</td><td>$\sec x\tan x$</td></tr>
+            <tr><td>$\csc x$</td><td>$-\csc x\cot x$</td></tr>
+            <tr><td colspan="2"><strong>反三角函数</strong></td></tr>
+            <tr><td>$\arcsin x$</td><td>$\dfrac1{\sqrt{1-x^2}}$</td></tr>
+            <tr><td>$\arccos x$</td><td>$-\dfrac1{\sqrt{1-x^2}}$</td></tr>
+            <tr><td>$\arctan x$</td><td>$\dfrac1{1+x^2}$</td></tr>
+            <tr><td colspan="2"><strong>常用复合形式</strong></td></tr>
+            <tr><td>$e^{ax}$</td><td>$ae^{ax}$</td></tr>
+            <tr><td>$\sin ax$</td><td>$a\cos ax$</td></tr>
+            <tr><td>$\cos ax$</td><td>$-a\sin ax$</td></tr>
+            <tr><td colspan="2"><strong>求导法则</strong></td></tr>
+            <tr><td>$c$（常数）</td><td>$0$</td></tr>
+            <tr><td>$cf$</td><td>$cf'$</td></tr>
+            <tr><td>$f\pm g$</td><td>$f'\pm g'$</td></tr>
+            <tr><td>$fg$</td><td>$f'g+fg'$</td></tr>
+            <tr><td>$\dfrac fg$</td><td>$\dfrac{f'g-fg'}{g^2}$</td></tr>
+            <tr><td>$f(g(x))$</td><td>$f'(g(x))g'(x)$</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        其中 $a>0$ 且 $a\ne1$；$\ln x$ 要求 $x>0$；
+        $\arcsin x$、$\arccos x$ 要求 $|x|<1$。
+      </p>
+
+      <details class="proof-appendix">
+        <summary>证明附录：常用求导法则</summary>
+        <p>以下证明按需展开阅读，不展开不影响后续内容。</p>
+
+      <div class="proof-block">
+        <h4>证明：幂函数的求导法则</h4>
+        <p>
+          先看正整数 $n$。用数学归纳法：先验证 $n=1$，
+          再假设 $n=k$ 时成立，推出 $n=k+1$ 时也成立。
+        </p>
+        <p><strong>起点</strong>：$n=1$ 时，由导数定义，</p>
+        $$\begin{aligned}
+        (x)'&=\lim_{h\to0}\frac{(x+h)-x}{h}\\
+        &=1=1\cdot x^0
+        \end{aligned}$$
+        <p>
+          <strong>递推</strong>：假设 $(x^k)'=kx^{k-1}$。根据导数定义，
+        </p>
+        $$\begin{aligned}
+        &\frac{(x+h)^{k+1}-x^{k+1}}{h}\\
+        &=\frac{(x+h)(x+h)^k-x\,x^k}{h}\\
+        &=(x+h)\frac{(x+h)^k-x^k}{h}+x^k
+        \end{aligned}$$
+        <p>令 $h\to0$。由归纳假设，</p>
+        $$\begin{aligned}
+        &\frac{(x+h)^k-x^k}{h}\to kx^{k-1}\\
+        &x+h\to x
+        \end{aligned}$$
+        <p>所以</p>
+        $$\begin{aligned}
+        (x^{k+1})'
+        &=x\cdot kx^{k-1}+x^k\\
+        &=(k+1)x^k
+        \end{aligned}$$
+        <p>
+          即 $n=k+1$ 时也成立。由数学归纳法，所有正整数 $n$ 都有
+          $(x^n)'=nx^{n-1}$。
+        </p>
+        <p>
+          对负整数，可写成 $x^{-m}=1/x^m$，用商的求导法则得到同样形式；
+          对任意实数 $n$，在 $x>0$ 上可由 $x^n=e^{n\ln x}$ 推出
+          （5.3 节会讨论 $e$）。
+        </p>
+        <p>例如</p>
+        $$(x^3)'=3x^2,\qquad
+        \left(\frac1x\right)'=-\frac1{x^2}$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：乘积的求导法则</h4>
+        <p>
+          设 $f=f(x)$、$g=g(x)$ 在 $x$ 处可导。根据导数定义，
+        </p>
+        $$\begin{aligned}
+        (fg)'(x)
+        &=\lim_{h\to0}\frac1h\\
+        &\quad\cdot\bigl[f(x+h)g(x+h)\\
+        &\qquad-f(x)g(x)\bigr]
+        \end{aligned}$$
+        <p>在分子中加减 $f(x)g(x+h)$：</p>
+        $$\begin{aligned}
+        &f(x+h)g(x+h)-f(x)g(x)\\
+        ={}&[f(x+h)-f(x)]g(x+h)\\
+        &+f(x)[g(x+h)-g(x)]
+        \end{aligned}$$
+        <p>代回极限：</p>
+        <p>
+          第一项，$\dfrac{f(x+h)-f(x)}{h}\to f'(x)$，且 $g(x+h)\to g(x)$，
+          所以趋于 $f'(x)g(x)$；
+        </p>
+        <p>
+          第二项，$\dfrac{g(x+h)-g(x)}{h}\to g'(x)$，所以趋于 $f(x)g'(x)$。
+        </p>
+        <p>所以有：</p>
+        $$(fg)'=f'g+fg'$$
+        <p>
+          直观上，$\Delta(fg)\approx(\Delta f)g+f(\Delta g)$：
+          分别对应“$f$ 变化、$g$ 不变”和“$f$ 不变、$g$ 变化”；
+          两项变化的乘积是二阶小量，除以 $h$ 后趋于 0。
+        </p>
+        <p>例如</p>
+        $$(x^2\sin x)'=2x\sin x+x^2\cos x$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：商的求导法则</h4>
+        <p>
+          设 $f=f(x)$、$g=g(x)$ 可导，并要求 $g(x)$ 不为零；
+          把商写成乘积：
+        </p>
+        $$\frac fg=f\cdot g^{-1}$$
+        <p>用乘积法则和链式法则：</p>
+        $$\left(\frac fg\right)'
+        =f'g^{-1}+f\left(g^{-1}\right)'$$
+        <p>其中</p>
+        $$\left(g^{-1}\right)'=-g^{-2}g'=-\frac{g'}{g^2}$$
+        <p>代入并通分：</p>
+        $$\left(\frac fg\right)'
+        =\frac{f'}g-\frac{fg'}{g^2}
+        =\frac{f'g-fg'}{g^2}$$
+        <p>
+          这就是商的求导法则。特别地，当分子为常数 $1$ 时，
+          $\left(\dfrac1g\right)'=-\dfrac{g'}{g^2}$。
+        </p>
+        <p>例如</p>
+        $$\begin{aligned}
+        \left(\frac{x^2}{x+1}\right)'
+        &=\frac{2x(x+1)-x^2}{(x+1)^2}\\
+        &=\frac{x^2+2x}{(x+1)^2}
+        \end{aligned}$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：正弦与余弦的求导法则</h4>
+        <p>以下 $x$ 用弧度。根据导数定义，</p>
+        $$(\sin x)'
+        =\lim_{h\to0}\frac{\sin(x+h)-\sin x}{h}$$
+        <p>用正弦的和角公式：</p>
+        $$\begin{aligned}
+        \sin(x+h)&=\sin x\cos h\\
+        &\quad+\cos x\sin h
+        \end{aligned}$$
+        <p>代回并整理：</p>
+        $$\begin{aligned}
+        (\sin x)'
+        ={}&\sin x\lim_{h\to0}\frac{\cos h-1}{h}\\
+        &+\cos x\lim_{h\to0}\frac{\sin h}{h}
+        \end{aligned}$$
+        <p>其中用到两个标准极限：</p>
+        $$\lim_{h\to0}\frac{\sin h}{h}=1$$
+        $$\lim_{h\to0}\frac{\cos h-1}{h}=0$$
+        <p>
+          第一个极限是微积分中的基本极限，可由单位圆中的面积夹逼得到。
+          第二个极限可由第一个推出：
+        </p>
+        $$\begin{aligned}
+        \frac{\cos h-1}{h}
+        &=\frac{-2\sin^2(h/2)}{h}\\
+        &=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}
+        \end{aligned}$$
+        <p>
+          当 $h\to0$ 时，$\dfrac{\sin(h/2)}{h/2}\to1$，所以上式趋于 0。
+        </p>
+        <p>因此</p>
+        $$(\sin x)'=\cos x$$
+        <p>
+          同理，用余弦的和角公式
+          $\cos(x+h)=\cos x\cos h-\sin x\sin h$，可得
+        </p>
+        $$(\cos x)'=-\sin x$$
+      </div>
+
+      <div class="proof-block">
+        <h4>证明：反正弦函数的求导法则</h4>
+        <p>设 $-1\lt x\lt 1$，并令</p>
+        $$y=\arcsin x$$
+        <p>
+          则 $\sin y=x$，且 $y\in\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]$。
+          在这个区间上 $\cos y\ge0$。
+        </p>
+        <p>把 $y$ 看成 $x$ 的函数，两边对 $x$ 求导：</p>
+        $$\cos y\cdot y'=1$$
+        <p>因此</p>
+        $$y'=\frac1{\cos y}$$
+        <p>由</p>
+        $$\cos y=\sqrt{1-\sin^2y}=\sqrt{1-x^2}$$
+        <p>得到</p>
+        $$(\arcsin x)'=\frac1{\sqrt{1-x^2}}$$
+        <p>
+          定义域为 $-1\lt x\lt 1$。端点 $x=\pm1$ 处 $\cos y=0$，
+          导数不存在，曲线在该处有竖直切线。
+        </p>
+      </div>
+      </details>
+
+
+      <!-- ── 3.2 从求和到积分 ─────────────── -->
+      <h2 id="integral">3.2 从求和到积分</h2>
+      <p>
+        第 4 章的 4.4.3 节把部分和的极限写成了积分。这里补上这一步用到的工具：
+        <strong>黎曼积分</strong>（Riemann integral）。它的几何直觉是
+        用很多极窄的矩形面积之和，逼近曲线下方的面积。
+      </p>
+
+      <h3>3.2.1 核心思想：分割、近似、求和、取极限</h3>
+      <p>
+        设 $f(x)$ 在 $[a,b]$ 上连续。计算它与 $x$ 轴围成的曲边梯形面积，可分四步：
+      </p>
+      <ol>
+        <li>
+          <strong>分割（partition）：</strong>在 $[a,b]$ 内插入分点
+          $$a=x_0\lt x_1\lt\cdots\lt x_n=b$$
+          第 $i$ 个小区间长度为 $\Delta x_i=x_i-x_{i-1}$。
+        </li>
+        <li>
+          <strong>近似（approximation）：</strong>在每个小区间
+          $[x_{i-1},x_i]$ 上任取一点 $\xi_i$，用高 $f(\xi_i)$、
+          宽 $\Delta x_i$ 的矩形近似这一小块的面积。
+        </li>
+        <li>
+          <strong>求和（summation）：</strong>把所有矩形面积相加，得到
+          <strong>黎曼和</strong>（Riemann sum）
+          $$S=\sum_{i=1}^{n}f(\xi_i)\Delta x_i$$
+        </li>
+        <li>
+          <strong>取极限（limit）：</strong>令 $\lambda$ 为所有
+          $\Delta x_i$ 的最大值 (即 $\lambda=\max \{\Delta x_i\}$)，并令 $\lambda\to0$。如果无论分点和 $\xi_i$
+          如何选取，黎曼和都趋于同一个常数 $I$，就称 $f$ 在 $[a,b]$ 上
+          <strong>黎曼可积</strong>，并记
+          $$\begin{aligned}
+          \int_a^b f(x)\,dx
+          &=\lim_{\lambda\to0}\sum_{i=1}^{n}f(\xi_i)\Delta x_i
+          \end{aligned}$$
+        </li>
+      </ol>
+
+      <div class="callout">
+        <strong>黎曼和 ≠ 黎曼积分：</strong>
+        黎曼和是有限项近似，取法不同数值可能不同；
+        黎曼积分是分割无限变细时的极限。连续函数一定黎曼可积，
+        所以第 4 章对 $\sin t/t$ 使用黎曼和取极限是合法的
+        （$t=0$ 处补充定义为 $1$）。
+      </div>
+
+      <p>看一个具体例子。取</p>
+      $$f(x)=x^2,\qquad x\in[0,1]$$
+      <p>
+        目标是用矩形和近似
+        $\int_0^1 f(x)\,dx=\int_0^1 x^2\,dx$。
+        把 $[0,1]$ 等分成 $n$ 段，第 $k$ 段的右端点是
+        $x_k=k/n$，所以矩形高度是 $f(x_k)=(k/n)^2$。
+      </p>
+      $$\begin{aligned}
+      \sum_{k=1}^{n}f\left(\frac{k}{n}\right)\frac1n
+      &=\sum_{k=1}^{n}\left(\frac{k}{n}\right)^2\frac1n \\
+      &\longrightarrow \int_0^1 x^2\,dx=\frac{1}{3}
+      \end{aligned}$$
+
+      <div class="demo-card" id="riemann-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 用矩形逼近 $x^2$ 的面积</span>
+          <div class="seg" role="group" aria-label="取样点">
+            <button type="button" data-mode="left" aria-pressed="false">左端点</button>
+            <button type="button" data-mode="right" class="active" aria-pressed="true">右端点</button>
+            <button type="button" data-mode="mid" aria-pressed="false">中点</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>分割数 n</span>
+            <input type="range" min="1" max="80" step="1" value="4" data-ctrl="n" aria-label="分割数 n">
+            <output data-out="n">4</output>
+          </label>
+        </div>
+        <canvas id="riemann-canvas" role="img" aria-label="函数 x² 的曲线与黎曼和矩形"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>矩形数 n</span><b data-stat="n">—</b></div>
+            <div><span>黎曼和 $R_n$</span><b data-stat="sum">—</b></div>
+            <div><span>精确值 1/3</span><b data-stat="exact">0.3333</b></div>
+            <div><span>误差 |$R_n-1/3$|</span><b data-stat="error">—</b></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          试一试：把 n 从 1 拖到 80，观察矩形越来越窄、黎曼和趋近 1/3；
+          切换左端点、右端点或中点，三种取法最后都收敛到同一个积分。
+        </p>
+      </div>
+
+      <h3>3.2.2 定积分的基本性质</h3>
+      <p>由黎曼积分的定义和极限的运算法则，可以直接得到下面几条常用性质（设所列积分都存在）：</p>
+      <ul>
+        <li>
+          <strong>线性</strong>：$\int_a^b[\alpha f(x)+\beta g(x)]\,dx
+          =\alpha\int_a^b f(x)\,dx+\beta\int_a^b g(x)\,dx$。
+        </li>
+        <li>
+          <strong>区间可加</strong>：$\int_a^c f(x)\,dx=\int_a^b f(x)\,dx+\int_b^c f(x)\,dx$。
+        </li>
+        <li>
+          <strong>方向</strong>：$\int_b^a f(x)\,dx=-\int_a^b f(x)\,dx$。
+        </li>
+        <li>
+          <strong>奇偶对称</strong>：若 $f$ 为偶函数，则
+          $\int_{-a}^a f(x)\,dx=2\int_0^a f(x)\,dx$；
+          若 $f$ 为奇函数，则 $\int_{-a}^a f(x)\,dx=0$。
+        </li>
+        <li>
+          <strong>单调性</strong>：若在 $[a,b]$ 上 $f(x)\ge0$，则
+          $\int_a^b f(x)\,dx\ge0$。
+        </li>
+      </ul>
+      <p>这些性质在计算傅里叶系数和判断积分是否为零时会反复用到。</p>
+
+      <!-- ── 3.3 微积分基本定理 ─────────────── -->
+      <h2 id="ftc">3.3 微积分基本定理</h2>
+      <p>
+        用黎曼和定义积分很直观，但每次都做“分割—求和—取极限”太麻烦。
+        导数刻画瞬时变化，积分刻画累积效果；下面的<strong>微积分基本定理</strong>
+        （Fundamental Theorem of Calculus, FTC）把两者联系起来：求导与积分互为逆运算。
+      </p>
+
+      <h3>3.3.1 原函数与不定积分</h3>
+      <p>
+        若在区间上处处有 $F'(x)=f(x)$，就称 $F(x)$ 是 $f(x)$ 的一个<strong>原函数</strong>
+        （antiderivative）。原函数如果存在，彼此只差一个常数：若 $F'=G'=f$，
+        则 $(F-G)'=0$，所以 $F-G=C$。因此把 $f$ 的全体原函数记作
+      </p>
+      $$\int f(x)\,dx=F(x)+C$$
+      <p>称为<strong>不定积分</strong>，其中 $C$ 是任意常数。</p>
+      <p>下面这些基本公式由求导公式反读得到（$a\ne0$，$n\ne-1$）：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>导数公式</th><th>对应的积分公式</th></tr></thead>
+          <tbody>
+            <tr><td>$(x^{n+1})'=(n+1)x^n$</td><td>$\int x^n\,dx=\dfrac{x^{n+1}}{n+1}+C$</td></tr>
+            <tr><td>$(\ln|x|)'=\dfrac1x$</td><td>$\int\dfrac1x\,dx=\ln|x|+C$</td></tr>
+            <tr><td>$(e^{ax})'=ae^{ax}$</td><td>$\int e^{ax}\,dx=\dfrac1a e^{ax}+C$</td></tr>
+            <tr><td>$(\sin ax)'=a\cos ax$</td><td>$\int\cos(ax)\,dx=\dfrac1a\sin ax+C$</td></tr>
+            <tr><td>$(\cos ax)'=-a\sin ax$</td><td>$\int\sin(ax)\,dx=-\dfrac1a\cos ax+C$</td></tr>
+            <tr><td>$(e^{j\omega t})'=j\omega e^{j\omega t}$</td><td>$\int e^{j\omega t}\,dt=\dfrac{e^{j\omega t}}{j\omega}+C$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.3.2 变上限积分与基本定理</h3>
+      <p>
+        设 $f$ 在 $[a,b]$ 上连续。对 $x\in[a,b]$，把积分上限当作变量，定义
+      </p>
+      $$A(x)=\int_a^x f(t)\,dt$$
+      <p>
+        它表示曲线下方从 $a$ 到 $x$ 的“累计面积”。当 $x$ 增加一个很小的量 $h$ 时，
+        面积增加的那一块大约是一个高为 $f(x)$、宽为 $h$ 的窄条，所以
+      </p>
+      $$\frac{A(x+h)-A(x)}{h}
+      =\frac1h\int_x^{x+h}f(t)\,dt\xrightarrow{h\to0}f(x)$$
+      <p>
+        严格地说，由 $f$ 连续，积分中值定理给出 $\int_x^{x+h}f(t)\,dt=h\,f(\xi_h)$，
+        其中 $\xi_h$ 在 $x$ 与 $x+h$ 之间；当 $h\to0$ 时 $\xi_h\to x$，故
+      </p>
+      $$\frac{d}{dx}\int_a^x f(t)\,dt=f(x)$$
+      <p>
+        这就是<strong>微积分基本定理第一部分</strong>：变上限积分对上限的导数等于被积函数本身。
+      </p>
+      <p>
+        再设 $F$ 是 $f$ 的任意一个原函数，即 $F'=f$。由上面结论，$A(x)$ 也是 $f$ 的原函数，
+        所以 $A(x)=F(x)+C$。代入 $x=a$ 得 $A(a)=0=F(a)+C$，即 $C=-F(a)$。
+        于是 $x=b$ 时
+      </p>
+      $$\int_a^b f(x)\,dx=A(b)=F(b)-F(a)$$
+      <p>
+        这就是<strong>微积分基本定理第二部分</strong>（牛顿–莱布尼茨公式）：
+        定积分等于原函数在两端点之差。以后记作
+        $\left[F(x)\right]_a^b=F(b)-F(a)$。
+      </p>
+      <div class="callout">
+        <strong>例：</strong>$\int_0^1 x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$；
+        $\int_0^\pi\sin t\,dt=\left[-\cos t\right]_0^\pi=2$。
+        这与 3.2 节用黎曼和得到的结果一致。
+      </div>
+
+      <h3>3.3.3 换元积分与分部积分</h3>
+      <p>
+        <strong>换元积分法</strong>来自链式法则的逆用。若 $u=g(x)$，则 $du=g'(x)\,dx$，
+      </p>
+      $$\int f(g(x))\,g'(x)\,dx=\int f(u)\,du$$
+      <p>
+        定积分换元时，上下限也要一起换成 $u$ 的上下限。例如
+        $\int_0^1 2x e^{x^2}\,dx=\int_0^1 e^u\,du=e-1$。
+        以后常遇到的换元有 $v=\Omega u$、$u=at$ 等。
+      </p>
+      <p>
+        <strong>分部积分法</strong>来自乘积求导公式 $(uv)'=u'v+uv'$。两边积分并移项得
+      </p>
+      $$\int u\,dv=uv-\int v\,du$$
+      <p>
+        定积分形式为 $\int_a^b u\,dv=\left[uv\right]_a^b-\int_a^b v\,du$。
+        例如 $\int x e^x\,dx=xe^x-\int e^x\,dx=(x-1)e^x+C$。
+        分部积分可以把“对一个因子求导”转移到另一个因子上——
+        后面处理 $\delta$ 函数的导数时也会用同样的思想。
+      </p>
+      <p>作为傅里叶变换的直接练习，计算矩形脉冲的积分：</p>
+      $$\begin{aligned}
+      \int_{-\tau/2}^{\tau/2}e^{-j\omega t}\,dt
+      &=\left[\frac{e^{-j\omega t}}{-j\omega}\right]_{-\tau/2}^{\tau/2}\\
+      &=\frac{e^{-j\omega\tau/2}-e^{j\omega\tau/2}}{-j\omega}\\
+      &=\frac{2\sin(\omega\tau/2)}{\omega},\qquad \omega\ne0
+      \end{aligned}$$
+      <p>
+        当 $\omega=0$ 时被积函数为 1，积分为 $\tau$，与上式取极限一致。
+        这个结果就是第 6 章矩形脉冲的 sinc 频谱 $P_\tau(\omega)$。
+      </p>
+
+      <!-- ── 3.4 平均值与含参积分 ─────────────── -->
+      <h2 id="average">3.4 平均值与含参积分</h2>
+      <p>
+        积分除了算面积，还经常用来表示“平均”。这一节先给出函数平均值的定义，
+        再讨论窗口平均的极限，以及含参积分的求导公式。
+      </p>
+
+      <h3>3.4.1 函数的平均值</h3>
+      <p>
+        把区间 $[a,b]$ 等分成 $n$ 段，每段长度 $\Delta x=(b-a)/n$，取每段上一点 $t_i$，
+        则 $f$ 的 $n$ 个采样值的算术平均为
+      </p>
+      $$\frac1n\sum_{i=1}^n f(t_i)
+      =\frac{\Delta x}{b-a}\sum_{i=1}^n f(t_i)
+      \xrightarrow{n\to\infty}
+      \frac{1}{b-a}\int_a^b f(t)\,dt$$
+      <p>因此定义 $f$ 在区间 $[a,b]$ 上的<strong>平均值</strong>（average value）为</p>
+      $$\bar f=\frac{1}{b-a}\int_a^b f(t)\,dt$$
+      <p>也就是“积分 ÷ 区间长度”。如果每个点的权重不同，可以定义<strong>加权平均</strong>：</p>
+      $$\bar f=\frac{\int_a^b f(t)w(t)\,dt}{\int_a^b w(t)\,dt}
+      \qquad(w(t)\ge0)$$
+      <p>
+        当权重 $w$ 为常数时退回普通平均；物理中质心
+        $\bar x=\dfrac{\int x\,dm}{\int dm}$ 和概率中的数学期望
+        $E[X]=\int x\,p(x)\,dx$（$\int p(x)\,dx=1$）都是加权平均。
+        周期为 $T$ 的信号在一个周期上的平均值是
+        $\dfrac1T\int_0^T f(t)\,dt$，它在第 6 章的傅里叶级数里正是直流分量 $c_0$。
+      </p>
+
+      <h3>3.4.2 窗口平均与变限积分求导</h3>
+      <p>考虑以 $t_0$ 为中心、宽为 $2\varepsilon$ 的窗口，函数在这个窗口内的平均值是</p>
+      $$\bar f_\varepsilon=\frac{1}{2\varepsilon}
+      \int_{t_0-\varepsilon}^{t_0+\varepsilon}f(t)\,dt$$
+      <p>
+        令 $G(\varepsilon)=\int_{t_0-\varepsilon}^{t_0+\varepsilon}f(t)\,dt$。
+        根据微积分基本定理，上下限分别对 $\varepsilon$ 求导：
+      </p>
+      $$G'(\varepsilon)=f(t_0+\varepsilon)+f(t_0-\varepsilon)$$
+      <p>
+        （下限 $t_0-\varepsilon$ 的导数是 $-1$，前面有负号，变号后相加。）
+        因此如果 $f$ 在 $t_0$ 连续，
+      </p>
+      $$\lim_{\varepsilon\to0^+}\frac{G(\varepsilon)}{2\varepsilon}
+      =\lim_{\varepsilon\to0^+}\frac{G'(\varepsilon)}{2}
+      =\frac{f(t_0)+f(t_0)}{2}=f(t_0)$$
+      <p>
+        即窗口缩成一点时，窗口内的平均值趋于该点的函数值。
+        这正是第 7 章 $\delta$ 函数筛选性质 $\int f(t)\delta(t-t_0)\,dt=f(t_0)$ 的直观来源。
+      </p>
+
+      <h3>3.4.3 含参积分求导</h3>
+      <p>
+        如果被积函数还依赖一个参数 $\alpha$，并且函数足够光滑，可以在积分号内对参数求偏导：
+      </p>
+      $$\frac{d}{d\alpha}\int_a^b f(x,\alpha)\,dx
+      =\int_a^b\frac{\partial f}{\partial\alpha}(x,\alpha)\,dx$$
+      <p>更一般地，当积分上下限也依赖 $x$ 时（莱布尼茨公式）：</p>
+      $$\frac{d}{dx}\int_{u(x)}^{v(x)}f(x,t)\,dt
+      =f(x,v(x))v'(x)-f(x,u(x))u'(x)
+      +\int_{u(x)}^{v(x)}\frac{\partial f}{\partial x}(x,t)\,dt$$
+      <p>
+        使用时要先确认积分收敛、求导与积分可以交换。
+        3.5 节会看到它计算 Dirichlet 积分 $\int_0^\infty\dfrac{\sin v}{v}\,dv$ 的用法。
+      </p>
+
+      <!-- ── 3.5 反常积分与收敛 ─────────────── -->
+      <h2 id="improper">3.5 反常积分与收敛</h2>
+      <p>
+        前面的定积分都在有限区间上进行，被积函数也假定有界。实际应用中常遇到积分区间无穷，
+        或被积函数在某点附近无界的情况，这类积分称为<strong>反常积分</strong>（improper integral）；
+        判断它是否“收敛”是后面傅里叶变换与逆变换必须处理的问题。
+      </p>
+
+      <h3>3.5.1 无穷区间上的反常积分</h3>
+      <p>定义</p>
+      $$\int_a^\infty f(t)\,dt=\lim_{R\to\infty}\int_a^R f(t)\,dt,
+      \qquad
+      \int_{-\infty}^b f(t)\,dt=\lim_{R\to\infty}\int_{-R}^b f(t)\,dt$$
+      <p>
+        若极限存在且有限，称积分<strong>收敛</strong>，否则称<strong>发散</strong>。
+        对 $(-\infty,\infty)$ 上的积分，可以分别取两端极限；也可以对称截断，定义
+      </p>
+      $$\operatorname{PV}\int_{-\infty}^{\infty}f(t)\,dt
+      =\lim_{R\to\infty}\int_{-R}^{R}f(t)\,dt$$
+      <p>
+        称为<strong>柯西主值</strong>（Cauchy principal value）。如果普通反常积分收敛，它等于主值；
+        但有些函数普通意义下不收敛，主值却存在。
+      </p>
+      <p>
+        例如 $\int_1^\infty\dfrac{1}{t^2}\,dt=\lim_{R\to\infty}\left[-\dfrac1t\right]_1^R=1$ 收敛；
+        而 $\int_1^\infty\dfrac1t\,dt=\lim_{R\to\infty}\ln R=\infty$ 发散。
+      </p>
+
+      <h3>3.5.2 绝对收敛与条件收敛</h3>
+      <p>
+        如果 $\int|f|$ 收敛，则称 $\int f$ <strong>绝对收敛</strong>；绝对收敛一定收敛。
+        若 $\int f$ 收敛但 $\int|f|$ 发散，则称<strong>条件收敛</strong>。
+      </p>
+      <p>典型例子是 Dirichlet 积分</p>
+      $$\int_0^{\infty}\frac{\sin v}{v}\,dv=\frac{\pi}{2},
+      \qquad
+      \int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=\pi$$
+      <p>
+        它在 $v=0$ 处极限为 1，在无穷远处只是条件收敛
+        （$\int_0^\infty|\sin v|/v\,dv$ 发散）。
+      </p>
+      <p>计算这个积分的常用方法正是 3.4.3 的含参积分求导。先对 $a\gt0$ 令</p>
+      $$I(a)=\int_0^\infty e^{-av}\frac{\sin v}{v}\,dv$$
+      <p>此时积分绝对收敛。对 $a$ 求导，$e^{-av}$ 的导数是 $-v e^{-av}$，与分母的 $v$ 约掉：</p>
+      $$I'(a)=-\int_0^\infty e^{-av}\sin v\,dv=-\frac{1}{1+a^2}$$
+      <p>
+        （最后一步是把 $\sin v$ 写成复指数或分部积分两次得到的普通积分。）
+        又因为 $a\to\infty$ 时 $e^{-av}$ 把被积函数压为 0，$I(\infty)=0$，于是
+      </p>
+      $$I(a)=-\int_a^\infty I'(s)\,ds
+      =\int_a^\infty\frac{ds}{1+s^2}
+      =\frac{\pi}{2}-\arctan a$$
+      <p>
+        令 $a\to0^+$，得到 $\int_0^\infty\dfrac{\sin v}{v}\,dv=\dfrac{\pi}{2}$。
+        被积函数 $\sin v/v$ 是偶函数，所以整个实轴上的积分为 $\pi$。
+      </p>
+      <div class="callout">
+        <strong>与后面章节的联系：</strong>第 6 章从级数到连续傅里叶变换时，
+        会对 $T\to\infty$ 取极限；第 7 章证明傅里叶逆变换时，会遇到核函数
+        $D_\Omega(u)=\dfrac{\sin(\Omega u)}{\pi u}$，它的总面积
+        $\int_{-\infty}^{\infty}D_\Omega(u)\,du=1$ 正是本节 Dirichlet 积分的结果。
+      </div>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用 numpy 数值核对中心差商、黎曼和、微积分基本定理与窗口平均。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 用导数定义求 $f(x)=\dfrac1x$ 的导数，并求 $x=2$ 处的切线方程</summary>
+        <div class="answer">
+          由导数定义，在 $x=2$ 处：
+          $$f'(2)=\lim_{h\to0}\frac{\dfrac1{2+h}-\dfrac12}{h}
+          =\lim_{h\to0}\frac{2-(2+h)}{2h(2+h)}
+          =\lim_{h\to0}\frac{-1}{2(2+h)}=-\frac14.$$
+          对一般 $x\ne0$ 做同样的计算得 $f'(x)=-\dfrac1{x^2}$。
+          又 $f(2)=\dfrac12$，所以切线方程为
+          $y-\dfrac12=-\dfrac14(x-2)$，即 $y=-\dfrac14x+1$。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 用微积分基本定理计算：(1) $\int_0^1(3x^2+2x)\,dx$；(2) $\int_0^\pi\sin t\,dt$；(3) $\int_{-\pi}^{\pi}\sin t\cos t\,dt$</summary>
+        <div class="answer">
+          (1) 取原函数 $F(x)=x^3+x^2$，得
+          $$\int_0^1(3x^2+2x)\,dx
+          =\left[x^3+x^2\right]_0^1=2.$$
+          (2) 取原函数 $F(t)=-\cos t$，得
+          $$\int_0^\pi\sin t\,dt
+          =\left[-\cos t\right]_0^\pi=1+1=2.$$
+          (3) 被积函数 $\sin t\cos t=\frac12\sin2t$ 是奇函数，
+          在对称区间 $[-\pi,\pi]$ 上的积分为 $0$。
+          （也可以用原函数 $-\frac14\cos2t$ 代入上下限，结果同样为 0。）
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 求 $f(t)=1+0.5\cos(2t)$ 在窗口 $[t_0-\varepsilon,t_0+\varepsilon]$ 上的平均值，并验证 $\varepsilon\to0^+$ 时的极限</summary>
+        <div class="answer">
+          窗口平均为
+          $$\begin{aligned}
+          \bar f_\varepsilon
+          &=\frac{1}{2\varepsilon}\int_{t_0-\varepsilon}^{t_0+\varepsilon}
+          \bigl[1+0.5\cos(2t)\bigr]\,dt\\
+          &=1+\frac{0.5}{2\varepsilon}
+          \left[\frac{\sin(2t)}{2}\right]_{t_0-\varepsilon}^{t_0+\varepsilon}\\
+          &=1+0.5\cos(2t_0)\frac{\sin(2\varepsilon)}{2\varepsilon}.
+          \end{aligned}$$
+          当 $\varepsilon\to0^+$ 时，
+          $\dfrac{\sin(2\varepsilon)}{2\varepsilon}\to1$，所以
+          $$\bar f_\varepsilon\to 1+0.5\cos(2t_0)=f(t_0).$$
+        </div>
+      </details>
+
+      <a class="next-chapter" href="./ch04-series.html">
+        <span class="kicker">下一章 · 可阅读</span>
+        <b>三角级数与傅里叶展开 →</b>
+        <p>用正弦和余弦作为正交基，推导傅里叶系数并展开矩形波、三角波与标准方波。</p>
+      </a>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第三章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initRiemannDemo } from "../assets/riemann-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const riemannDemo = document.getElementById("riemann-demo");
+    if (riemannDemo) initRiemannDemo(riemannDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+def trapz(y, x): return np.sum((y[1:] + y[:-1]) / 2 * np.diff(x))
+
+# 1) 导数：中心差商
+f = np.sin
+for h in (0.1, 0.01, 0.001):
+    d = (f(1 + h) - f(1 - h)) / (2 * h)
+    print(f"h={h:5.3f}: 差商={d:.6f}，cos(1)={np.cos(1):.6f}")
+
+# 2) 黎曼和：∫_0^1 x² dx = 1/3
+for n in (4, 40, 400):
+    x = np.linspace(0, 1, n + 1)
+    R = np.sum(x[1:] ** 2) / n
+    print(f"n={n:3d}: 右端黎曼和={R:.4f}，理论 {1/3:.4f}")
+
+# 3) 微积分基本定理：∫_0^π sin t dt = 2
+t = np.linspace(0, np.pi, 20001)
+I = trapz(np.sin(t), t)
+print(f"∫_0^π sin t dt = {I:.6f}，-cos(π)+cos(0) = {-np.cos(np.pi)+np.cos(0):.6f}")
+
+# 4) 窗口平均趋于函数值
+x0 = 1.0
+for eps in (0.5, 0.1, 0.01):
+    w = np.linspace(x0 - eps, x0 + eps, 20001)
+    avg = trapz(1 + 0.5 * np.cos(2 * w), w) / (2 * eps)
+    print(f"ε={eps}: 窗口平均={avg:.4f}，f(1)={1 + 0.5 * np.cos(2):.4f}")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((link) => ({ link, el: document.querySelector(link.getAttribute("href")) }))
+      .filter((t) => t.el);
+    if (targets.length) {
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 120;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= offset) current = t;
+          else break;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom) current = targets[targets.length - 1];
+        for (const t of targets) {
+          t.link.classList.toggle("active", t === current);
+        }
+      };
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      updateActive();
+    }
+  </script>
+
+</body>
+</html>

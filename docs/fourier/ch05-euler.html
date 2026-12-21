@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>第四章 · 欧拉公式与复指数 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="从导数、二项式定理与复利极限出发说明自然底数 e，介绍极坐标、阿基米德螺旋线、对数螺旋线、复平面与欧拉公式，用旋转的复指数解释负频率。">
+<title>第五章 · 欧拉公式与复指数 — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从二项式定理与复利极限出发说明自然底数 e，介绍极坐标、阿基米德螺旋线、对数螺旋线、复平面与欧拉公式，用旋转的复指数解释负频率。">
 <script>
   (function () {
     try {
@@ -37,7 +37,7 @@
       <nav class="site-nav">
         <a href="../index.html">目录</a>
         <a href="./index.html">傅里叶变换</a>
-        <a href="./ch04-euler.html" class="active">第四章 复指数</a>
+        <a href="./ch05-euler.html" class="active">第五章 复指数</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
       </nav>
     </div>
@@ -46,13 +46,13 @@
   <div class="page">
     <aside class="toc">
       <div class="toc-title">本页目录</div>
-      <a href="#derivative">4.1 导数基础</a>
-      <a href="#binomial">4.2 二项式定理</a>
-      <a href="#natural-e">4.3 自然底数 e</a>
-      <a href="#polar">4.4 极坐标</a>
-      <a href="#complex">4.5 复数域与复平面</a>
-      <a href="#euler">4.6 欧拉公式</a>
-      <a href="#signals">4.7 复指数信号与负频率</a>
+      <a href="#derivative">5.1 导数与级数回顾</a>
+      <a href="#binomial">5.2 二项式定理</a>
+      <a href="#natural-e">5.3 自然底数 e</a>
+      <a href="#polar">5.4 极坐标</a>
+      <a href="#complex">5.5 复数域与复平面</a>
+      <a href="#euler">5.6 欧拉公式</a>
+      <a href="#signals">5.7 复指数信号与负频率</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -63,12 +63,12 @@
         <span class="sep">/</span>
         <a href="./index.html">傅里叶变换</a>
         <span class="sep">/</span>
-        <span>第四章 · 欧拉公式与复指数</span>
+        <span>第五章 · 欧拉公式与复指数</span>
       </nav>
-      <p class="eyebrow">第四章 · CHAPTER 04</p>
+      <p class="eyebrow">第五章 · CHAPTER 05</p>
       <h1>欧拉公式与复指数</h1>
       <p class="lead">
-        第三章用正弦和余弦展开周期信号。这一章先从导数出发，用二项式定理展开复利极限，
+        第四章用正弦和余弦展开周期信号。这一章用二项式定理展开复利极限，
         说明自然底数 $e$ 的来源；再介绍极坐标，用 $(r,\theta)$ 描述平面上的点，
         并认识阿基米德螺旋线和对数螺旋线；然后把复数放到复平面上，
         并将正弦和余弦合并成复指数，用旋转的向量重新理解
@@ -78,333 +78,36 @@
       <div class="takeaways">
         <p class="takeaways-title">本章要点</p>
         <ul>
-          <li>导数描述瞬时变化率；二项式定理把 $(1+1/n)^n$ 展开，取极限得到自然底数 $e$——它来自连续复利，并满足 $\dfrac{d}{dx}e^x=e^x$。</li>
+          <li>二项式定理把 $(1+1/n)^n$ 展开，取极限得到自然底数 $e$——它来自连续复利，并满足 $\dfrac{d}{dx}e^x=e^x$。</li>
           <li>极坐标用 $(r,\theta)$ 描述平面上的点，$x=r\cos\theta$、$y=r\sin\theta$；阿基米德螺旋线 $r=a+b\theta$ 与对数螺旋线 $r=ae^{b\theta}$ 分别对应线性与指数变化的半径；复数在复平面上对应向量，欧拉公式 $e^{j\theta}=\cos\theta+j\sin\theta$ 把旋转与正弦、余弦统一起来，实余弦需要一对共轭复指数。</li>
           <li>复指数 \(e^{j\omega t}\) 表示旋转；实余弦需要一对共轭复指数，正、负频率的幅度相同、相位相反。</li>
         </ul>
       </div>
 
-      <!-- ── 4.1 导数基础 ─────────────────── -->
-      <h2 id="derivative">4.1 导数基础</h2>
+      <!-- ── 5.1 导数与级数回顾 ───────────── -->
+      <h2 id="derivative">5.1 导数与级数回顾</h2>
       <p>
-        导数描述的是<strong>瞬时变化率</strong>：当自变量只改变一点点时，函数值改变得有多快。
+        第 3 章已经系统介绍了导数的定义、常用求导公式与求导法则的证明。
+        这一章会反复用到指数函数与三角函数的导数：
+      </p>
+      $$\frac{d}{dx}e^x=e^x,\qquad
+      \frac{d}{dx}\sin x=\cos x,\qquad
+      \frac{d}{dx}\cos x=-\sin x$$
+      <p>
+        以及后面推导欧拉公式会用到的泰勒级数：
+      </p>
+      $$e^x=\sum_{n=0}^{\infty}\frac{x^n}{n!},\qquad
+      \sin x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!},\qquad
+      \cos x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{(2n)!}$$
+      <p>
+        如果对导数或级数还不熟悉，可以先回看
+        <a href="./ch03-calculus.html">第 3 章 微积分基础</a>；下面直接进入这一章的正题。
       </p>
 
-      <h3>4.1.1 平均变化率与割线</h3>
-      <p>设 \(y=f(x)\)。在区间 \([x_0,x_0+\Delta x]\) 上，函数的平均变化率是</p>
-      $$\frac{\Delta y}{\Delta x}
-      =\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}$$
-      <p>
-        几何上，这是曲线上两点 \((x_0,f(x_0))\) 与
-        \((x_0+\Delta x,f(x_0+\Delta x))\) 连线的斜率，也就是<strong>割线斜率</strong>。
-      </p>
+      <!-- ── 5.2 二项式定理 ───────────────── -->
+      <h2 id="binomial">5.2 二项式定理</h2>
 
-      <h3>4.1.2 导数的定义</h3>
-      <p>
-        让 \(\Delta x\to0\)，平均变化率的极限就是<strong>瞬时变化率</strong>。
-        如果这个极限存在，就称函数 \(f\) 在 \(x_0\) 处<strong>可导</strong>，
-        并把这个极限称为 \(f\) 在 \(x_0\) 处的<strong>导数</strong>（derivative）：
-      </p>
-      $$f'(x_0)=\lim_{\Delta x\to0}
-      \frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}$$
-      <p>也常把 \(\Delta x\) 写成 \(h\)：</p>
-      $$f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}$$
-      <p>
-        导数在物理上表示瞬时速度、瞬时增长率等。
-      </p>
-
-      <h3>4.1.3 导数的几何意义</h3>
-      <p>
-        设曲线上一点 \(P(x_0,f(x_0))\)，以及它附近的一点
-        \(Q(x_0+\Delta x,f(x_0+\Delta x))\)。
-        4.1.1 中的割线 \(PQ\) 的斜率 \(\Delta y/\Delta x\)，在
-        \(\Delta x\to0\)（即 \(Q\to P\)）时趋近 \(P\) 点切线的斜率。
-        因此，4.1.2 定义的导数 \(f'(x_0)\) 就是曲线在 \(P\) 点切线的斜率。
-      </p>
-      <p>
-        这也解释了<strong>“可导”</strong>的几何含义：
-        曲线在 \(P\) 点有唯一的非竖直切线。
-      </p>
-      <figure class="proof-figure">
-        <svg class="derivative-svg" viewBox="0 0 420 300" role="img"
-          aria-labelledby="derivative-geometry-title">
-          <title id="derivative-geometry-title">割线 PQ 随 Q 趋近 P 而趋近切线的示意图</title>
-          <path class="svg-axis" d="M 38 252 H 400"/>
-          <path class="svg-axis" d="M 38 252 V 28"/>
-          <text class="svg-label" x="404" y="256">x</text>
-          <text class="svg-label" x="34" y="24" text-anchor="end">y</text>
-
-          <path class="svg-curve" d="M 60 250 Q 190 250 320 47"/>
-          <text class="svg-label accent" x="250" y="52">y=f(x)</text>
-
-          <line class="svg-tangent" x1="130" y1="243" x2="330" y2="99"/>
-          <line class="svg-secant" x1="180" y1="207" x2="330" y2="45"/>
-          <text class="svg-label" x="336" y="115">切线</text>
-          <text class="svg-label accent2" x="336" y="60">割线</text>
-
-          <line class="svg-slope" x1="180" y1="207" x2="300" y2="207"/>
-          <line class="svg-slope" x1="300" y1="207" x2="300" y2="77"/>
-          <text class="svg-label" x="240" y="225" text-anchor="middle">Δx</text>
-          <text class="svg-label" x="308" y="150">Δy</text>
-
-          <circle class="svg-point-p" cx="180" cy="207" r="4"/>
-          <circle class="svg-point-q" cx="300" cy="77" r="4"/>
-          <text class="svg-label" x="168" y="197" text-anchor="end">P</text>
-          <text class="svg-label accent2" x="288" y="66" text-anchor="end">Q</text>
-
-          <text class="svg-label" x="180" y="270" text-anchor="middle">x₀</text>
-          <text class="svg-label" x="300" y="270" text-anchor="middle">x₀+Δx</text>
-        </svg>
-        <figcaption>
-          当 $Q$ 沿曲线趋近 $P$ 时，割线 $PQ$ 的斜率
-          $\Delta y/\Delta x$ 趋近 $P$ 点切线的斜率 $f'(x_0)$。
-          图中橙色为割线，另一条为切线。
-        </figcaption>
-      </figure>
-
-      <h3>4.1.4 简单例子：f(x)=x²</h3>
-      <p>求 \(f(x)=x^2\) 在 \(x=3\) 处的导数。先算差商：</p>
-      $$\begin{aligned}
-      \frac{f(3+h)-f(3)}{h}
-      &=\frac{(3+h)^2-9}{h}\\
-      &=\frac{9+6h+h^2-9}{h}\\
-      &=6+h
-      \end{aligned}$$
-      <p>令 \(h\to0\)：</p>
-      $$f'(3)=\lim_{h\to0}(6+h)=6$$
-      <p>
-        所以曲线 \(y=x^2\) 在 \(x=3\) 处的切线斜率是 6；切线方程是
-        \(y-9=6(x-3)\)。对任意 \(x\) 做同样的计算，可以得到
-        \(f'(x)=2x\)。
-      </p>
-
-      <h3>4.1.5 常用导数</h3>
-      <p>
-        由导数定义和基本求导法则，可以得到下面这些常用结果；
-        后面的推导会直接使用其中的指数、对数和三角函数。
-      </p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>函数 / 表达式</th><th>导数</th></tr></thead>
-          <tbody>
-            <tr><td colspan="2"><strong>幂函数与根式</strong></td></tr>
-            <tr><td>\(x^n\)</td><td>\(nx^{n-1}\)</td></tr>
-            <tr><td>\(\dfrac1x\)</td><td>\(-\dfrac1{x^2}\)</td></tr>
-            <tr><td>\(\sqrt x\)</td><td>\(\dfrac1{2\sqrt x}\)</td></tr>
-            <tr><td colspan="2"><strong>指数与对数</strong></td></tr>
-            <tr><td>\(e^x\)</td><td>\(e^x\)</td></tr>
-            <tr><td>\(a^x\)</td><td>\(a^x\ln a\)</td></tr>
-            <tr><td>\(\ln x\)</td><td>\(\dfrac1x\)</td></tr>
-            <tr><td>\(\log_a x\)</td><td>\(\dfrac1{x\ln a}\)</td></tr>
-            <tr><td colspan="2"><strong>三角函数</strong></td></tr>
-            <tr><td>\(\sin x\)</td><td>\(\cos x\)</td></tr>
-            <tr><td>\(\cos x\)</td><td>\(-\sin x\)</td></tr>
-            <tr><td>\(\tan x\)</td><td>\(\sec^2x=\dfrac1{\cos^2x}\)</td></tr>
-            <tr><td>\(\cot x\)</td><td>\(-\csc^2x=-\dfrac1{\sin^2x}\)</td></tr>
-            <tr><td>\(\sec x\)</td><td>\(\sec x\tan x\)</td></tr>
-            <tr><td>\(\csc x\)</td><td>\(-\csc x\cot x\)</td></tr>
-            <tr><td colspan="2"><strong>反三角函数</strong></td></tr>
-            <tr><td>\(\arcsin x\)</td><td>\(\dfrac1{\sqrt{1-x^2}}\)</td></tr>
-            <tr><td>\(\arccos x\)</td><td>\(-\dfrac1{\sqrt{1-x^2}}\)</td></tr>
-            <tr><td>\(\arctan x\)</td><td>\(\dfrac1{1+x^2}\)</td></tr>
-            <tr><td colspan="2"><strong>常用复合形式</strong></td></tr>
-            <tr><td>\(e^{ax}\)</td><td>\(ae^{ax}\)</td></tr>
-            <tr><td>\(\sin ax\)</td><td>\(a\cos ax\)</td></tr>
-            <tr><td>\(\cos ax\)</td><td>\(-a\sin ax\)</td></tr>
-            <tr><td colspan="2"><strong>求导法则</strong></td></tr>
-            <tr><td>\(c\)（常数）</td><td>\(0\)</td></tr>
-            <tr><td>\(cf\)</td><td>\(cf'\)</td></tr>
-            <tr><td>\(f\pm g\)</td><td>\(f'\pm g'\)</td></tr>
-            <tr><td>\(fg\)</td><td>\(f'g+fg'\)</td></tr>
-            <tr><td>\(\dfrac fg\)</td><td>\(\dfrac{f'g-fg'}{g^2}\)</td></tr>
-            <tr><td>\(f(g(x))\)</td><td>\(f'(g(x))g'(x)\)</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        其中 \(a>0\) 且 \(a\ne1\)；\(\ln x\) 要求 \(x>0\)；
-        \(\arcsin x\)、\(\arccos x\) 要求 \(|x|<1\)。
-      </p>
-
-      <details class="proof-appendix">
-        <summary>证明附录：常用求导法则</summary>
-        <p>以下证明按需展开阅读，不展开不影响后续内容。</p>
-
-      <div class="proof-block">
-        <h4>证明：幂函数的求导法则</h4>
-        <p>
-          先看正整数 \(n\)。用数学归纳法：先验证 \(n=1\)，
-          再假设 \(n=k\) 时成立，推出 \(n=k+1\) 时也成立。
-        </p>
-        <p><strong>起点</strong>：\(n=1\) 时，由导数定义，</p>
-        $$\begin{aligned}
-        (x)'&=\lim_{h\to0}\frac{(x+h)-x}{h}\\
-        &=1=1\cdot x^0
-        \end{aligned}$$
-        <p>
-          <strong>递推</strong>：假设 \((x^k)'=kx^{k-1}\)。根据导数定义，
-        </p>
-        $$\begin{aligned}
-        &\frac{(x+h)^{k+1}-x^{k+1}}{h}\\
-        &=\frac{(x+h)(x+h)^k-x\,x^k}{h}\\
-        &=(x+h)\frac{(x+h)^k-x^k}{h}+x^k
-        \end{aligned}$$
-        <p>令 \(h\to0\)。由归纳假设，</p>
-        $$\begin{aligned}
-        &\frac{(x+h)^k-x^k}{h}\to kx^{k-1}\\
-        &x+h\to x
-        \end{aligned}$$
-        <p>所以</p>
-        $$\begin{aligned}
-        (x^{k+1})'
-        &=x\cdot kx^{k-1}+x^k\\
-        &=(k+1)x^k
-        \end{aligned}$$
-        <p>
-          即 \(n=k+1\) 时也成立。由数学归纳法，所有正整数 \(n\) 都有
-          \((x^n)'=nx^{n-1}\)。
-        </p>
-        <p>
-          对负整数，可写成 \(x^{-m}=1/x^m\)，用商的求导法则得到同样形式；
-          对任意实数 \(n\)，在 \(x>0\) 上可由 \(x^n=e^{n\ln x}\) 推出
-          （4.3 节会讨论 \(e\)）。
-        </p>
-        <p>例如</p>
-        $$(x^3)'=3x^2,\qquad
-        \left(\frac1x\right)'=-\frac1{x^2}$$
-      </div>
-
-      <div class="proof-block">
-        <h4>证明：乘积的求导法则</h4>
-        <p>
-          设 \(f=f(x)\)、\(g=g(x)\) 在 \(x\) 处可导。根据导数定义，
-        </p>
-        $$\begin{aligned}
-        (fg)'(x)
-        &=\lim_{h\to0}\frac1h\\
-        &\quad\cdot\bigl[f(x+h)g(x+h)\\
-        &\qquad-f(x)g(x)\bigr]
-        \end{aligned}$$
-        <p>在分子中加减 \(f(x)g(x+h)\)：</p>
-        $$\begin{aligned}
-        &f(x+h)g(x+h)-f(x)g(x)\\
-        ={}&[f(x+h)-f(x)]g(x+h)\\
-        &+f(x)[g(x+h)-g(x)]
-        \end{aligned}$$
-        <p>代回极限：</p>
-        <p>
-          第一项，\(\dfrac{f(x+h)-f(x)}{h}\to f'(x)\)，且 \(g(x+h)\to g(x)\)，
-          所以趋于 \(f'(x)g(x)\)；
-        </p>
-        <p>
-          第二项，\(\dfrac{g(x+h)-g(x)}{h}\to g'(x)\)，所以趋于 \(f(x)g'(x)\)。
-        </p>
-        <p>所以有：</p>
-        $$(fg)'=f'g+fg'$$
-        <p>
-          直观上，\(\Delta(fg)\approx(\Delta f)g+f(\Delta g)\)：
-          分别对应“\(f\) 变化、\(g\) 不变”和“\(f\) 不变、\(g\) 变化”；
-          两项变化的乘积是二阶小量，除以 \(h\) 后趋于 0。
-        </p>
-        <p>例如</p>
-        $$(x^2\sin x)'=2x\sin x+x^2\cos x$$
-      </div>
-
-      <div class="proof-block">
-        <h4>证明：商的求导法则</h4>
-        <p>
-          设 \(f=f(x)\)、\(g=g(x)\) 可导，并要求 \(g(x)\) 不为零；
-          把商写成乘积：
-        </p>
-        $$\frac fg=f\cdot g^{-1}$$
-        <p>用乘积法则和链式法则：</p>
-        $$\left(\frac fg\right)'
-        =f'g^{-1}+f\left(g^{-1}\right)'$$
-        <p>其中</p>
-        $$\left(g^{-1}\right)'=-g^{-2}g'=-\frac{g'}{g^2}$$
-        <p>代入并通分：</p>
-        $$\left(\frac fg\right)'
-        =\frac{f'}g-\frac{fg'}{g^2}
-        =\frac{f'g-fg'}{g^2}$$
-        <p>
-          这就是商的求导法则。特别地，当分子为常数 \(1\) 时，
-          \(\left(\dfrac1g\right)'=-\dfrac{g'}{g^2}\)。
-        </p>
-        <p>例如</p>
-        $$\begin{aligned}
-        \left(\frac{x^2}{x+1}\right)'
-        &=\frac{2x(x+1)-x^2}{(x+1)^2}\\
-        &=\frac{x^2+2x}{(x+1)^2}
-        \end{aligned}$$
-      </div>
-
-      <div class="proof-block">
-        <h4>证明：正弦与余弦的求导法则</h4>
-        <p>以下 \(x\) 用弧度。根据导数定义，</p>
-        $$(\sin x)'
-        =\lim_{h\to0}\frac{\sin(x+h)-\sin x}{h}$$
-        <p>用正弦的和角公式：</p>
-        $$\begin{aligned}
-        \sin(x+h)&=\sin x\cos h\\
-        &\quad+\cos x\sin h
-        \end{aligned}$$
-        <p>代回并整理：</p>
-        $$\begin{aligned}
-        (\sin x)'
-        ={}&\sin x\lim_{h\to0}\frac{\cos h-1}{h}\\
-        &+\cos x\lim_{h\to0}\frac{\sin h}{h}
-        \end{aligned}$$
-        <p>其中用到两个标准极限：</p>
-        $$\lim_{h\to0}\frac{\sin h}{h}=1$$
-        $$\lim_{h\to0}\frac{\cos h-1}{h}=0$$
-        <p>
-          第一个极限是微积分中的基本极限，可由单位圆中的面积夹逼得到。
-          第二个极限可由第一个推出：
-        </p>
-        $$\begin{aligned}
-        \frac{\cos h-1}{h}
-        &=\frac{-2\sin^2(h/2)}{h}\\
-        &=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}
-        \end{aligned}$$
-        <p>
-          当 \(h\to0\) 时，\(\dfrac{\sin(h/2)}{h/2}\to1\)，所以上式趋于 0。
-        </p>
-        <p>因此</p>
-        $$(\sin x)'=\cos x$$
-        <p>
-          同理，用余弦的和角公式
-          \(\cos(x+h)=\cos x\cos h-\sin x\sin h\)，可得
-        </p>
-        $$(\cos x)'=-\sin x$$
-      </div>
-
-      <div class="proof-block">
-        <h4>证明：反正弦函数的求导法则</h4>
-        <p>设 \(-1\lt x\lt 1\)，并令</p>
-        $$y=\arcsin x$$
-        <p>
-          则 \(\sin y=x\)，且 \(y\in\left[-\dfrac{\pi}{2},\dfrac{\pi}{2}\right]\)。
-          在这个区间上 \(\cos y\ge0\)。
-        </p>
-        <p>把 \(y\) 看成 \(x\) 的函数，两边对 \(x\) 求导：</p>
-        $$\cos y\cdot y'=1$$
-        <p>因此</p>
-        $$y'=\frac1{\cos y}$$
-        <p>由</p>
-        $$\cos y=\sqrt{1-\sin^2y}=\sqrt{1-x^2}$$
-        <p>得到</p>
-        $$(\arcsin x)'=\frac1{\sqrt{1-x^2}}$$
-        <p>
-          定义域为 \(-1\lt x\lt 1\)。端点 \(x=\pm1\) 处 \(\cos y=0\)，
-          导数不存在，曲线在该处有竖直切线。
-        </p>
-      </div>
-      </details>
-
-      <!-- ── 4.2 二项式定理 ───────────────── -->
-      <h2 id="binomial">4.2 二项式定理</h2>
-
-      <h3>4.2.1 组合数</h3>
+      <h3>5.2.1 组合数</h3>
       <p>
         从 \(n\) 个不同元素中选出 \(k\) 个，不计顺序，这样的选法数称为
         <strong>组合数</strong>（combination），记作 \(C_n^k\)，
@@ -453,7 +156,7 @@
         例如 \(C_5^3=\frac{5\cdot4\cdot3}{3!}=10\)。
       </p>
 
-      <h3>4.2.2 二项式定理</h3>
+      <h3>5.2.2 二项式定理</h3>
       <p>
         把组合数作为系数，就得到<strong>二项式定理（binomial theorem）</strong>：
         对任意非负整数 \(n\)，
@@ -497,7 +200,7 @@
         与上一式联立，两者都等于 \(2^{n-1}\)。
       </p>
 
-      <h3>4.2.3 帕斯卡三角形</h3>
+      <h3>5.2.3 帕斯卡三角形</h3>
       <p>对于 \((a+b)^n\)，前几个展开式是</p>
       $$
       \begin{aligned}
@@ -545,7 +248,7 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.2.4 广义二项式定理</h3>
+      <h3>5.2.4 广义二项式定理</h3>
       <p>
         二项式定理要求指数是非负整数。如果指数是分数或负数，
         比如 \((1+x)^{1/2}\)、\((1+x)^{-1}\)，展开式还有意义吗？
@@ -572,19 +275,19 @@ n=5:  1 5 10 10 5 1</pre>
       $$(1+x)^{1/2}=1+\frac12x-\frac18x^2+\frac1{16}x^3-\cdots$$
       <p>它在 \(|x|<1\) 时收敛；\(x=\pm1\) 附近要单独判断。</p>
       <div class="callout">
-        <strong>备注：</strong>4.3 节展开 \((1+1/n)^n\) 时，
-        用的正是 \(\alpha=n\) 为非负整数的特例，即 4.2.2 的有限二项式定理。
+        <strong>备注：</strong>5.3 节展开 \((1+1/n)^n\) 时，
+        用的正是 \(\alpha=n\) 为非负整数的特例，即 5.2.2 的有限二项式定理。
         特别地，令 \(a=1,\ b=x\) 得到
         \((1+x)^n=\sum_{k=0}^{n}C_n^k x^k\)。
       </div>
 
-      <!-- ── 4.3 自然底数 e ───────────────── -->
-      <h2 id="natural-e">4.3 自然底数 e</h2>
+      <!-- ── 5.3 自然底数 e ───────────────── -->
+      <h2 id="natural-e">5.3 自然底数 e</h2>
       <p>
         自然底数 $e$ 来源是复利：利息不断并入本金，计息次数越多，年末本息越接近一个固定上限。
       </p>
 
-      <h3>4.3.1 复利：利息也会生息</h3>
+      <h3>5.3.1 复利：利息也会生息</h3>
       <p>
         设本金为 1 元，名义年利率（nominal annual rate）为 100%。如果一年只计息一次，年末本息是
         \(1+1=2\) 元。如果改为半年计息一次，每次利率是 \(100\%/2=50\%\)：
@@ -620,7 +323,7 @@ n=5:  1 5 10 10 5 1</pre>
         取 \(r=1\) 才得到 \(e\) 本身。
       </p>
 
-      <h3>4.3.2 复利次数趋于无穷：e 的极限</h3>
+      <h3>5.3.2 复利次数趋于无穷：e 的极限</h3>
       <p>表里是 100% 年利率下，不同复利次数的年末本息：</p>
       <div class="table-wrap">
         <table>
@@ -647,7 +350,7 @@ n=5:  1 5 10 10 5 1</pre>
       <p>令 \(x=1/n\)，当 \(n\to\infty\) 时 \(x\to0^+\)，于是</p>
       $$\ln L=\lim_{x\to0^+}\frac{\ln(1+x)}{x}$$
       <p>
-        由 4.1 的导数定义和 \((\ln x)'=1/x\)，
+        由第 3 章的导数定义和 \((\ln x)'=1/x\)，
         这个极限就是 \(\ln(1+x)\) 在 \(x=0\) 处的导数：
       </p>
       $$\begin{aligned}
@@ -692,8 +395,8 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.3.3 e 的级数与“自然”的含义</h3>
-      <p>由 4.2 的二项式定理，取 \(a=1,\ b=1/n\)：</p>
+      <h3>5.3.3 e 的级数与“自然”的含义</h3>
+      <p>由 5.2 的二项式定理，取 \(a=1,\ b=1/n\)：</p>
       $$\begin{aligned}
       \left(1+\frac1n\right)^n
       &=\sum_{k=0}^{n}C_n^k\frac{1}{n^k}\\
@@ -795,7 +498,7 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
       </details>
-      <p>这正是 4.6 节欧拉公式推导中使用的级数。</p>
+      <p>这正是 5.6 节欧拉公式推导中使用的级数。</p>
       <p>为什么叫“自然”底数？对一般底数 \(a>0\)：</p>
       $$\frac{d}{dx}a^x=a^x\ln a$$
       <p>
@@ -827,7 +530,7 @@ n=5:  1 5 10 10 5 1</pre>
       \end{aligned}$$
       <p>
         其中 \(P(0)=P_0\) 是初始本金。对上式求导也能验证
-        \(P'(t)=rP(t)\)。这也与 4.3.1 的离散复利一致：
+        \(P'(t)=rP(t)\)。这也与 5.3.1 的离散复利一致：
         让 \(n\to\infty\)，\(P_0(1+r/n)^{nt}\to P_0e^{rt}\)。
       </p>
       <p>
@@ -839,15 +542,15 @@ n=5:  1 5 10 10 5 1</pre>
         欧拉后来引入符号 \(e\)，并证明 \(e=\sum_{k=0}^{\infty}1/k!\)。
       </div>
 
-      <!-- ── 4.4 极坐标 ───────────────────── -->
-      <h2 id="polar">4.4 极坐标</h2>
+      <!-- ── 5.4 极坐标 ───────────────────── -->
+      <h2 id="polar">5.4 极坐标</h2>
       <p>
         直角坐标（Cartesian coordinates）用 \((x,y)\) 定位平面上的点：
         沿 \(x\) 轴走 \(x\)，再沿 \(y\) 轴走 \(y\)。
         极坐标（polar coordinates）换一种方式：先确定方向，再确定距离。
       </p>
 
-      <h3>4.4.1 极径与极角</h3>
+      <h3>5.4.1 极径与极角</h3>
       <p>在平面上取原点 \(O\) 和正 \(x\) 轴，点 \(P\) 的极坐标记作 \((r,\theta)\)：</p>
       <ul>
         <li><strong>极径</strong>（radial distance）\(r\)：点 \(P\) 到原点 \(O\) 的距离；</li>
@@ -907,7 +610,7 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.4.2 极坐标与旋转</h3>
+      <h3>5.4.2 极坐标与旋转</h3>
       <p>
         极坐标特别适合描述旋转。点 \((r,\theta)\) 绕原点逆时针转 \(\phi\) 后，
         到原点的距离不变，角度变成 \(\theta+\phi\)：
@@ -918,7 +621,7 @@ n=5:  1 5 10 10 5 1</pre>
         下面看两种常见的螺旋线。
       </p>
 
-      <h3>4.4.3 阿基米德螺旋线</h3>
+      <h3>5.4.3 阿基米德螺旋线</h3>
       <p>
         阿基米德螺线（Archimedean spiral，又称“等速螺线”）是指<strong>一个动点沿着一条射线做匀速直线运动的同时，这条射线又绕着端点做匀速旋转所形成的轨迹</strong>：
       </p>
@@ -976,7 +679,7 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.4.4 对数螺旋线</h3>
+      <h3>5.4.4 对数螺旋线</h3>
       <p>
         如果半径随角度按指数变化，就得到<strong>对数螺旋线</strong>
         （logarithmic spiral）：
@@ -1077,14 +780,14 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <!-- ── 4.5 复数域与复平面 ─────────────── -->
-      <h2 id="complex">4.5 复数域与复平面</h2>
+      <!-- ── 5.5 复数域与复平面 ─────────────── -->
+      <h2 id="complex">5.5 复数域与复平面</h2>
       <p>
-        4.4 用极坐标描述了平面上的点与两种螺旋线。现在把复数放到复平面上，
+        5.4 用极坐标描述了平面上的点与两种螺旋线。现在把复数放到复平面上，
         用模长和辐角表示它，再用 \(e^{j\theta}\) 表示旋转。
       </p>
 
-      <h3>4.5.1 复数的两种表示</h3>
+      <h3>5.5.1 复数的两种表示</h3>
       <p>
         方程 $x^2=-1$ 没有实数解。引入<strong>虚数单位</strong> $j$，规定 $j^2=-1$；
         工程里常用 $j$ 而不是 $i$，以免和电流混淆。$j$ 的幂每四次循环：
@@ -1095,7 +798,7 @@ n=5:  1 5 10 10 5 1</pre>
       <p>
         把 $a$ 画在横轴、$b$ 画在纵轴，就得到<strong>复平面</strong>（complex plane）：
         横轴是实轴，纵轴是虚轴。复数 $z=a+bj$ 对应平面上一点 $(a,b)$，
-        也对应从原点出发的向量。由 4.4 的极坐标换算（把 \(a,b\) 看作 \(x,y\)），
+        也对应从原点出发的向量。由 5.4 的极坐标换算（把 \(a,b\) 看作 \(x,y\)），
       </p>
       $$z=a+bj=r(\cos\theta+j\sin\theta)$$
       $$r=|z|=\sqrt{a^2+b^2},\qquad \theta=\arg z$$
@@ -1104,7 +807,7 @@ n=5:  1 5 10 10 5 1</pre>
         共轭复数 $\bar z=a-bj$ 是关于实轴的镜像，满足 $z\bar z=|z|^2$。
       </p>
 
-      <h3>4.5.2 乘法就是旋转</h3>
+      <h3>5.5.2 乘法就是旋转</h3>
       <p>先看模长为 1 的复数：</p>
       $$u(\theta)=\cos\theta+j\sin\theta,\qquad |u(\theta)|=1$$
       <p>两个这样的复数相乘，用和角公式：</p>
@@ -1160,10 +863,10 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <!-- ── 4.6 欧拉公式 ─────────────────── -->
-      <h2 id="euler">4.6 欧拉公式</h2>
+      <!-- ── 5.6 欧拉公式 ─────────────────── -->
+      <h2 id="euler">5.6 欧拉公式</h2>
 
-      <h3>4.6.1 从泰勒级数到欧拉公式</h3>
+      <h3>5.6.1 从泰勒级数到欧拉公式</h3>
       <p>指数函数和三角函数的泰勒级数分别是：</p>
       $$e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots$$
       $$\cos\theta=1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots$$
@@ -1185,7 +888,7 @@ n=5:  1 5 10 10 5 1</pre>
       \end{aligned}$$
       <p>这就是<strong>欧拉公式</strong>（Euler's formula）。它对任意实数 $\theta$ 成立。</p>
 
-      <h3>4.6.2 几何意义</h3>
+      <h3>5.6.2 几何意义</h3>
       <p>
         $e^{j\theta}$ 是复平面单位圆上、从正实轴逆时针转过 $\theta$ 角的点：
         实部是 $\cos\theta$，虚部是 $\sin\theta$。因此 $e^{j\theta}$ 是一个“旋转因子”：
@@ -1198,7 +901,7 @@ n=5:  1 5 10 10 5 1</pre>
         这就是欧拉恒等式（Euler's identity）。
       </p>
       <p>
-        用 4.3 的复利极限也可以理解这个旋转：
+        用 5.3 的复利极限也可以理解这个旋转：
         \(e^{j\theta}=\lim_{n\to\infty}(1+j\theta/n)^n\)。
         每个因子是一小步旋转，\(n\) 次微小旋转在极限中变成单位圆上的精确旋转。
       </p>
@@ -1234,7 +937,7 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.6.3 欧拉公式的性质</h3>
+      <h3>5.6.3 欧拉公式的性质</h3>
       <p>
         欧拉公式不仅把指数与三角函数连接起来，还给出几条在傅里叶分析中
         反复使用的性质。
@@ -1340,10 +1043,10 @@ n=5:  1 5 10 10 5 1</pre>
         联系在同一个等式里。
       </p>
 
-      <!-- ── 4.7 复指数信号与负频率 ─────── -->
-      <h2 id="signals">4.7 复指数信号与负频率</h2>
+      <!-- ── 5.7 复指数信号与负频率 ─────── -->
+      <h2 id="signals">5.7 复指数信号与负频率</h2>
 
-      <h3>4.7.1 旋转的复指数</h3>
+      <h3>5.7.1 旋转的复指数</h3>
       <p>
         令 $\theta=\omega t$，其中 $\omega$ 是角频率（angular frequency）。
         $e^{j\omega t}$ 是随时间逆时针旋转的单位向量；$e^{-j\omega t}$ 顺时针旋转。
@@ -1405,8 +1108,8 @@ n=5:  1 5 10 10 5 1</pre>
         </p>
       </div>
 
-      <h3>4.7.2 实信号需要一对共轭频率</h3>
-      <p>用 4.6.3 的恒等式，把实余弦写成两个复指数：</p>
+      <h3>5.7.2 实信号需要一对共轭频率</h3>
+      <p>用 5.6.3 的恒等式，把实余弦写成两个复指数：</p>
       $$\begin{aligned}
       A\cos(\omega t+\phi)
       &=\frac{A}{2}\left(e^{j(\omega t+\phi)}+e^{-j(\omega t+\phi)}\right)\\
@@ -1537,7 +1240,7 @@ n=5:  1 5 10 10 5 1</pre>
         </div>
       </details>
 
-      <a class="next-chapter" href="./ch05-ctft.html">
+      <a class="next-chapter" href="./ch06-ctft.html">
         <span class="kicker">下一章 · 可阅读</span>
         <b>连续傅里叶变换 →</b>
         <p>先把实傅里叶级数写成复指数形式，再让周期趋于无穷，得到连续频谱。</p>
@@ -1547,7 +1250,7 @@ n=5:  1 5 10 10 5 1</pre>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第四章</span>
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第五章</span>
       <span>TechDocs</span>
     </div>
   </footer>

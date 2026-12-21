@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>第五章 · 连续傅里叶变换 — 傅里叶变换 · 交互式讲义</title>
+<title>第六章 · 连续傅里叶变换 — 傅里叶变换 · 交互式讲义</title>
 <meta name="description" content="先把实傅里叶级数改写成复指数形式并求复系数，再让周期趋于无穷，把离散谱线变成连续频谱；推导连续傅里叶变换、矩形脉冲的 sinc 频谱与周期脉冲串的离散谱线，并介绍时移、频移、尺度与 Parseval 性质。">
 <script>
   (function () {
@@ -37,7 +37,7 @@
       <nav class="site-nav">
         <a href="../index.html">目录</a>
         <a href="./index.html">傅里叶变换</a>
-        <a href="./ch05-ctft.html" class="active">第五章 连续傅里叶变换</a>
+        <a href="./ch06-ctft.html" class="active">第六章 连续傅里叶变换</a>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
       </nav>
     </div>
@@ -46,11 +46,11 @@
   <div class="page">
     <aside class="toc">
       <div class="toc-title">本页目录</div>
-      <a href="#complex-series">5.1 复指数形式的傅里叶级数</a>
-      <a href="#ctft">5.2 从级数到变换</a>
-      <a href="#pulse">5.3 矩形脉冲与 sinc</a>
-      <a href="#periodic-pulse">5.4 周期性矩形脉冲</a>
-      <a href="#properties">5.5 傅里叶变换的性质</a>
+      <a href="#complex-series">6.1 复指数形式的傅里叶级数</a>
+      <a href="#ctft">6.2 从级数到变换</a>
+      <a href="#pulse">6.3 矩形脉冲与 sinc</a>
+      <a href="#periodic-pulse">6.4 周期性矩形脉冲</a>
+      <a href="#properties">6.5 傅里叶变换的性质</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -61,12 +61,12 @@
         <span class="sep">/</span>
         <a href="./index.html">傅里叶变换</a>
         <span class="sep">/</span>
-        <span>第五章 · 连续傅里叶变换</span>
+        <span>第六章 · 连续傅里叶变换</span>
       </nav>
-      <p class="eyebrow">第五章 · CHAPTER 05</p>
+      <p class="eyebrow">第六章 · CHAPTER 06</p>
       <h1>连续傅里叶变换</h1>
       <p class="lead">
-        这一章先把第三章的实傅里叶级数改写成复指数形式，用正交性求出复系数；
+        这一章先把第四章的实傅里叶级数改写成复指数形式，用正交性求出复系数；
         再让周期 $T\to\infty$，把离散谱线变成连续频谱，得到傅里叶变换
         $F(\omega)=\int f(t)e^{-j\omega t}\,dt$；
         然后用矩形脉冲的 sinc 频谱理解时域与频域的尺度关系，
@@ -81,10 +81,10 @@
         </ul>
       </div>
 
-      <!-- ── 5.1 复指数形式的傅里叶级数 ──── -->
-      <h2 id="complex-series">5.1 复指数形式的傅里叶级数</h2>
+      <!-- ── 6.1 复指数形式的傅里叶级数 ──── -->
+      <h2 id="complex-series">6.1 复指数形式的傅里叶级数</h2>
 
-      <h3>5.1.1 复内积与正交性</h3>
+      <h3>6.1.1 复内积与正交性</h3>
       <p>
         第二章的三角函数系在 $[0,T]$ 上正交。复指数系也有同样的性质：
         定义复内积
@@ -99,7 +99,7 @@
       \end{cases}$$
       <p>
         积分区间也可以取任意长度为 $T$ 的完整周期，例如 $[-T/2,T/2]$；
-        后面的 5.2 与 5.4 就会使用居中区间。证明如下：
+        后面的 6.2 与 6.4 就会使用居中区间。证明如下：
       </p>
       <div class="proof-block">
         <h4>证明：复指数系的正交性</h4>
@@ -140,8 +140,8 @@
         \end{cases}$$
       </div>
 
-      <h3>5.1.2 复指数级数</h3>
-      <p>第三章把周期为 $T$ 的信号写成实傅里叶级数：</p>
+      <h3>6.1.2 复指数级数</h3>
+      <p>第四章把周期为 $T$ 的信号写成实傅里叶级数：</p>
       $$f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}
       (a_n\cos n\omega_0t+b_n\sin n\omega_0t)$$
       <p>其中 $a_n,b_n$ 对应 $n\ge1$，实系数为</p>
@@ -177,9 +177,9 @@
       \dfrac{a_{-n}+jb_{-n}}{2}, & n\le-1.
       \end{cases}$$
 
-      <h3>5.1.3 复傅里叶系数</h3>
+      <h3>6.1.3 复傅里叶系数</h3>
       <p>
-        利用 5.1.2 的系数定义，可以把 $c_n$ 直接写成积分。
+        利用 6.1.2 的系数定义，可以把 $c_n$ 直接写成积分。
         当 $n=0$ 时，
       </p>
       $$c_0=\frac{a_0}{2}
@@ -192,7 +192,7 @@
       &=\frac{1}{T}\int_0^T f(t)e^{-jn\omega_0t}\,dt
       \end{aligned}$$
       <p>
-        由 5.1.1 的正交性，同一积分公式对任意整数 $n$ 成立。
+        由 6.1.1 的正交性，同一积分公式对任意整数 $n$ 成立。
         对实信号 $f(t)$，取共轭可得
       </p>
       $$\begin{aligned}
@@ -218,7 +218,7 @@
         虚部才会抵消。因此每条复谱线的模长 $|c_n|$ 只是对应实正弦振幅的一半。
       </p>
 
-      <h3>5.1.4 例：单频余弦 $f(t)=\cos t$ 的双边谱</h3>
+      <h3>6.1.4 例：单频余弦 $f(t)=\cos t$ 的双边谱</h3>
       <p>
         先看最简单的周期信号：$f(t)=\cos t$，周期 $T=2\pi$，基频 $\omega_0=1$。
         用欧拉公式把它写成复指数：
@@ -236,7 +236,7 @@
       \left(e^{j(1-n)t'}+e^{-j(1+n)t'}\right)dt'
       \end{aligned}$$
       <p>
-        由 5.1.1 的正交性，第一项只在 $n=1$ 时积分为 $2\pi$，
+        由 6.1.1 的正交性，第一项只在 $n=1$ 时积分为 $2\pi$，
         第二项只在 $n=-1$ 时积分为 $2\pi$，其余情形均为 0。因此
       </p>
       $$c_n=\begin{cases}
@@ -244,7 +244,7 @@
       0,&n\ne\pm1
       \end{cases}$$
       <p>
-        这与 5.1.3 的共轭对称一致：$c_{-1}=\overline{c_1}=\dfrac12$，
+        这与 6.1.3 的共轭对称一致：$c_{-1}=\overline{c_1}=\dfrac12$，
         两条谱线的模长都是 $\dfrac12$，相位都是 $0$。把这一对共轭项相加：
       </p>
       $$c_1e^{jt}+c_{-1}e^{-jt}
@@ -256,9 +256,9 @@
         与下一个例子的方波相比，余弦只有单一频率，系数为实数，且非零项只有两项。
       </p>
 
-      <h3>5.1.5 例：标准方波的双边谱</h3>
+      <h3>6.1.5 例：标准方波的双边谱</h3>
       <p>
-        第三章的标准方波在 $0&lt;t&lt;\pi$ 取 $1$、在 $\pi&lt;t&lt;2\pi$ 取 $-1$，
+        第四章的标准方波在 $0&lt;t&lt;\pi$ 取 $1$、在 $\pi&lt;t&lt;2\pi$ 取 $-1$，
         周期 $T=2\pi$，所以 $\omega_0=1$：
       </p>
       $$f(t)=\begin{cases}
@@ -304,7 +304,7 @@
       0,& n\ \text{为偶数}
       \end{cases}$$
       <p>
-        这与第三章的实系数一致：对 $n>0$，$a_n=0$、$b_n=\dfrac{4}{n\pi}$
+        这与第四章的实系数一致：对 $n>0$，$a_n=0$、$b_n=\dfrac{4}{n\pi}$
         （$n$ 为奇数），而
         $c_n=\dfrac{a_n-jb_n}{2}=-\dfrac{2j}{n\pi}$。
       </p>
@@ -356,7 +356,7 @@
       <p>
         两项各自都是复数（旋转向量），但系数互为共轭、旋转方向相反，
         相加后虚部完全抵消，变回实正弦 $\dfrac{4}{\pi}\sin t$。
-        对所有正奇数 $n$ 成对合并，就还原出第三章的方波正弦级数：
+        对所有正奇数 $n$ 成对合并，就还原出第四章的方波正弦级数：
       </p>
       $$f(t)=\frac{4}{\pi}
       \left(\sin t+\frac13\sin 3t+\frac15\sin 5t+\cdots\right)$$
@@ -404,12 +404,12 @@
           所以双边幅度谱关于 $n=0$ 对称；这正是实信号的共轭对称性。
           方波时域平均功率为 1；随 N 从 1 调到 9，功率和 $\sum|c_n|^2$
           从约 0.811 升到约 0.960，继续增加谐波会逐渐逼近 1，
-          这就是 5.1.6 将要证明的 Parseval 恒等式。
+          这就是 6.1.6 将要证明的 Parseval 恒等式。
           试一试：把 N 从 1 拖到 9，观察右侧功率和如何从 0.811 增大到 0.960。
         </p>
       </div>
 
-      <h3>5.1.6 复傅里叶级数的性质</h3>
+      <h3>6.1.6 复傅里叶级数的性质</h3>
       <p>
         设周期为 $T$ 的信号 $f(t)$ 的复傅里叶系数为 $c_n$，
         基频为 $\omega_0=2\pi/T$。
@@ -462,10 +462,10 @@
         离散的双边谱会密集成连续的频谱。
       </p>
 
-      <!-- ── 5.2 从级数到变换 ───────────────── -->
-      <h2 id="ctft">5.2 从级数到变换</h2>
+      <!-- ── 6.2 从级数到变换 ───────────────── -->
+      <h2 id="ctft">6.2 从级数到变换</h2>
       <p>
-        5.1 已经把周期为 $T$ 的信号写成复指数级数：
+        6.1 已经把周期为 $T$ 的信号写成复指数级数：
       </p>
       $$\begin{aligned}
       f_T(t)&=\sum_{n=-\infty}^{\infty}c_ne^{jn\omega_0t}\\
@@ -531,7 +531,7 @@
         引入 $\tilde F$ 只是为了区分两种自变量，避免同一个符号 $F$ 表示两个函数。
       </p>
       <p>
-        本章主要使用正变换；逆变换的严格证明和 $\delta$ 函数留到第六章。
+        本章主要使用正变换；逆变换的严格证明和 $\delta$ 函数留到第七章。
         若 $\int_{-\infty}^{\infty}|f(t)|\,dt\lt\infty$ 且 $f$ 分段光滑，
         变换存在；更一般的情形可以用 $\delta$ 函数处理。
       </p>
@@ -542,12 +542,12 @@
       </p>
       <p>
         下面先用矩形脉冲算出傅里叶变换的具体例子，
-        再在 5.4 回到周期脉冲串，用实际谱线直观看到
+        再在 6.4 回到周期脉冲串，用实际谱线直观看到
         $T\to\infty$ 时离散谱线如何密集成连续频谱。
       </p>
 
-      <!-- ── 5.3 矩形脉冲与 sinc ─────────────── -->
-      <h2 id="pulse">5.3 矩形脉冲与 sinc 频谱</h2>
+      <!-- ── 6.3 矩形脉冲与 sinc ─────────────── -->
+      <h2 id="pulse">6.3 矩形脉冲与 sinc 频谱</h2>
       <p>最常用的例子是宽度为 $\tau$ 的矩形脉冲（rectangular pulse）：</p>
       $$p_\tau(t)=\begin{cases}
       1,&|t|\lt\tau/2,\\
@@ -618,16 +618,16 @@
         </p>
       </div>
 
-      <!-- ── 5.4 周期性矩形脉冲 ─────────────── -->
-      <h2 id="periodic-pulse">5.4 周期性矩形脉冲</h2>
+      <!-- ── 6.4 周期性矩形脉冲 ─────────────── -->
+      <h2 id="periodic-pulse">6.4 周期性矩形脉冲</h2>
       <p>
-        把 5.3 的矩形脉冲 $p_\tau(t)$ 以周期 $T$ 重复
+        把 6.3 的矩形脉冲 $p_\tau(t)$ 以周期 $T$ 重复
         （要求 $\tau\lt T$，各脉冲互不重叠），就得到周期矩形脉冲串
         （periodic rectangular pulse train）：
       </p>
       $$x_T(t)=\sum_{k=-\infty}^{\infty}p_\tau(t-kT)$$
       <p>
-        把它代入 5.1 的复系数公式。取 $[-T/2,T/2]$ 为一个周期，
+        把它代入 6.1 的复系数公式。取 $[-T/2,T/2]$ 为一个周期，
         其中只含一个完整脉冲，因此
       </p>
       $$\begin{aligned}
@@ -636,7 +636,7 @@
       &=\frac1T P_\tau(n\omega_0)
       \end{aligned}$$
       <p>
-        其中 $\omega_0=2\pi/T$，最后一步正是 5.3 中 $P_\tau(\omega)$
+        其中 $\omega_0=2\pi/T$，最后一步正是 6.3 中 $P_\tau(\omega)$
         的定义在 $\omega=n\omega_0$ 处的取值。整理得
       </p>
       $$Tc_n=P_\tau(n\omega_0)
@@ -682,7 +682,7 @@
           </div>
         </div>
         <p class="demo-note">
-          图中竖线是 $T c_n$，绿色曲线是 5.3 推导的单脉冲频谱包络
+          图中竖线是 $T c_n$，绿色曲线是 6.3 推导的单脉冲频谱包络
           $P_\tau(\omega)=\tau\operatorname{sinc}(\omega\tau/2)$。
           增大 $T$，谱线间隔 $\omega_0=2\pi/T$ 变小，竖线逐渐贴合包络；
           减小 $\tau$，主瓣变宽。
@@ -695,13 +695,13 @@
         竖线始终落在同一包络上，且 $T$ 越大谱线越密。
         当 $T\to\infty$ 时，$\omega_0\to0$，谱线间隔趋于零，
         归一化高度 $Tc_n$ 趋于连续频谱 $P_\tau(\omega)$，
-        这正是 5.2 中让周期趋于无穷、把级数变成傅里叶变换的具体例子。
+        这正是 6.2 中让周期趋于无穷、把级数变成傅里叶变换的具体例子。
       </p>
 
       <p>
         特例核对：取 $T=2\pi$、$\tau=\pi$（占空比 50%），有
-        $x_T(t)=\bigl[1+f(t+\pi/2)\bigr]/2$，其中 $f(t)$ 是 5.1.5 的标准方波。
-        对 5.1.5 的 $c_n$ 使用时移与线性性质，再乘以 $T$，也能得到
+        $x_T(t)=\bigl[1+f(t+\pi/2)\bigr]/2$，其中 $f(t)$ 是 6.1.5 的标准方波。
+        对 6.1.5 的 $c_n$ 使用时移与线性性质，再乘以 $T$，也能得到
         $Tc_n=P_\tau(n\omega_0)$，与上面的推导互相印证。
       </p>
 
@@ -753,12 +753,12 @@
         <p>
           <strong>联系</strong>：$Tc_n=P_\tau(n\omega_0)$，离散谱线是单脉冲连续频谱的等间隔采样。
           脉宽 $\tau$ 决定 sinc 包络，周期 $T$ 只决定采样疏密；$T\to\infty$ 时 $\omega_0\to0$，
-          离散谱线趋于连续频谱，回到 5.2 的傅里叶变换定义。
+          离散谱线趋于连续频谱，回到 6.2 的傅里叶变换定义。
         </p>
       </div>
 
-      <!-- ── 5.5 性质 ──────────────────────── -->
-      <h2 id="properties">5.5 傅里叶变换的性质</h2>
+      <!-- ── 6.5 性质 ──────────────────────── -->
+      <h2 id="properties">6.5 傅里叶变换的性质</h2>
       <p>
         以下性质都可以由定义直接验证。它们也是后面 DFT、FFT 的基础。
       </p>
@@ -781,7 +781,7 @@
         时移只改变相位，不改变幅度谱；尺度变换把时间压缩 $a$ 倍，
         频谱就展宽 $a$ 倍、高度变成 $1/|a|$。对实信号，
         $F(-\omega)=\overline{F(\omega)}$，所以幅度谱关于 $\omega=0$ 偶对称，
-        相位谱奇对称。5.3 的单脉冲演示已经体现了尺度性质：脉宽与主瓣宽度成反比。
+        相位谱奇对称。6.3 的单脉冲演示已经体现了尺度性质：脉宽与主瓣宽度成反比。
       </p>
       <p>
         下面用一个高斯脉冲直观观察时移性质：
@@ -944,7 +944,7 @@
           =2\tau\operatorname{sinc}(\omega\tau)
           =\frac{2\sin(\omega\tau)}{\omega}$$
           第一零点移到 $\pi/\tau$，主瓣宽度缩小到 $2\pi/\tau$。
-          把 $p_\tau(t)$ 以周期 $T$ 重复，按 5.4 的推导，
+          把 $p_\tau(t)$ 以周期 $T$ 重复，按 6.4 的推导，
           $$c_n=\frac1T P_\tau(n\omega_0),\qquad Tc_n=P_\tau(n\omega_0)$$
           取 $T=8$、$\tau=1$，则 $\omega_0=2\pi/8=\pi/4$。
           $n=8$ 时 $\omega=8\omega_0=2\pi$，正好落在第一零点
@@ -971,7 +971,7 @@
         </div>
       </details>
 
-      <a class="next-chapter" href="./ch06-inverse.html">
+      <a class="next-chapter" href="./ch07-inverse.html">
         <span class="kicker">下一章 · 可阅读</span>
         <b>傅里叶逆变换与 δ 函数 →</b>
         <p>用 δ 函数的筛选性质写出广义频谱，并用 Dirichlet 核证明逆变换。</p>
@@ -981,7 +981,7 @@
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第五章</span>
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第六章</span>
       <span>TechDocs</span>
     </div>
   </footer>
