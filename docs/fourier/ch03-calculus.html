@@ -582,6 +582,72 @@
         这与 3.2 节用黎曼和得到的结果一致。
       </div>
 
+      <p>
+        下面用交互演示观察累计面积 $A(x)$ 随上限 $x$ 的变化，以及平均变化率如何趋近 $f(x)$
+        （固定下限 $a=0$、曲线 $f(t)=1+\sin t$）：
+      </p>
+
+      <div class="demo-card" id="accumulation-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 变上限积分与累计面积</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini accumulation-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>上限 x</span>
+            <input type="range" min="0" max="3" step="0.1" value="1.5" data-ctrl="x" aria-label="积分上限 x">
+            <output data-out="x">1.5</output>
+          </label>
+          <label class="ctrl-row">
+            <span>步长 h</span>
+            <input type="range" min="0.05" max="0.4" step="0.05" value="0.2" data-ctrl="h" aria-label="增量步长 h">
+            <output data-out="h">0.20</output>
+          </label>
+        </div>
+        <canvas id="accumulation-canvas" role="img"
+          aria-label="变上限积分的累计面积：曲线 f(t)=1+sin t，蓝色区域是从 0 到 x 曲线下方的累计面积 A(x)，橙色窄条是 x 到 x+h 新增的面积"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line acc-area" aria-hidden="true"></i>累计面积 $A(x)=\int_0^x f(t)\,dt$</span>
+          <span><i class="legend-line acc-strip" aria-hidden="true"></i>增量窄条 $A(x+h)-A(x)$</span>
+          <span><i class="legend-line acc-curve" aria-hidden="true"></i>曲线 $f(t)=1+\sin t$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>上限 $x$</span><b data-stat="x">—</b></div>
+            <div><span>累计面积 $A(x)$</span><b data-stat="area">—</b></div>
+            <div><span>高度 $f(x)$</span><b data-stat="height">—</b></div>
+            <div><span>平均变化率 $\Delta A/h$</span><b data-stat="quotient">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形怎么读：</strong>固定下限 $a=0$，蓝色区域是曲线从 $0$ 累计到上限 $x$ 的面积，
+            即 $A(x)=\int_0^x f(t)\,dt$。拖动 $x$ 时蓝色区域只向右扩展，已经累计的左边部分不会改变；
+            橙色窄条表示上限从 $x$ 增加到 $x+h$ 时新增的面积 $\Delta A=A(x+h)-A(x)$。
+          </p>
+          <p>
+            <strong>平均变化率（差商）：</strong>上限从 $x$ 变到 $x+h$ 时，自变量增量为 $h$，
+            面积增量为 $\Delta A=A(x+h)-A(x)$。比值
+            $\dfrac{\Delta A}{h}=\dfrac{A(x+h)-A(x)}{h}$
+            叫作 $A$ 在区间 $[x,x+h]$ 上的<strong>平均变化率</strong>，也叫<strong>差商</strong>，
+            表示这一段上 $A$ 平均每单位 $x$ 增加多少。由于
+            $\Delta A=\int_x^{x+h}f(t)\,dt$，它还等于 $f$ 在区间 $[x,x+h]$ 上的平均值。
+          </p>
+          <p>
+            <strong>为什么和导数有关：</strong>当 $h$ 很小时，橙色窄条近似一个宽 $h$、高 $f(x)$ 的矩形，
+            所以平均变化率 $\dfrac{\Delta A}{h}\approx f(x)$；令 $h\to0$，平均变化率趋于 $x$ 处的瞬时变化率，
+            就得到 $A'(x)=f(x)$，即 $\dfrac{d}{dx}\int_0^x f(t)\,dt=f(x)$。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动上限 $x$ 从 $0$ 到 $3$，观察蓝色面积不断增大，
+            在 $f(x)$ 较大的地方增长更快；再把步长 $h$ 从 $0.4$ 调到 $0.05$，
+            观察右侧“平均变化率”越来越接近 $f(x)$（例如 $x=1.5$ 时 $f(x)\approx1.997$）。
+          </p>
+        </div>
+      </div>
+
       <h3>3.3.3 换元积分法</h3>
       <p>
         换元积分法（integration by substitution）来自链式法则的逆用。
@@ -636,6 +702,80 @@
         <strong>例：</strong>计算 $\int x e^x\,dx$。令 $u=x$，$dv=e^x\,dx$，
         则 $du=dx$，$v=e^x$，所以
         $\int x e^x\,dx=x e^x-\int e^x\,dx=x e^x-e^x+C=(x-1)e^x+C$。
+      </div>
+
+      <p>
+        下面用几何图形演示分部积分公式。固定曲线 $v(u)=0.4u^2+0.5$（$u\ge0$），
+        在 $u$–$v$ 平面上拖动积分区间的两个端点 $u_1,u_2$：
+      </p>
+
+      <div class="demo-card" id="ibp-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 分部积分的几何意义</span>
+          <div class="demo-head-actions">
+            <div class="seg" role="group" aria-label="显示区域">
+              <button type="button" data-mode="both" class="active" aria-pressed="true">两者</button>
+              <button type="button" data-mode="vdu" aria-pressed="false">∫v du</button>
+              <button type="button" data-mode="udv" aria-pressed="false">∫u dv</button>
+            </div>
+            <button class="btn-mini ibp-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>起点 u₁</span>
+            <input type="range" min="0" max="2.8" step="0.1" value="1" data-ctrl="u1" aria-label="积分起点 u₁">
+            <output data-out="u1">1.0</output>
+          </label>
+          <label class="ctrl-row">
+            <span>终点 u₂</span>
+            <input type="range" min="0.2" max="3" step="0.1" value="2.5" data-ctrl="u2" aria-label="积分终点 u₂">
+            <output data-out="u2">2.5</output>
+          </label>
+        </div>
+        <canvas id="ibp-canvas" role="img"
+          aria-label="分部积分的几何意义：u-v 平面上固定曲线 v(u)=0.4u²+0.5，A、B 为积分区间端点；蓝色区域是曲线下方从 u1 到 u2 的竖直切条面积 ∫v du，橙色区域是曲线左侧从 v1 到 v2 的水平切条面积 ∫u dv，两块区域拼成外框减内框的 L 形"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line ibp-a1" aria-hidden="true"></i>区域 A：$\int_{u_1}^{u_2}v\,du$（竖直切条）</span>
+          <span><i class="legend-line ibp-a2" aria-hidden="true"></i>区域 B：$\int_{v_1}^{v_2}u\,dv$（水平切条）</span>
+          <span><i class="legend-line ibp-curve" aria-hidden="true"></i>曲线 $v(u)=0.4u^2+0.5$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>起点 $u_1$</span><b data-stat="u1">—</b></div>
+            <div><span>终点 $u_2$</span><b data-stat="u2">—</b></div>
+            <div><span>$v_1=v(u_1)$</span><b data-stat="v1">—</b></div>
+            <div><span>$v_2=v(u_2)$</span><b data-stat="v2">—</b></div>
+          </div>
+          <div class="stats-row cols-3">
+            <div><span>区域 A：$\int_{u_1}^{u_2}v\,du$</span><b data-stat="area1">—</b></div>
+            <div><span>区域 B：$\int_{v_1}^{v_2}u\,dv$</span><b data-stat="area2">—</b></div>
+            <div><span>$u_2v_2-u_1v_1$</span><b data-stat="check">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形与公式的对应：</strong>横轴是 $u$、纵轴是 $v$，固定曲线 $v(u)=0.4u^2+0.5$。
+            区间 $[u_1,u_2]$ 对应曲线上的两点 $A=(u_1,v_1)$、$B=(u_2,v_2)$，其中 $v_i=v(u_i)$。
+            蓝色区域是曲线下方从 $u_1$ 到 $u_2$ 的竖直切条，面积为 $A_1=\int_{u_1}^{u_2}v\,du$；
+            橙色区域是曲线左侧从 $v_1$ 到 $v_2$ 的水平切条，面积为 $A_2=\int_{v_1}^{v_2}u\,dv$。
+          </p>
+          <p>
+            <strong>为什么相加等于外框减内框：</strong>两块区域合起来正好是外框矩形
+            $[0,u_2]\times[0,v_2]$ 挖去内框矩形 $[0,u_1]\times[0,v_1]$ 的 L 形区域，所以
+            $A_1+A_2=u_2v_2-u_1v_1$。移项就是分部积分公式
+            $\int_{u_1}^{u_2}v\,du=[uv]_{u_1}^{u_2}-\int_{v_1}^{v_2}u\,dv$。
+          </p>
+          <p>用面积名称写出来就是：</p>
+          $$\underbrace{\int_{v_{1}}^{v_{2}}u\,dv}_{\text{橙色面积}}
+          =\underbrace{(u_{2}v_{2}-u_{1}v_{1})}_{\text{大矩形减掉小矩形}}
+          -\underbrace{\int_{u_{1}}^{u_{2}}v\,du}_{\text{蓝色面积}}$$
+          <p>
+            <strong>试一试：</strong>拖动起点 $u_1$ 和终点 $u_2$（保持 $u_1\lt u_2$），观察蓝色竖直切条与橙色水平切条如何变化；
+            无论区间怎样选，右侧的 $A_1$、$A_2$ 与 $u_2v_2-u_1v_1$ 都满足 $A_1+A_2=u_2v_2-u_1v_1$。
+            切换上面的按钮可以只看其中一块。
+          </p>
+        </div>
       </div>
 
       <h3>3.3.5 应用示例：矩形脉冲的积分</h3>
@@ -887,10 +1027,18 @@
 
   <script type="module">
     import { initRiemannDemo } from "../assets/riemann-demo.js";
+    import { initAccumulationDemo } from "../assets/accumulation-demo.js";
+    import { initIbpDemo } from "../assets/integration-parts-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const riemannDemo = document.getElementById("riemann-demo");
     if (riemannDemo) initRiemannDemo(riemannDemo);
+
+    const accumulationDemo = document.getElementById("accumulation-demo");
+    if (accumulationDemo) initAccumulationDemo(accumulationDemo);
+
+    const ibpDemo = document.getElementById("ibp-demo");
+    if (ibpDemo) initIbpDemo(ibpDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
