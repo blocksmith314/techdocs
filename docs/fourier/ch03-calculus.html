@@ -582,27 +582,67 @@
         这与 3.2 节用黎曼和得到的结果一致。
       </div>
 
-      <h3>3.3.3 换元积分与分部积分</h3>
+      <h3>3.3.3 换元积分法</h3>
       <p>
-        <strong>换元积分法</strong>来自链式法则的逆用。若 $u=g(x)$，则 $du=g'(x)\,dx$，
+        换元积分法（integration by substitution）来自链式法则的逆用。
+        如果令 $u=g(x)$，则 $du=g'(x)\,dx$，于是
       </p>
       $$\int f(g(x))\,g'(x)\,dx=\int f(u)\,du$$
       <p>
-        定积分换元时，上下限也要一起换成 $u$ 的上下限。例如
-        $\int_0^1 2x e^{x^2}\,dx=\int_0^1 e^u\,du=e-1$。
+        它适用于被积函数可以写成 $f(g(x))g'(x)$ 的情形：
+        先设 $u=g(x)$ 把被积式换成 $f(u)\,du$，积分后再把 $u$ 换回 $x$。
+        定积分换元时，上下限也要一起换成 $u$ 的上下限。
         以后常遇到的换元有 $v=\Omega u$、$u=at$ 等。
       </p>
+      <div class="callout">
+        <strong>例：</strong>计算 $\int_0^1 2x e^{x^2}\,dx$。令 $u=x^2$，则 $du=2x\,dx$；
+        当 $x=0$ 时 $u=0$，当 $x=1$ 时 $u=1$，所以
+        $\int_0^1 2x e^{x^2}\,dx=\int_0^1 e^u\,du=\left[e^u\right]_0^1=e-1$。
+      </div>
+
+      <h3>3.3.4 分部积分法</h3>
       <p>
-        <strong>分部积分法</strong>来自乘积求导公式 $(uv)'=u'v+uv'$。两边积分并移项得
+        分部积分法（integration by parts）来自乘积求导公式。
+        设 $u(x)$、$v(x)$ 可导，则
       </p>
+      $$(uv)'=u'v+uv'$$
+      <p>两边在 $[a,b]$ 上积分：</p>
+      $$\begin{aligned}
+      \int_a^b(uv)'\,dx
+      &=\int_a^b u'v\,dx+\int_a^b uv'\,dx\\
+      \bigl[u(x)v(x)\bigr]_a^b
+      &=\int_a^b u'v\,dx+\int_a^b uv'\,dx
+      \end{aligned}$$
+      <p>
+        其中左边用了微积分基本定理
+        $\int_a^b(uv)'\,dx=\bigl[uv\bigr]_a^b$。移项整理得
+      </p>
+      $$\int_a^b u(x)v'(x)\,dx
+      =\bigl[u(x)v(x)\bigr]_a^b
+      -\int_a^b u'(x)v(x)\,dx$$
+      <p>
+        记 $du=u'(x)\,dx$、$dv=v'(x)\,dx$，就得到定积分形式的分部积分公式：
+      </p>
+      $$\int_a^b u\,dv=\bigl[uv\bigr]_a^b-\int_a^b v\,du$$
+      <p>取不定积分时去掉上下限，写成</p>
       $$\int u\,dv=uv-\int v\,du$$
       <p>
-        定积分形式为 $\int_a^b u\,dv=\left[uv\right]_a^b-\int_a^b v\,du$。
-        例如 $\int x e^x\,dx=xe^x-\int e^x\,dx=(x-1)e^x+C$。
+        具体计算时，先对 $u$ 求导得到 $du$，再对 $dv$ 求原函数得到 $v$，
+        然后代入公式；关键是选好 $u$ 和 $dv$，使新的积分 $\int v\,du$ 比原来的更容易算。
         分部积分可以把“对一个因子求导”转移到另一个因子上——
         后面处理 $\delta$ 函数的导数时也会用同样的思想。
       </p>
-      <p>作为傅里叶变换的直接练习，计算矩形脉冲的积分：</p>
+      <div class="callout">
+        <strong>例：</strong>计算 $\int x e^x\,dx$。令 $u=x$，$dv=e^x\,dx$，
+        则 $du=dx$，$v=e^x$，所以
+        $\int x e^x\,dx=x e^x-\int e^x\,dx=x e^x-e^x+C=(x-1)e^x+C$。
+      </div>
+
+      <h3>3.3.5 应用示例：矩形脉冲的积分</h3>
+      <p>
+        作为微积分基本定理和指数函数原函数的直接练习，
+        计算矩形脉冲的傅里叶积分：
+      </p>
       $$\begin{aligned}
       \int_{-\tau/2}^{\tau/2}e^{-j\omega t}\,dt
       &=\left[\frac{e^{-j\omega t}}{-j\omega}\right]_{-\tau/2}^{\tau/2}\\
@@ -772,7 +812,7 @@
           由导数定义，在 $x=2$ 处：
           $$f'(2)=\lim_{h\to0}\frac{\dfrac1{2+h}-\dfrac12}{h}
           =\lim_{h\to0}\frac{2-(2+h)}{2h(2+h)}
-          =\lim_{h\to0}\frac{-1}{2(2+h)}=-\frac14.$$
+          =\lim_{h\to0}\frac{-1}{2(2+h)}=-\frac14$$
           对一般 $x\ne0$ 做同样的计算得 $f'(x)=-\dfrac1{x^2}$。
           又 $f(2)=\dfrac12$，所以切线方程为
           $y-\dfrac12=-\dfrac14(x-2)$，即 $y=-\dfrac14x+1$。
@@ -784,10 +824,10 @@
         <div class="answer">
           (1) 取原函数 $F(x)=x^3+x^2$，得
           $$\int_0^1(3x^2+2x)\,dx
-          =\left[x^3+x^2\right]_0^1=2.$$
+          =\left[x^3+x^2\right]_0^1=2$$
           (2) 取原函数 $F(t)=-\cos t$，得
           $$\int_0^\pi\sin t\,dt
-          =\left[-\cos t\right]_0^\pi=1+1=2.$$
+          =\left[-\cos t\right]_0^\pi=1+1=2$$
           (3) 被积函数 $\sin t\cos t=\frac12\sin2t$ 是奇函数，
           在对称区间 $[-\pi,\pi]$ 上的积分为 $0$。
           （也可以用原函数 $-\frac14\cos2t$ 代入上下限，结果同样为 0。）
@@ -804,11 +844,11 @@
           \bigl[1+0.5\cos(2t)\bigr]\,dt\\
           &=1+\frac{0.5}{2\varepsilon}
           \left[\frac{\sin(2t)}{2}\right]_{t_0-\varepsilon}^{t_0+\varepsilon}\\
-          &=1+0.5\cos(2t_0)\frac{\sin(2\varepsilon)}{2\varepsilon}.
+          &=1+0.5\cos(2t_0)\frac{\sin(2\varepsilon)}{2\varepsilon}
           \end{aligned}$$
           当 $\varepsilon\to0^+$ 时，
           $\dfrac{\sin(2\varepsilon)}{2\varepsilon}\to1$，所以
-          $$\bar f_\varepsilon\to 1+0.5\cos(2t_0)=f(t_0).$$
+          $$\bar f_\varepsilon\to 1+0.5\cos(2t_0)=f(t_0)$$
         </div>
       </details>
 
