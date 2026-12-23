@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>第三章 · 微积分基础：导数与积分 — 傅里叶变换 · 交互式讲义</title>
-<meta name="description" content="从变化率与导数出发，系统介绍求导法则、黎曼积分、微积分基本定理、函数平均值、含参积分与反常积分，为傅里叶级数和傅里叶变换的推导准备工具。">
+<meta name="description" content="从变化率与导数出发，系统介绍求导法则、黎曼积分、微积分基本定理、偏导数、函数平均值、含参积分与反常积分，为傅里叶级数和傅里叶变换的推导准备工具。">
 <script>
   (function () {
     try {
@@ -49,8 +49,9 @@
       <a href="#derivative">3.1 变化率与导数</a>
       <a href="#integral">3.2 从求和到积分</a>
       <a href="#ftc">3.3 微积分基本定理</a>
-      <a href="#average">3.4 平均值与含参积分</a>
-      <a href="#improper">3.5 反常积分与收敛</a>
+      <a href="#partial">3.4 偏导数</a>
+      <a href="#average">3.5 平均值与含参积分</a>
+      <a href="#improper">3.6 反常积分与收敛</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -68,7 +69,7 @@
       <p class="lead">
         前两章用向量、三角函数和内积描述周期现象，接下来需要用积分把“连续求和”变成可计算的公式，
         用导数刻画瞬时变化。这一章系统整理后面反复用到的微积分工具：
-        导数与求导法则、黎曼积分、微积分基本定理、函数平均值、含参积分求导以及反常积分，
+        导数与求导法则、黎曼积分、微积分基本定理、偏导数、函数平均值、含参积分求导以及反常积分，
         为第 4 章的傅里叶系数和第 6、7 章的连续傅里叶变换与逆变换做好准备。
       </p>
       <div class="takeaways">
@@ -76,7 +77,7 @@
         <ul>
           <li>导数是平均变化率的极限，描述瞬时变化率；掌握常用导数与乘积、商、链式求导法则。</li>
           <li>定积分是黎曼和的极限；微积分基本定理把积分与导数联系起来：$\int_a^b f(x)\,dx=F(b)-F(a)$，且 $\dfrac{d}{dx}\int_a^x f(t)\,dt=f(x)$。</li>
-          <li>平均值 = 积分 ÷ 区间长度；含参积分求导与反常积分收敛性（如 Dirichlet 积分 $\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=\pi$）是傅里叶逆变换和 δ 函数的重要工具。</li>
+          <li>平均值 = 积分 ÷ 区间长度；偏导数固定其余变量、只对一个变量求导；含参积分求导与反常积分收敛性（如 Dirichlet 积分 $\int_{-\infty}^{\infty}\frac{\sin v}{v}\,dv=\pi$）是傅里叶逆变换和 δ 函数的重要工具。</li>
         </ul>
       </div>
 
@@ -794,14 +795,173 @@
         这个结果就是第 6 章矩形脉冲的 sinc 频谱 $P_\tau(\omega)$。
       </p>
 
-      <!-- ── 3.4 平均值与含参积分 ─────────────── -->
-      <h2 id="average">3.4 平均值与含参积分</h2>
+      <!-- ── 3.4 偏导数 ─────────────────── -->
+      <h2 id="partial">3.4 偏导数</h2>
+      <p>
+        前面研究的都是一元函数 $y=f(x)$：只有一个自变量。实际中很多量同时依赖两个甚至更多变量，
+        例如矩形面积 $S(l,w)=lw$ 同时依赖长 $l$ 和宽 $w$；后面要讨论的含参积分
+        $\int_a^b f(t,\alpha)\,dt$ 中，被积函数 $f(t,\alpha)$ 同时依赖积分变量 $t$ 和参数 $\alpha$。
+        对这类函数，固定其余变量、只让一个变量变化，就可以用一元导数逐个方向地研究它。
+      </p>
+      <p>
+        这种“固定其余变量，只对一个变量求导”的运算叫作<strong>偏导数</strong>
+        （partial derivative），用符号 $\partial$ 代替 $d$，读作 “partial”。
+        这一节先给出定义与记号，再练习计算，最后看它的几何意义和高阶偏导数。
+      </p>
+
+      <h3>3.4.1 定义与记号</h3>
+      <p>
+        设 $f(x,y)$ 是定义在某个平面区域上的二元函数，$(x_0,y_0)$ 是该区域内一点。
+        固定 $y=y_0$，只让 $x$ 变化，得到一元函数 $x\mapsto f(x,y_0)$。
+        它在 $x_0$ 处的导数叫作 $f$ 在 $(x_0,y_0)$ 处对 $x$ 的偏导数：
+      </p>
+      $$\frac{\partial f}{\partial x}(x_0,y_0)
+      =\lim_{\Delta x\to0}\frac{f(x_0+\Delta x,y_0)-f(x_0,y_0)}{\Delta x}$$
+      <p>同样，固定 $x=x_0$、只让 $y$ 变化，得到对 $y$ 的偏导数：</p>
+      $$\frac{\partial f}{\partial y}(x_0,y_0)
+      =\lim_{\Delta y\to0}\frac{f(x_0,y_0+\Delta y)-f(x_0,y_0)}{\Delta y}$$
+      <p>
+        常用的记号还有 $f_x$、$f_y$。当偏导数在区域内每一点存在时，它们本身也是 $x,y$ 的函数，
+        仍记作 $\dfrac{\partial f}{\partial x}(x,y)$、$f_x(x,y)$ 等。
+      </p>
+      <p>
+        计算时记住一句话：对 $x$ 求偏导，就把 $y$ 暂时看成常数；对 $y$ 求偏导，就把 $x$ 看成常数。
+        因此一元函数的所有求导法则（幂函数、乘积、商、链式法则等）都可以直接使用。
+        对参数形式 $f(t,\alpha)$ 也一样，$\dfrac{\partial f}{\partial\alpha}$
+        表示把 $t$ 看成常数、只对 $\alpha$ 求导。
+      </p>
+      <p>
+        要区分两种导数记号：一元函数 $F(\alpha)$ 用普通导数 $\dfrac{dF}{d\alpha}$；
+        二元函数 $f(t,\alpha)$ 对其中一个变量求导时用
+        $\dfrac{\partial f}{\partial\alpha}$ 或 $\dfrac{\partial f}{\partial t}$。
+      </p>
+
+      <h3>3.4.2 计算例子</h3>
+      <p>计算偏导数时，每次只把注意力放在一个变量上，其余变量一律当作常数。</p>
+      <div class="callout">
+        <strong>例 1（多项式）：</strong>设 $f(x,y)=x^2y+3xy^2+\sin x$。
+        对 $x$ 求偏导时把 $y$ 看作常数：
+        $$f_x=2xy+3y^2+\cos x$$
+        对 $y$ 求偏导时把 $x$ 看作常数：
+        $$f_y=x^2+6xy$$
+      </div>
+      <div class="callout">
+        <strong>例 2（指数函数）：</strong>设 $f(x,y)=e^{xy}$。
+        指数 $xy$ 对 $x$ 的导数是 $y$，对 $y$ 的导数是 $x$，所以
+        $$f_x=y e^{xy},\qquad f_y=x e^{xy}$$
+      </div>
+      <div class="callout">
+        <strong>例 3（参数形式）：</strong>设 $f(t,\alpha)=e^{-\alpha t}\sin t$。
+        对参数 $\alpha$ 求偏导时把 $t$ 看作常数：
+        $$\begin{aligned}
+        \frac{\partial f}{\partial\alpha}
+        &=e^{-\alpha t}\sin t\cdot(-t)\\
+        &=-t e^{-\alpha t}\sin t
+        \end{aligned}$$
+        对 $t$ 求偏导时把 $\alpha$ 看作常数，需要用乘积法则：
+        $$\begin{aligned}
+        \frac{\partial f}{\partial t}
+        &=(-\alpha e^{-\alpha t})\sin t+e^{-\alpha t}\cos t\\
+        &=e^{-\alpha t}(\cos t-\alpha\sin t)
+        \end{aligned}$$
+        这种对参数求偏导的形式会用到 3.5.3 节的含参积分求导中：
+        那里 $t$ 或 $v$ 是积分变量，$\alpha$ 或 $a$ 是参数。
+      </div>
+
+      <h3>3.4.3 几何意义</h3>
+      <p>
+        二元函数 $z=f(x,y)$ 的图像是一张三维曲面。用平行于 $xOz$ 坐标面的平面 $y=y_0$
+        去截这张曲面，交线是一元函数 $x\mapsto f(x,y_0)$ 的图像；
+        $\dfrac{\partial f}{\partial x}(x_0,y_0)$ 就是这条截面曲线在点
+        $(x_0,y_0,f(x_0,y_0))$ 处、沿 $x$ 方向的切线斜率。
+      </p>
+      <p>
+        同样，用平行于 $yOz$ 坐标面的平面 $x=x_0$ 去截曲面，得到交线 $y\mapsto f(x_0,y)$，
+        $\dfrac{\partial f}{\partial y}(x_0,y_0)$ 是该交线沿 $y$ 方向的切线斜率。
+        换句话说，偏导数分别描述“只沿 $x$ 方向移动”和“只沿 $y$ 方向移动”时函数的变化快慢。
+      </p>
+
+      <div class="demo-card" id="partial-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 偏导数的几何意义（三维截面）</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini partial-rotate" type="button">暂停</button>
+            <button class="btn-mini partial-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>切点 x₀</span>
+            <input type="range" min="-1" max="1" step="0.05" value="0.8" data-ctrl="x0" aria-label="切点横坐标 x0">
+            <output data-out="x0">0.80</output>
+          </label>
+          <label class="ctrl-row">
+            <span>切点 y₀</span>
+            <input type="range" min="-1" max="1" step="0.05" value="-0.6" data-ctrl="y0" aria-label="切点纵坐标 y0">
+            <output data-out="y0">-0.60</output>
+          </label>
+        </div>
+        <canvas id="partial-canvas" tabindex="0" role="img"
+          aria-label="三维椭圆抛物面 z=f(x,y) 与偏导数的几何意义：竖直平面 y=y0 与曲面的交线沿 x 方向，竖直平面 x=x0 与曲面的交线沿 y 方向，两条切线相交于切点 P。可拖动旋转视角，或用方向键微调。"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line partial-surface" aria-hidden="true"></i>椭圆抛物面网格</span>
+          <span><i class="legend-line partial-x" aria-hidden="true"></i>平面 $y=y_0$ 的截面曲线与切线（斜率 $\partial f/\partial x$）</span>
+          <span><i class="legend-line partial-y" aria-hidden="true"></i>平面 $x=x_0$ 的截面曲线与切线（斜率 $\partial f/\partial y$）</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>切点 $x_0$</span><b data-stat="x0">—</b></div>
+            <div><span>切点 $y_0$</span><b data-stat="y0">—</b></div>
+            <div><span>$\partial f/\partial x=-0.7x_0$</span><b data-stat="fx">—</b></div>
+            <div><span>$\partial f/\partial y=-1.1y_0$</span><b data-stat="fy">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形怎么读：</strong>曲面取开口向下、顶点在上的椭圆抛物面
+            $z=f(x,y)=2.1-0.35x^2-0.55y^2$。
+            蓝绿色半透明平面是 $y=y_0$（平行于 $xOz$ 坐标面），它与曲面的交线是
+            $z=f(x,y_0)$，在切点 $P$ 处沿 $x$ 方向的切线斜率就是
+            $\partial f/\partial x=-0.7x_0$；橙色半透明平面是 $x=x_0$（平行于 $yOz$ 坐标面），
+            交线是 $z=f(x_0,y)$，切点处沿 $y$ 方向的切线斜率就是
+            $\partial f/\partial y=-1.1y_0$。
+          </p>
+          <p>
+            <strong>为什么是偏导数：</strong>用平行于坐标面的平面去截曲面，相当于固定一个变量，
+            二元函数在截面上变成一元函数；偏导数就是这条截面曲线在切点处的切线斜率。
+            两个平面分别固定 $y$ 和固定 $x$，得到两个方向的切线。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动“切点 x₀”“切点 y₀”滑块（拖动会自动暂停旋转），
+            观察切点 $P$ 移动时两条切线的倾斜变化。$x_0=0$ 时 $\partial f/\partial x=0$，
+            沿 $x$ 方向的切线变水平；$y_0=0$ 时 $\partial f/\partial y=0$，沿 $y$ 方向的切线变水平。
+            也可以拖动图形旋转视角，或用方向键微调；点击“暂停/播放”控制自动旋转，“重置”恢复默认状态。
+          </p>
+        </div>
+      </div>
+
+      <h3>3.4.4 高阶偏导数</h3>
+      <p>
+        偏导数仍是 $x,y$ 的函数，还可以再求偏导。先对 $x$ 求偏导、再对 $y$ 求偏导，记作
+      </p>
+      $$f_{xy}=\frac{\partial}{\partial y}\left(\frac{\partial f}{\partial x}\right)
+      =\frac{\partial^2 f}{\partial y\,\partial x}$$
+      <p>先对 $y$ 求偏导、再对 $x$ 求偏导，记作</p>
+      $$f_{yx}=\frac{\partial}{\partial x}\left(\frac{\partial f}{\partial y}\right)
+      =\frac{\partial^2 f}{\partial x\,\partial y}$$
+      <p>
+        如果 $f$ 的二阶偏导数在某点附近连续，那么在该点两种次序的结果相同：
+        $f_{xy}=f_{yx}$。本章后面只用到一阶偏导数，这里了解记号即可。
+      </p>
+
+      <!-- ── 3.5 平均值与含参积分 ─────────────── -->
+      <h2 id="average">3.5 平均值与含参积分</h2>
       <p>
         积分除了算面积，还经常用来表示“平均”。这一节先给出函数平均值的定义，
         再讨论窗口平均的极限，以及含参积分的求导公式。
       </p>
 
-      <h3>3.4.1 函数的平均值</h3>
+      <h3>3.5.1 函数的平均值</h3>
       <p>
         把区间 $[a,b]$ 等分成 $n$ 段，每段长度 $\Delta x=(b-a)/n$，取每段上一点 $t_i$，
         则 $f$ 的 $n$ 个采样值的算术平均为
@@ -823,7 +983,7 @@
         $\dfrac1T\int_0^T f(t)\,dt$，它在第 6 章的傅里叶级数里正是直流分量 $c_0$。
       </p>
 
-      <h3>3.4.2 窗口平均与变限积分求导</h3>
+      <h3>3.5.2 窗口平均与变限积分求导</h3>
       <p>考虑以 $t_0$ 为中心、宽为 $2\varepsilon$ 的窗口，函数在这个窗口内的平均值是</p>
       $$\bar f_\varepsilon=\frac{1}{2\varepsilon}
       \int_{t_0-\varepsilon}^{t_0+\varepsilon}f(t)\,dt$$
@@ -844,30 +1004,130 @@
         这正是第 7 章 $\delta$ 函数筛选性质 $\int f(t)\delta(t-t_0)\,dt=f(t_0)$ 的直观来源。
       </p>
 
-      <h3>3.4.3 含参积分求导</h3>
+      <h3>3.5.3 含参积分求导</h3>
       <p>
-        如果被积函数还依赖一个参数 $\alpha$，并且函数足够光滑，可以在积分号内对参数求偏导：
-      </p>
-      $$\frac{d}{d\alpha}\int_a^b f(x,\alpha)\,dx
-      =\int_a^b\frac{\partial f}{\partial\alpha}(x,\alpha)\,dx$$
-      <p>更一般地，当积分上下限也依赖 $x$ 时（莱布尼茨公式）：</p>
-      $$\frac{d}{dx}\int_{u(x)}^{v(x)}f(x,t)\,dt
-      =f(x,v(x))v'(x)-f(x,u(x))u'(x)
-      +\int_{u(x)}^{v(x)}\frac{\partial f}{\partial x}(x,t)\,dt$$
-      <p>
-        使用时要先确认积分收敛、求导与积分可以交换。
-        3.5 节会看到它计算 Dirichlet 积分 $\int_0^\infty\dfrac{\sin v}{v}\,dv$ 的用法。
+        如果积分中的被积函数或积分上下限还依赖一个参数，积分的结果就是这个参数的函数，
+        这样的积分叫作<strong>含参积分</strong>（parameter-dependent integral）。
+        例如固定 $a,b$，令 $F(\alpha)=\int_a^b f(t,\alpha)\,dt$，则 $F$ 是 $\alpha$ 的函数。
+        这一小节介绍如何在积分号内对参数求导，即<strong>积分号下求导</strong>
+        （differentiation under the integral sign）。
       </p>
 
-      <!-- ── 3.5 反常积分与收敛 ─────────────── -->
-      <h2 id="improper">3.5 反常积分与收敛</h2>
+      <p>
+        含参积分的被积函数 $f(t,\alpha)$ 及上下限都可能含参数，对参数求导需要用到
+        3.4 节介绍的偏导数记号 $\partial$：$\dfrac{\partial f}{\partial\alpha}(t,\alpha)$
+        表示把 $t$ 看成常数、只对 $\alpha$ 求导。下面一元函数 $F(\alpha)$ 用普通导数
+        $\dfrac{d}{d\alpha}$，二元函数用偏导数。
+      </p>
+
+      <h4>固定上下限：积分号下求导</h4>
+      <p>设 $a,b$ 为常数，$F(\alpha)=\int_a^b f(t,\alpha)\,dt$，则</p>
+      $$\frac{d}{d\alpha}\int_a^b f(t,\alpha)\,dt
+      =\int_a^b\frac{\partial f}{\partial\alpha}(t,\alpha)\,dt$$
+      <p>推导来自差商：</p>
+      $$\begin{aligned}
+      \frac{F(\alpha+\Delta\alpha)-F(\alpha)}{\Delta\alpha}
+      &=\int_a^b\frac{f(t,\alpha+\Delta\alpha)-f(t,\alpha)}{\Delta\alpha}\,dt\\
+      &=\int_a^b\frac{\partial f}{\partial\alpha}(t,\xi_t)\,dt
+      \end{aligned}$$
+      <p>
+        其中 $\xi_t$ 介于 $\alpha$ 与 $\alpha+\Delta\alpha$ 之间（对每个 $t$ 用一次中值定理）。
+        如果 $\dfrac{\partial f}{\partial\alpha}$ 在闭矩形
+        $[a,b]\times[\alpha_0-\delta,\alpha_0+\delta]$ 上连续，它就在此闭矩形上一致连续；
+        当 $\Delta\alpha\to0$ 时，$\xi_t\to\alpha$，被积函数一致趋于
+        $\dfrac{\partial f}{\partial\alpha}(t,\alpha)$，因此可以把极限移到积分号内，得到求导公式。
+      </p>
+
+      <h4>变上下限：莱布尼茨积分法则</h4>
+      <p>更一般地，当积分上下限和被积函数都依赖参数 $x$ 时：</p>
+      $$\frac{d}{dx}\int_{u(x)}^{v(x)}f(t,x)\,dt
+      =f(v(x),x)\,v'(x)-f(u(x),x)\,u'(x)
+      +\int_{u(x)}^{v(x)}\frac{\partial f}{\partial x}(t,x)\,dt$$
+      <p>
+        这个公式叫作<strong>莱布尼茨积分法则</strong>（Leibniz integral rule）。它可以由链式法则推出：
+        令 $H(x,u,v)=\int_u^v f(t,x)\,dt$，分别求偏导得
+      </p>
+      $$H_u=-f(u,x),\qquad H_v=f(v,x),\qquad
+      H_x=\int_u^v\frac{\partial f}{\partial x}(t,x)\,dt$$
+      <p>再对 $H\bigl(x,u(x),v(x)\bigr)$ 用链式法则：</p>
+      $$\frac{d}{dx}H
+      =H_x+H_v\,v'(x)+H_u\,u'(x)$$
+      <p>代入上面三个偏导数，就得到莱布尼茨公式。三项各有直观含义：</p>
+      <ul>
+        <li>
+          上限移动：上限扫过宽 $v'(x)\,dx$ 的窄条，对导数的贡献为 $f(v(x),x)\,v'(x)$；
+        </li>
+        <li>
+          下限移动：下限扫过宽 $u'(x)\,dx$ 的窄条，从积分中减去，贡献为 $-f(u(x),x)\,u'(x)$；
+        </li>
+        <li>
+          被积函数随 $x$ 变化：区间上各点的高度变化，贡献为
+          $\displaystyle\int_{u(x)}^{v(x)}\frac{\partial f}{\partial x}(t,x)\,dt$。
+        </li>
+      </ul>
+      <p><strong>几个特殊情形：</strong></p>
+      <ul>
+        <li>
+          若 $u,v$ 为常数，$u'(x)=v'(x)=0$，莱布尼茨公式退回固定限公式。
+        </li>
+        <li>
+          若被积函数不含参数 $x$，且 $u(x)=a$、$v(x)=x$，则
+          $$\frac{d}{dx}\int_a^x f(t)\,dt=f(x)$$
+          这正是 3.3.2 的微积分基本定理第一部分。
+        </li>
+        <li>
+          在 3.5.2 的窗口积分中，把参数记作 $\varepsilon$，上下限为 $t_0-\varepsilon$ 与 $t_0+\varepsilon$，
+          被积函数不含 $\varepsilon$，于是
+          $$\frac{d}{d\varepsilon}\int_{t_0-\varepsilon}^{t_0+\varepsilon}f(t)\,dt
+          =f(t_0+\varepsilon)+f(t_0-\varepsilon)$$
+          与 3.5.2 直接对上下限求导的结果一致。
+        </li>
+      </ul>
+
+      <div class="callout">
+        <strong>例 1（固定限）：</strong>设 $F(\alpha)=\int_0^1 t^\alpha\,dt$（$\alpha>-1$）。
+        直接积分得 $F(\alpha)=\dfrac{1}{\alpha+1}$，所以 $F'(\alpha)=-\dfrac{1}{(\alpha+1)^2}$。
+        用积分号下求导同样得到
+        $$\int_0^1 t^\alpha\ln t\,dt=-\frac{1}{(\alpha+1)^2}$$
+        两种做法结果一致。
+      </div>
+      <div class="callout">
+        <strong>例 2（变限）：</strong>设 $F(x)=\int_0^x(xt+1)\,dt$。
+        直接积分得
+        $$F(x)=\left[x\frac{t^2}{2}+t\right]_0^x=\frac{x^3}{2}+x,
+        \qquad F'(x)=\frac{3x^2}{2}+1$$
+        用莱布尼茨公式，取 $f(t,x)=xt+1$：
+        $$\begin{aligned}
+        F'(x)
+        &=f(x,x)\cdot1-f(0,x)\cdot0+\int_0^x t\,dt\\
+        &=(x^2+1)+\frac{x^2}{2}
+        =\frac{3x^2}{2}+1
+        \end{aligned}$$
+        其中 $f(x,x)\cdot1$ 是上限项，$\int_0^x t\,dt$ 是被积函数随 $x$ 变化产生的项。
+      </div>
+
+      <p>
+        <strong>使用条件：</strong>上面的推导假定了可以交换求导与积分的次序。
+        对有限区间，常用充分条件是 $f$ 及相应的偏导数在闭区域上连续，并且上下限 $u(x),v(x)$ 可微；
+        对无穷区间或被积函数无界的反常积分（3.6 节），还需要积分一致收敛（或满足控制收敛条件）。
+        计算前应先确认这些条件，不能只看被积函数是否光滑。
+      </p>
+      <p>
+        3.6.2 计算 Dirichlet 积分时正是这样做的：对
+        $I(a)=\int_0^\infty e^{-av}\dfrac{\sin v}{v}\,dv$，
+        $a>0$ 时指数因子 $e^{-av}$ 使原积分及求导后的积分都绝对收敛，
+        因此可以合法地在积分号下对 $a$ 求导。
+      </p>
+
+      <!-- ── 3.6 反常积分与收敛 ─────────────── -->
+      <h2 id="improper">3.6 反常积分与收敛</h2>
       <p>
         前面的定积分都在有限区间上进行，被积函数也假定有界。实际应用中常遇到积分区间无穷，
         或被积函数在某点附近无界的情况，这类积分称为<strong>反常积分</strong>（improper integral）；
         判断它是否“收敛”是后面傅里叶变换与逆变换必须处理的问题。
       </p>
 
-      <h3>3.5.1 无穷区间上的反常积分</h3>
+      <h3>3.6.1 无穷区间上的反常积分</h3>
       <p>定义</p>
       $$\int_a^\infty f(t)\,dt=\lim_{R\to\infty}\int_a^R f(t)\,dt,
       \qquad
@@ -887,7 +1147,7 @@
         而 $\int_1^\infty\dfrac1t\,dt=\lim_{R\to\infty}\ln R=\infty$ 发散。
       </p>
 
-      <h3>3.5.2 绝对收敛与条件收敛</h3>
+      <h3>3.6.2 绝对收敛与条件收敛</h3>
       <p>
         如果 $\int|f|$ 收敛，则称 $\int f$ <strong>绝对收敛</strong>；绝对收敛一定收敛。
         若 $\int f$ 收敛但 $\int|f|$ 发散，则称<strong>条件收敛</strong>。
@@ -900,9 +1160,12 @@
         它在 $v=0$ 处极限为 1，在无穷远处只是条件收敛
         （$\int_0^\infty|\sin v|/v\,dv$ 发散）。
       </p>
-      <p>计算这个积分的常用方法正是 3.4.3 的含参积分求导。先对 $a\gt0$ 令</p>
+      <p>计算这个积分的常用方法正是 3.5.3 的含参积分求导。先对 $a\gt0$ 令</p>
       $$I(a)=\int_0^\infty e^{-av}\frac{\sin v}{v}\,dv$$
-      <p>此时积分绝对收敛。对 $a$ 求导，$e^{-av}$ 的导数是 $-v e^{-av}$，与分母的 $v$ 约掉：</p>
+      <p>
+        此时 $a>0$，指数因子 $e^{-av}$ 保证 $I(a)$ 以及求导后的积分都绝对收敛，
+        满足 3.5.3 的使用条件。对 $a$ 求导，$e^{-av}$ 的导数是 $-v e^{-av}$，与分母的 $v$ 约掉：
+      </p>
       $$I'(a)=-\int_0^\infty e^{-av}\sin v\,dv=-\frac{1}{1+a^2}$$
       <p>
         （最后一步是把 $\sin v$ 写成复指数或分部积分两次得到的普通积分。）
@@ -1029,6 +1292,7 @@
     import { initRiemannDemo } from "../assets/riemann-demo.js";
     import { initAccumulationDemo } from "../assets/accumulation-demo.js";
     import { initIbpDemo } from "../assets/integration-parts-demo.js";
+    import { initPartialDemo } from "../assets/partial-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const riemannDemo = document.getElementById("riemann-demo");
@@ -1039,6 +1303,9 @@
 
     const ibpDemo = document.getElementById("ibp-demo");
     if (ibpDemo) initIbpDemo(ibpDemo);
+
+    const partialDemo = document.getElementById("partial-demo");
+    if (partialDemo) initPartialDemo(partialDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
