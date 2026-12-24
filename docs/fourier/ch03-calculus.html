@@ -219,7 +219,7 @@
       </div>
       <p>
         其中 $a>0$ 且 $a\ne1$；$\ln x$ 要求 $x>0$；
-        $\arcsin x$、$\arccos x$ 要求 $|x|<1$。
+        $\arcsin x$、$\arccos x$ 的导数公式在 $|x|<1$ 内成立（函数本身定义在 $[-1,1]$ 上）。
       </p>
 
       <details class="proof-appendix">
@@ -391,8 +391,8 @@
         <p>得到</p>
         $$(\arcsin x)'=\frac1{\sqrt{1-x^2}}$$
         <p>
-          定义域为 $-1\lt x\lt 1$。端点 $x=\pm1$ 处 $\cos y=0$，
-          导数不存在，曲线在该处有竖直切线。
+          $\arcsin x$ 的定义域是 $[-1,1]$，导数公式在 $-1\lt x\lt 1$ 内成立。
+          端点 $x=\pm1$ 处 $\cos y=0$，导数不存在，曲线在该处有竖直切线。
         </p>
       </div>
       </details>
@@ -532,7 +532,7 @@
       </p>
       $$\int f(x)\,dx=F(x)+C$$
       <p>称为<strong>不定积分</strong>，其中 $C$ 是任意常数。</p>
-      <p>下面这些基本公式由求导公式反读得到（$a\ne0$，$n\ne-1$）：</p>
+      <p>下面这些基本公式由求导公式反读得到（其中 $a\ne0$，$n\ne-1$，$\omega\ne0$；含 $1/x$ 的式子要求 $x\ne0$）：</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>导数公式</th><th>对应的积分公式</th></tr></thead>
@@ -580,7 +580,7 @@
       <div class="callout">
         <strong>例：</strong>$\int_0^1 x^2\,dx=\left[\dfrac{x^3}{3}\right]_0^1=\dfrac13$；
         $\int_0^\pi\sin t\,dt=\left[-\cos t\right]_0^\pi=2$。
-        这与 3.2 节用黎曼和得到的结果一致。
+        第一个结果与 3.2 节用黎曼和得到的结果一致。
       </div>
 
       <p>
@@ -974,13 +974,14 @@
       $$\bar f=\frac{1}{b-a}\int_a^b f(t)\,dt$$
       <p>也就是“积分 ÷ 区间长度”。如果每个点的权重不同，可以定义<strong>加权平均</strong>：</p>
       $$\bar f=\frac{\int_a^b f(t)w(t)\,dt}{\int_a^b w(t)\,dt}
-      \qquad(w(t)\ge0)$$
+      \qquad\left(w(t)\ge0,\ \int_a^b w(t)\,dt>0\right)$$
       <p>
         当权重 $w$ 为常数时退回普通平均；物理中质心
         $\bar x=\dfrac{\int x\,dm}{\int dm}$ 和概率中的数学期望
         $E[X]=\int x\,p(x)\,dx$（$\int p(x)\,dx=1$）都是加权平均。
         周期为 $T$ 的信号在一个周期上的平均值是
-        $\dfrac1T\int_0^T f(t)\,dt$，它在第 6 章的傅里叶级数里正是直流分量 $c_0$。
+        $\dfrac1T\int_0^T f(t)\,dt$，它在第 6 章 6.1 节的复指数傅里叶级数里正是直流分量
+        $c_0=\dfrac1T\int_0^T f(t)\,dt$。
       </p>
 
       <h3>3.5.2 窗口平均与变限积分求导</h3>
