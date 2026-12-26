@@ -618,6 +618,47 @@
         \end{cases}$$
         常数序列的全部能量集中在直流频点。
       </div>
+
+      <div class="demo-card" id="dft-constant-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 例 1：常数序列的 DFT</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini dft-constant-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>序列长度 N</span>
+            <input type="range" min="4" max="32" step="4" value="8" data-ctrl="N" aria-label="常数序列长度 N">
+            <output data-out="N">8</output>
+          </label>
+        </div>
+        <canvas id="dft-constant-canvas" role="img"
+          aria-label="常数序列 x[n]=1 的 DFT 演示：上方是 N 个高度为 1 的时域样本，下方是 DFT 幅度谱，只有 k=0 处有高度为 N 的谱线，其余频点为零"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line dft-time" aria-hidden="true"></i>时域样本 $x[n]=1$</span>
+          <span><i class="legend-line dft-mag" aria-hidden="true"></i>DFT 幅度谱 $|X[k]|$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>序列长度 $N$</span><b data-stat="N">—</b></div>
+            <div><span>$|X[0]|$</span><b data-stat="x0">—</b></div>
+            <div><span>其余 $k\ne 0$</span><b data-stat="rest">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>上方是长度为 $N$ 的常数序列 $x[n]=1$，下方是按定义算出的 $|X[k]|$。
+            $N$ 个样本全部同相，在 $k=0$ 的求和中直接相加，因此 $X[0]=N$；
+            对其余 $k$，求和是公比 $e^{-j2\pi k/N}\ne1$ 的等比数列，总和为零，所以 $X[k]=0$。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动 $N$ 从 4 到 32，观察时域样本数增加时 $|X[0]|=N$ 如何随之线性增大，而其余频点始终为零。
+            再想一想：若把常数序列改为 $x[n]=c$，谱线的高度会怎样变化？
+          </p>
+        </div>
+      </div>
+
       <div class="callout">
         <strong>例 2（单频余弦）：</strong>设 $0\lt m\lt N/2$，$x[n]=\cos(2\pi mn/N)$。
         由欧拉公式
@@ -626,6 +667,53 @@
         $$X[m]=\frac N2,\qquad X[N-m]=\frac N2,
         \qquad X[k]=0\ (k\ne m,N-m)$$
         余弦的两个共轭分量分别落在正、负频率的谱线上。
+      </div>
+
+      <div class="demo-card" id="dft-cosine-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 例 2：单频余弦的 DFT</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini dft-cosine-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>序列长度 N</span>
+            <input type="range" min="8" max="32" step="4" value="16" data-ctrl="N" aria-label="余弦序列长度 N">
+            <output data-out="N">16</output>
+          </label>
+          <label class="ctrl-row">
+            <span>周期数 m</span>
+            <input type="range" min="1" max="7" step="1" value="3" data-ctrl="m" aria-label="余弦周期数 m">
+            <output data-out="m">3</output>
+          </label>
+        </div>
+        <canvas id="dft-cosine-canvas" role="img"
+          aria-label="单频余弦序列的 DFT 演示：上方是 x[n]=cos(2πmn/N) 的 N 个时域样本，下方是 DFT 幅度谱，只在 k=m 与 k=N−m 两处有高度为 N/2 的谱线"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line dft-time" aria-hidden="true"></i>时域样本 $x[n]=\cos(2\pi mn/N)$</span>
+          <span><i class="legend-line dft-mag" aria-hidden="true"></i>DFT 幅度谱 $|X[k]|$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>序列长度 $N$</span><b data-stat="N">—</b></div>
+            <div><span>周期数 $m$</span><b data-stat="m">—</b></div>
+            <div><span>谱峰位置 $k$</span><b data-stat="peaks">—</b></div>
+            <div><span>谱峰高度 $N/2$</span><b data-stat="mag">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>上方序列 $x[n]=\cos(2\pi mn/N)$ 在 $N$ 个样本内恰好包含 $m$ 个完整周期，
+            下方是直接按定义算出的 $|X[k]|$。欧拉公式把余弦拆成频率相反的两个共轭分量，
+            它们分别落在 $k=m$ 与 $k=N-m$ 两条谱线上，高度均为 $N/2$，其余频点为零。
+          </p>
+          <p>
+            <strong>试一试：</strong>保持 $N=16$，拖动 $m$ 从 1 到 7，观察时域波形的周期数增加、
+            下方两条谱线向中间靠拢且始终关于 $k=N/2$ 对称；再把 $N$ 改为 32，看谱峰位置和高度 $N/2$ 如何变化。
+            $m$ 的上限会随 $N$ 自动限制为 $N/2-1$，以保证余弦的两个谱峰不重合。
+          </p>
+        </div>
       </div>
       <p>由定义还可以直接得到几条常用性质：</p>
       <ul>
@@ -796,6 +884,8 @@
     import { initIdealLpfDemo } from "../assets/ideal-lpf-demo.js";
     import { initAliasingDemo } from "../assets/aliasing-demo.js";
     import { initDftDemo } from "../assets/dft-demo.js";
+    import { initDftConstantDemo } from "../assets/dft-constant-demo.js";
+    import { initDftCosineDemo } from "../assets/dft-cosine-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const samplingModelDemo = document.getElementById("sampling-model-demo");
@@ -812,6 +902,12 @@
 
     const dftDemo = document.getElementById("dft-demo");
     if (dftDemo) initDftDemo(dftDemo);
+
+    const dftConstantDemo = document.getElementById("dft-constant-demo");
+    if (dftConstantDemo) initDftConstantDemo(dftConstantDemo);
+
+    const dftCosineDemo = document.getElementById("dft-cosine-demo");
+    if (dftCosineDemo) initDftCosineDemo(dftCosineDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
