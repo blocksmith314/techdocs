@@ -8,13 +8,12 @@
 
 | 教程 | 状态 | 入口 |
 |---|---|---|
-| 傅里叶变换 · 交互式讲义 | 第一至七章已上线 | `docs/fourier/` |
+| 傅里叶变换 · 交互式讲义 | 第一至八章已上线 | `docs/fourier/` |
 
 ## 后续规划
 
 | 章节 | 主题 |
 |---|---|
-| 第 8 章 | 离散傅里叶变换（DFT） |
 | 第 9 章 | 快速傅里叶变换（FFT） |
 | 第 10 章 | 短时傅里叶变换（STFT） |
 | 第 11 章 | 小波变换（Wavelet Transform） |
@@ -41,7 +40,8 @@ docs/
 │   ├── ch04-series.html
 │   ├── ch05-euler.html
 │   ├── ch06-ctft.html
-│   └── ch07-inverse.html
+│   ├── ch07-inverse.html
+│   └── ch08-dft.html
 └── .nojekyll           # 让 GitHub Pages 按原样发布（不做 Jekyll 处理）
 ```
 

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第八章 · 离散傅里叶变换（DFT） — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从连续信号采样出发，推导采样频谱的周期延拓、采样定理与混叠，介绍 DTFT、频率栅格与 DFT 的定义、逆变换和共轭对称性，为 FFT 做准备。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch08-dft.html" class="active">第八章 离散傅里叶变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#sampling">8.1 采样与频谱周期延拓</a>
+      <a href="#sampling-theorem">8.2 采样定理与混叠</a>
+      <a href="#dtft">8.3 频率栅格与 DTFT</a>
+      <a href="#dft">8.4 DFT 的定义与性质</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第八章 · 离散傅里叶变换</span>
+      </nav>
+      <p class="eyebrow">第八章 · CHAPTER 08</p>
+      <h1>离散傅里叶变换（DFT）</h1>
+      <p class="lead">
+        第六章把周期信号的离散谱线变成连续频谱，第七章用 $\delta$ 函数补上了冲激与逆变换。
+        实际计算和数字系统只能处理有限个离散样本：本章从时域采样开始，
+        说明采样怎样让频谱周期延拓、何时会发生混叠，再引入频率栅格与离散傅里叶变换
+        （Discrete Fourier Transform, DFT），为下一章的快速算法（FFT）做好准备。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>时域采样使频谱以 $\omega_s=2\pi/T_s$ 为周期延拓：$X_s(\omega)=\frac1{T_s}\sum_k X(\omega-k\omega_s)$；采样定理要求 $f_s>2f_m$，否则高频会折叠成混叠。</li>
+          <li>有限长序列的 DFT $X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}$ 是 DTFT 在 $N$ 个等间隔频率点上的采样；频率间隔 $\Delta f=f_s/N=1/(NT_s)$。</li>
+          <li>逆变换由正交性保证：$x[n]=\frac1N\sum_k X[k]e^{j2\pi kn/N}$；实序列满足共轭对称 $X[N-k]=\overline{X[k]}$。</li>
+        </ul>
+      </div>
+
+      <!-- ── 8.1 采样与频谱周期延拓 ───────────── -->
+      <h2 id="sampling">8.1 采样与频谱周期延拓</h2>
+      <p>
+        前面讨论的信号都是连续时间函数 $x(t)$。计算机和数字系统只能存储有限个离散值，
+        因此第一步是在等间隔时刻对信号取值，这一过程叫作<strong>采样</strong>（sampling）。
+      </p>
+
+      <h3>8.1.1 采样模型</h3>
+      <p>
+        设采样周期为 $T_s>0$，采样率（采样频率）为
+        $f_s=\dfrac1{T_s}$，采样角频率为
+        $\omega_s=2\pi f_s=\dfrac{2\pi}{T_s}$。
+        对连续信号 $x(t)$ 在 $t=nT_s$ 处取值，得到离散序列
+      </p>
+      $$x[n]=x(nT_s),\qquad n\in\mathbb Z$$
+      <p>
+        为了把采样和连续傅里叶变换联系起来，引入周期冲激串
+      </p>
+      $$p(t)=\sum_{n=-\infty}^{\infty}\delta(t-nT_s)$$
+      <p>
+        用它乘连续信号，得到采样信号
+      </p>
+      $$x_s(t)=x(t)p(t)=\sum_{n=-\infty}^{\infty}x(nT_s)\delta(t-nT_s)$$
+      <p>
+        这是加权冲激串：第 $n$ 个冲激的权重就是样本 $x[n]$。
+      </p>
+
+      <h3>8.1.2 采样信号的频谱</h3>
+      <p>
+        由第七章的周期信号频谱，冲激串的傅里叶变换为
+      </p>
+      $$P(\omega)=\frac{2\pi}{T_s}\sum_{k=-\infty}^{\infty}\delta(\omega-k\omega_s)$$
+      <p>
+        时域相乘对应频域卷积（带因子 $\dfrac1{2\pi}$），所以
+      </p>
+      $$\begin{aligned}
+      X_s(\omega)
+      &=\frac1{2\pi}X(\omega)*P(\omega)\\
+      &=\frac1{T_s}\sum_{k=-\infty}^{\infty}X(\omega-k\omega_s)
+      \end{aligned}$$
+      <p>
+        这个公式说明：采样没有改变单个频谱副本的形状，而是把原频谱
+        $X(\omega)$ 以 $\omega_s$ 为周期无限复制，并把幅度乘以 $\dfrac1{T_s}$。
+        也可以直接从时域求和看出周期性：
+      </p>
+      $$X_s(\omega)=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega nT_s},
+      \qquad X_s(\omega+\omega_s)=X_s(\omega)$$
+      <p>
+        因为 $e^{-j\omega_s nT_s}=e^{-j2\pi n}=1$。
+      </p>
+
+      <div class="demo-card" id="sampling-spectrum-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 采样频谱的周期延拓</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini sampling-spectrum-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>采样率比 fs/fm</span>
+            <input type="range" min="1" max="5" step="0.05" value="3" data-ctrl="ratio" aria-label="采样率与最高频率的比值 fs 除以 fm">
+            <output data-out="ratio">3.00</output>
+          </label>
+        </div>
+        <canvas id="sampling-spectrum-canvas" role="img"
+          aria-label="采样后频谱的周期延拓：以最高频率 fm 归一化，蓝色矩形是基带频谱，橙色虚线矩形是以 k fs 为中心的频谱副本，比值小于 2 时出现红色重叠混叠区"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line samp-base" aria-hidden="true"></i>基带副本 $X(\omega)$</span>
+          <span><i class="legend-line samp-copy" aria-hidden="true"></i>周期副本（中心 $k\omega_s$）</span>
+          <span><i class="legend-line samp-overlap" aria-hidden="true"></i>重叠（混叠）区域</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row cols-3">
+            <div><span>采样率比 $f_s/f_m$</span><b data-stat="ratio">—</b></div>
+            <div><span>奈奎斯特率 $2f_m$</span><b data-stat="nyquist">2.00</b></div>
+            <div><span>状态</span><b data-stat="state">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>横轴以信号最高频率 $f_m$ 归一化，基带频谱占据 $[-1,1]$。
+            采样后，以每个 $k f_s$ 为中心都会出现一个同样宽的副本；
+            当 $f_s/f_m<2$ 时基带与相邻副本重叠，重叠部分用红色标出，这就是频谱混叠。
+          </p>
+          <p>
+            <strong>试一试：</strong>把 $f_s/f_m$ 从 1 拖到 5，观察副本如何从重叠变为分离；
+            当 $f_s/f_m<2$ 时出现混叠，等于 2 为临界情况（副本边缘相接），大于 2 后基带与相邻副本完全分离。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 8.2 采样定理与混叠 ─────────────── -->
+      <h2 id="sampling-theorem">8.2 采样定理与混叠</h2>
+      <h3>8.2.1 采样定理</h3>
+      <p>
+        设 $x(t)$ 是<strong>带限信号</strong>（bandlimited）：存在最高角频率 $\omega_m$
+        （对应最高频率 $f_m=\dfrac{\omega_m}{2\pi}$），使得
+        $X(\omega)=0$ 当 $|\omega|>\omega_m$。采样后，第 $k$ 个频谱副本的中心在
+        $k\omega_s$，基带副本占据 $[-\omega_m,\omega_m]$，相邻副本中心相距 $\omega_s$。
+        要使基带与相邻副本不重叠，需要
+      </p>
+      $$\omega_s-\omega_m>\omega_m
+      \quad\Longleftrightarrow\quad
+      \omega_s>2\omega_m
+      \quad\Longleftrightarrow\quad
+      f_s>2f_m$$
+      <p>
+        这就是<strong>采样定理</strong>（Nyquist–Shannon sampling theorem）。
+        $2f_m$ 叫作 Nyquist 率，$f_s/2$ 叫作 Nyquist 频率。
+        实际采样前通常先用抗混叠低通滤波器把信号限制在 $f_s/2$ 以下。
+      </p>
+      <p>
+        满足条件时，$X_s(\omega)$ 在 $|\omega|<\omega_s/2$ 内只剩基带副本，
+        用通带增益为 $T_s$ 的理想低通滤波器就可以恢复
+      </p>
+      $$X(\omega)=T_s X_s(\omega),\qquad |\omega|<\frac{\omega_s}{2}$$
+      <p>
+        对应的低通冲激响应为
+        $h(t)=\operatorname{sinc}\!\left(\dfrac{\pi t}{T_s}\right)$
+        （这里 $\operatorname{sinc}x=\dfrac{\sin x}{x}$），
+        与采样信号卷积得到重建公式
+      </p>
+      $$x(t)=\sum_{n=-\infty}^{\infty}x(nT_s)
+      \operatorname{sinc}\!\left(\frac{\pi(t-nT_s)}{T_s}\right)$$
+      <p>
+        这就是 sinc 插值。理想的矩形低通滤波器不是因果的，实际系统只能逼近它；
+        但它清楚说明了“采样率足够高时，离散样本包含原连续信号的全部信息”。
+      </p>
+
+      <h3>8.2.2 混叠</h3>
+      <p>
+        若 $f_s\le2f_m$，相邻频谱副本重叠，高于 $f_s/2$ 的频率会折叠到低频，
+        这种现象称为<strong>混叠</strong>（aliasing）。从离散序列看，
+        频率 $f_0$ 与 $f_0+mf_s$（$m\in\mathbb Z$）在采样后无法区分。
+        对余弦 $x(t)=\cos(2\pi f_0t)$，采样得到
+      </p>
+      $$x[n]=\cos\!\left(2\pi\frac{f_0}{f_s}n\right)$$
+      <p>
+        离散余弦对频率的周期和偶对称性使得实际可观测到的频率总是折叠到
+        $[0,f_s/2]$ 内：
+      </p>
+      $$f_{\text{alias}}=\min_{m\in\mathbb Z}|f_0-mf_s|$$
+      <p>
+        例如 $f_s=1000$ Hz 时，$f_0=200$、$800$、$1200$ Hz 给出完全相同的采样序列：
+      </p>
+      $$\cos\!\left(2\pi\frac{200n}{1000}\right)
+      =\cos\!\left(2\pi\frac{800n}{1000}\right)
+      =\cos\!\left(2\pi\frac{1200n}{1000}\right)$$
+      <p>
+        它们的混叠频率都是 200 Hz。
+      </p>
+
+      <div class="demo-card" id="alias-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 时域采样与混叠</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini alias-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>信号频率 f₀</span>
+            <input type="range" min="0.5" max="18" step="0.5" value="12" data-ctrl="f0" aria-label="连续余弦信号频率 f0">
+            <output data-out="f0">12.0 Hz</output>
+          </label>
+          <label class="ctrl-row">
+            <span>采样率 fs</span>
+            <input type="range" min="4" max="20" step="1" value="10" data-ctrl="fs" aria-label="采样率 fs">
+            <output data-out="fs">10 Hz</output>
+          </label>
+        </div>
+        <canvas id="alias-canvas" role="img"
+          aria-label="时域采样与混叠：横轴为时间 0 到 1 秒，青色曲线为原余弦信号，橙色杆状图为采样点，发生混叠时绿色曲线为通过同一组采样点的低频混叠波形"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line alias-orig" aria-hidden="true"></i>原信号 $\cos(2\pi f_0t)$</span>
+          <span><i class="legend-line alias-sample" aria-hidden="true"></i>采样点</span>
+          <span><i class="legend-line alias-alias" aria-hidden="true"></i>混叠后的波形</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>信号频率 $f_0$</span><b data-stat="f0">—</b></div>
+            <div><span>采样率 $f_s$</span><b data-stat="fs">—</b></div>
+            <div><span>混叠频率 $f_{\text{alias}}$</span><b data-stat="alias">—</b></div>
+            <div><span>状态</span><b data-stat="state">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>横轴为时间 $t\in[0,1]$ 秒，青色曲线是原余弦，
+            竖杆和圆点是采样点。发生混叠时，绿色曲线是折叠到 $[0,f_s/2]$ 内的低频余弦，
+            它穿过与采样点完全相同的位置。
+          </p>
+          <p>
+            <strong>试一试：</strong>默认 $f_0=12$ Hz、$f_s=10$ Hz，混叠频率为 2 Hz；
+            把 $f_s$ 调到 20 Hz 以上，或降低 $f_0$，观察混叠波形消失；思考为什么仅凭采样点无法分辨原信号频率。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 8.3 频率栅格与 DTFT ────────────── -->
+      <h2 id="dtft">8.3 频率栅格与 DTFT</h2>
+      <h3>8.3.1 离散时间傅里叶变换</h3>
+      <p>
+        对离散序列 $x[n]$（绝对可和或有限长），定义<strong>离散时间傅里叶变换</strong>
+        （Discrete-Time Fourier Transform, DTFT）：
+      </p>
+      $$X_d(\Omega)=\sum_{n=-\infty}^{\infty}x[n]e^{-j\Omega n}$$
+      <p>
+        其中 $\Omega=\omega T_s$ 是数字角频率（弧度/样本），
+        与连续角频率的关系为 $\Omega=\omega T_s$。因为
+        $e^{-j(\Omega+2\pi)n}=e^{-j\Omega n}$，DTFT 恒以 $2\pi$ 为周期：
+      </p>
+      $$X_d(\Omega+2\pi)=X_d(\Omega)$$
+      <p>
+        若 $x[n]=x(nT_s)$ 来自采样，比较 8.1 节有
+        $X_d(\omega T_s)=X_s(\omega)$；结合采样频谱的周期延拓公式，
+        还可以写成
+      </p>
+      $$X_d(\Omega)=\frac1{T_s}\sum_{k=-\infty}^{\infty}
+      X\!\left(\frac{\Omega-2\pi k}{T_s}\right)$$
+      <p>
+        当无混叠且只观察 $|\Omega|<\pi$ 时，主值项就是
+        $\dfrac1{T_s}X\!\left(\dfrac{\Omega}{T_s}\right)$。
+      </p>
+
+      <h3>8.3.2 有限长序列与频率栅格</h3>
+      <p>
+        实际处理的是有限长序列 $x[n]$（$n=0,1,\dots,N-1$，其余为 $0$）。
+        记总观测时长 $T=NT_s$，在 $\Omega$ 轴上取 $N$ 个等间隔点：
+      </p>
+      $$\Omega_k=\frac{2\pi k}{N},\qquad k=0,1,\dots,N-1$$
+      <p>对应的连续角频率和线性频率为</p>
+      $$\omega_k=\frac{\Omega_k}{T_s}=\frac{2\pi k}{NT_s},
+      \qquad
+      f_k=\frac{k}{NT_s}=\frac{k f_s}{N}$$
+      <p>相邻频点的间隔是</p>
+      $$\Delta f=f_{k+1}-f_k=\frac{f_s}{N}
+      =\frac1{NT_s}=\frac1T$$
+      <p>
+        也就是说，频率栅格的间隔由总观测时长 $T$ 决定，而不是单独由 $N$ 或 $f_s$ 决定。
+        $k=0$ 对应直流；当 $N$ 为偶数时，$k=N/2$ 对应 Nyquist 频率 $f_s/2$。
+      </p>
+      <div class="callout">
+        <strong>与第 9 章的联系：</strong>补零可以让 DFT 在更密的频率栅格上取值，
+        但不会增加新的信息；真正的频率分辨率由观测时长 $T$ 决定。
+      </div>
+
+      <!-- ── 8.4 DFT 的定义与性质 ───────────── -->
+      <h2 id="dft">8.4 DFT 的定义与性质</h2>
+      <h3>8.4.1 DFT 的定义与逆变换</h3>
+      <p>
+        在 $\Omega_k=2\pi k/N$ 处对 DTFT 取样（此时求和只剩 $N$ 项），
+        就得到 $N$ 点<strong>离散傅里叶变换</strong>（Discrete Fourier Transform, DFT）：
+      </p>
+      $$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},
+      \qquad k=0,1,\dots,N-1$$
+      <p>逆离散傅里叶变换（IDFT）为</p>
+      $$x[n]=\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N},
+      \qquad n=0,1,\dots,N-1$$
+      <p>
+        把正变换代入逆变换右边：
+      </p>
+      $$\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}
+      =\sum_{m=0}^{N-1}x[m]\left(
+      \frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}\right)$$
+      <p>
+        括号里的和由正交性给出：
+      </p>
+      $$\frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}
+      =\begin{cases}
+      1,& n=m\\
+      0,& n\ne m
+      \end{cases}
+      =\delta_{nm},\qquad 0\le n,m\lt N$$
+      <p>
+        当 $n\ne m$ 时，它是公比 $e^{j2\pi(n-m)/N}\ne1$ 的等比数列，
+        求和为 $\dfrac{1-e^{j2\pi(n-m)}}{1-e^{j2\pi(n-m)/N}}=0$。
+        因此右边只剩 $m=n$ 项，正好还原 $x[n]$，逆变换成立。
+      </p>
+
+      <h3>8.4.2 例子与性质</h3>
+      <div class="callout">
+        <strong>例 1（常数序列）：</strong>$x[n]=1$（$0\le n\lt N$）。
+        由定义
+        $$X[k]=\sum_{n=0}^{N-1}e^{-j2\pi kn/N}
+        =\begin{cases}
+        N,& k=0\\
+        0,& k=1,\dots,N-1
+        \end{cases}$$
+        常数序列的全部能量集中在直流频点。
+      </div>
+      <div class="callout">
+        <strong>例 2（单频余弦）：</strong>设 $0\lt m\lt N/2$，$x[n]=\cos(2\pi mn/N)$。
+        由欧拉公式
+        $\cos(2\pi mn/N)=\frac12e^{j2\pi mn/N}+\frac12e^{-j2\pi mn/N}$，
+        用正交性直接得到
+        $$X[m]=\frac N2,\qquad X[N-m]=\frac N2,
+        \qquad X[k]=0\ (k\ne m,N-m)$$
+        余弦的两个共轭分量分别落在正、负频率的谱线上。
+      </div>
+      <p>由定义还可以直接得到几条常用性质：</p>
+      <ul>
+        <li>
+          <strong>线性</strong>：DFT 是线性变换，
+          $\operatorname{DFT}\{ax+by\}=aX+bY$。
+        </li>
+        <li>
+          <strong>共轭对称</strong>：若 $x[n]$ 为实序列，则
+          $X[N-k]=\overline{X[k]}$（下标按模 $N$ 理解），因此
+          $|X[N-k]|=|X[k]|$。
+          推导只需把 $k$ 换成 $N-k$：
+          $$X[N-k]=\sum_{n=0}^{N-1}x[n]e^{j2\pi kn/N}=\overline{X[k]}$$
+        </li>
+        <li>
+          <strong>Parseval 定理</strong>：时域能量与频域能量满足
+          $$\sum_{n=0}^{N-1}|x[n]|^2
+          =\frac1N\sum_{k=0}^{N-1}|X[k]|^2$$
+        </li>
+      </ul>
+      <div class="callout">
+        <strong>与连续频谱的幅度关系：</strong>DFT 只处理序列，不直接等于连续频谱。
+        若样本来自以 $T_s$ 采样的连续信号，并在带限、整周期截断等理想条件下，
+        对应频点上有 $X[k]\approx X(\omega_k)/T_s$。
+        因此把 DFT 读数与第六章的连续频谱比较时，不要忘记 $T_s$ 缩放以及截断的影响。
+      </div>
+
+      <div class="demo-card" id="dft-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · N 点 DFT 与频率栅格</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini dft-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>采样点数 N</span>
+            <input type="range" min="16" max="64" step="16" value="32" data-ctrl="N" aria-label="DFT 采样点数 N">
+            <output data-out="N">32</output>
+          </label>
+        </div>
+        <canvas id="dft-canvas" role="img"
+          aria-label="N 点 DFT 演示：上方为 x[n]=cos(2π·100n/800)+0.6cos(2π·250n/800) 的时域采样，下方为对应的双边 DFT 幅度谱，谱峰位于 ±100 Hz 与 ±250 Hz，频率间隔为 800/N Hz"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line dft-time" aria-hidden="true"></i>时域采样 $x[n]$</span>
+          <span><i class="legend-line dft-mag" aria-hidden="true"></i>DFT 幅度谱 $|X[k]|/(N/2)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>采样点数 $N$</span><b data-stat="N">—</b></div>
+            <div><span>频率间隔 $\Delta f=f_s/N$</span><b data-stat="deltaf">—</b></div>
+            <div><span>$100$ Hz 对应 $k$</span><b data-stat="k1">—</b></div>
+            <div><span>$250$ Hz 对应 $k$</span><b data-stat="k2">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>固定 $f_s=800$ Hz，信号为
+            $x[n]=\cos(2\pi\cdot100n/800)+0.6\cos(2\pi\cdot250n/800)$。
+            上方是 $N$ 点时域样本，下方是双边 DFT 幅度谱；
+            两个频率分量在谱上形成共轭对称的谱峰。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动 $N$ 从 16 到 64，观察频率间隔
+            $\Delta f=f_s/N$ 的变化和谱线的疏密；两个峰值对应的 $k$ 也随之改变，但峰值始终出现在 100 Hz 与 250 Hz。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        用 numpy 验证混叠、直接 DFT 与 <code>np.fft.fft</code> 的一致性，
+        以及单频余弦的谱峰位置。修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里做实验，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 采样定理与混叠：信号含 $100$、$300$、$600$ Hz 三个频率分量，以 $f_s=800$ Hz 采样，哪些分量会混叠？混叠到哪里？</summary>
+        <div class="answer">
+          Nyquist 频率为 $f_s/2=400$ Hz。$100$ Hz 与 $300$ Hz 低于 $400$ Hz，不会混叠。
+          $600$ Hz 高于 $400$ Hz，折叠到
+          $$f_{\text{alias}}=|600-800|=200\text{ Hz}$$
+          因此采样后的频谱会在 $100$、$200$、$300$ Hz 处出现峰值；
+          其中 $200$ Hz 的峰来自原来的 $600$ Hz 分量，无法从样本中直接分辨。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 手算 4 点 DFT：$x=[1,0,-1,0]$，求 $X[0],X[1],X[2],X[3]$，并验证逆变换还原 $x$</summary>
+        <div class="answer">
+          由定义 $X[k]=\sum_{n=0}^{3}x[n]e^{-j2\pi kn/4}=1-e^{-j\pi k}$：
+          $$X[0]=1-1=0,\quad X[1]=1-(-1)=2$$
+          $$X[2]=1-1=0,\quad X[3]=1-(-1)=2$$
+          即 $X=[0,2,0,2]$。逆变换：
+          $$x[n]=\frac14\sum_{k=0}^{3}X[k]e^{j2\pi kn/4}
+          =\frac12\left(e^{j\pi n/2}+e^{j3\pi n/2}\right)$$
+          代入 $n=0,1,2,3$ 得 $1,0,-1,0$，与 $x$ 一致。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 频率栅格与共轭对称：$N=8$、$f_s=800$ Hz，$x[n]=\cos(2\pi\cdot200n/800)$，求 $\Delta f$ 与全部非零 DFT 系数</summary>
+        <div class="answer">
+          频率间隔为
+          $$\Delta f=\frac{f_s}{N}=\frac{800}{8}=100\text{ Hz}$$
+          $200$ Hz 对应 $k=200/100=2$，且信号是
+          $x[n]=\cos(2\pi\cdot2n/8)$，由 8.4.2 的例 2（$m=2$）得
+          $$X[2]=X[8-2]=X[6]=\frac N2=4$$
+          其余 $X[k]=0$。$k=6$ 对应负频率
+          $f_6=6\cdot100-800=-200$ Hz，正好与 $k=2$ 共轭对称，
+          且 $|X[2]|=|X[6]|=4$。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>快速傅里叶变换（FFT）</b>
+        <p>利用分治与蝶形运算把 DFT 的计算量从 $O(N^2)$ 降到 $O(N\log N)$，并讨论位反转、补零与实数 FFT。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第八章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initSamplingSpectrumDemo } from "../assets/sampling-spectrum-demo.js";
+    import { initAliasingDemo } from "../assets/aliasing-demo.js";
+    import { initDftDemo } from "../assets/dft-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const samplingSpectrumDemo = document.getElementById("sampling-spectrum-demo");
+    if (samplingSpectrumDemo) initSamplingSpectrumDemo(samplingSpectrumDemo);
+
+    const aliasDemo = document.getElementById("alias-demo");
+    if (aliasDemo) initAliasingDemo(aliasDemo);
+
+    const dftDemo = document.getElementById("dft-demo");
+    if (dftDemo) initDftDemo(dftDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+# 1) 混叠：fs=1000 Hz 时，200/800/1200 Hz 给出同一组样本
+fs = 1000
+n = np.arange(8)
+s = lambda f: np.cos(2 * np.pi * f * n / fs)
+print("混叠误差:", np.max(np.abs(s(200) - s(800))),
+      np.max(np.abs(s(200) - s(1200))))
+
+# 2) 直接 DFT 与 np.fft.fft 对比
+x = np.array([1.0, 0.0, -1.0, 0.0])
+N = len(x)
+k = np.arange(N)
+W = np.exp(-2j * np.pi * np.outer(k, k) / N)
+X_direct = W @ x
+X_np = np.fft.fft(x)
+print("直接 DFT:", np.round(X_direct, 3))
+print("np.fft  :", np.round(X_np, 3))
+print("最大误差:", np.max(np.abs(X_direct - X_np)))
+print("逆变换还原:", np.round(np.fft.ifft(X_np).real, 3))
+
+# 3) 余弦的 DFT 峰值与频率栅格
+N, fs = 16, 800
+n = np.arange(N)
+x = np.cos(2 * np.pi * 2 * n / N)
+X = np.fft.fft(x)
+print("|X| 非零位置:", np.where(np.abs(X) > 1e-6)[0])
+print("频率间隔 Δf:", fs / N, "Hz；k=2 对应", 2 * fs / N, "Hz")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((link) => ({ link, el: document.querySelector(link.getAttribute("href")) }))
+      .filter((t) => t.el);
+    if (targets.length) {
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 120;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= offset) current = t;
+          else break;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom) current = targets[targets.length - 1];
+        for (const t of targets) {
+          t.link.classList.toggle("active", t === current);
+        }
+      };
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      updateActive();
+    }
+  </script>
+
+</body>
+</html>
