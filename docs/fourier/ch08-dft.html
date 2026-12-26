@@ -151,7 +151,8 @@
 
       <h3>8.1.2 采样信号的频谱</h3>
       <p>
-        沿用第六章的连续傅里叶变换约定，原连续信号 $x(t)$ 的频谱是
+        沿用第六、七章的连续傅里叶变换约定（为衔接后续采样记法，
+        把 $f(t)$、$F(\omega)$ 改记为 $x(t)$、$X(\omega)$），原连续信号 $x(t)$ 的频谱是
       </p>
       $$X(\omega)=\int_{-\infty}^{\infty}x(t)e^{-j\omega t}\,dt$$
       <p>
@@ -228,7 +229,7 @@
         <div class="demo-stats">
           <div class="stats-row cols-3">
             <div><span>采样率比 $f_s/f_m$</span><b data-stat="ratio">—</b></div>
-            <div><span>奈奎斯特率 $2f_m$</span><b data-stat="nyquist">2.00</b></div>
+            <div><span>奈奎斯特率 $2f_m$（归一化）</span><b data-stat="nyquist">2.00</b></div>
             <div><span>状态</span><b data-stat="state">—</b></div>
           </div>
         </div>
@@ -247,7 +248,8 @@
           </p>
           <p>
             <strong>混叠判断：</strong>当 $f_s/f_m<2$ 时，基带 $[-1,1]$ 与相邻副本相交，
-            这就是频谱混叠；当 $f_s/f_m>2$ 时，副本彼此分离。
+            这就是频谱混叠；当 $f_s/f_m=2$ 时为临界情况，基带与相邻副本只在边缘相接；
+            当 $f_s/f_m>2$ 时，副本彼此分离。
           </p>
           <p>
             <strong>试一试：</strong>把 $f_s/f_m$ 从 1 拖到 5，观察副本如何从重叠变为分离；
@@ -303,8 +305,8 @@
         此时输出会额外延迟 $t_0$；本章重建取 $t_0=0$。
       </p>
       <p>
-        由 8.1.2 的采样频谱公式，频域相乘对应时域卷积，
-        因此滤波器在时域的作用就是用冲激响应 $h(t)$ 与输入信号卷积。
+        由傅里叶变换的卷积性质（频域相乘对应时域卷积），
+        滤波器在时域的作用就是用冲激响应 $h(t)$ 与输入信号卷积。
         求 $H(\omega)$ 的逆傅里叶变换：
       </p>
       $$\begin{aligned}
@@ -441,8 +443,9 @@
 
       <h3>8.2.4 混叠</h3>
       <p>
-        若 $f_s\le2f_m$，相邻频谱副本重叠，高于 $f_s/2$ 的频率会折叠到低频，
-        这种现象称为<strong>混叠</strong>（aliasing）。从离散序列看，
+        当 $f_s<2f_m$ 时，相邻频谱副本重叠，高于 $f_s/2$ 的频率会折叠到低频，
+        这种现象称为<strong>混叠</strong>（aliasing）；$f_s=2f_m$ 为临界情况，
+        相邻副本只在边界相接。从离散序列看，
         频率 $f_0$ 与 $f_0+mf_s$（$m\in\mathbb Z$）在采样后无法区分。
         对余弦 $x(t)=\cos(2\pi f_0t)$，采样得到
       </p>
@@ -521,7 +524,8 @@
           <p>
             <strong>试一试：</strong>在示例对比模式中观察三种频率穿过同一组采样点；
             切换到自由探索模式，默认 $f_0=12$ Hz、$f_s=10$ Hz 混叠频率为 2 Hz，
-            再把 $f_s$ 调到 20 Hz 以上，或降低 $f_0$，观察混叠波形消失。
+            再把 $f_0$ 降到 $f_s/2$ 以下（例如降到 4 Hz），或先降低 $f_0$ 再调大 $f_s$，
+            使 $f_s>2f_0$，观察混叠波形消失。
           </p>
         </div>
       </div>
@@ -640,7 +644,7 @@
           <span><i class="legend-line dft-mag" aria-hidden="true"></i>DFT 幅度谱 $|X[k]|$</span>
         </div>
         <div class="demo-stats">
-          <div class="stats-row">
+          <div class="stats-row cols-3">
             <div><span>序列长度 $N$</span><b data-stat="N">—</b></div>
             <div><span>$|X[0]|$</span><b data-stat="x0">—</b></div>
             <div><span>其余 $k\ne 0$</span><b data-stat="rest">—</b></div>
@@ -751,12 +755,16 @@
         <div class="demo-controls">
           <label class="ctrl-row">
             <span>采样点数 N</span>
-            <input type="range" min="16" max="64" step="16" value="32" data-ctrl="N" aria-label="DFT 采样点数 N">
+            <input type="range" min="16" max="64" step="1" value="32" data-ctrl="N" aria-label="DFT 采样点数 N">
             <output data-out="N">32</output>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" data-ctrl="align">
+            <span>对齐栅格（N 为 16 的倍数）</span>
           </label>
         </div>
         <canvas id="dft-canvas" role="img"
-          aria-label="N 点 DFT 演示：上方为 x[n]=cos(2π·100n/800)+0.6cos(2π·250n/800) 的时域采样，下方为对应的双边 DFT 幅度谱，谱峰位于 ±100 Hz 与 ±250 Hz，频率间隔为 800/N Hz"></canvas>
+          aria-label="N 点 DFT 演示：上方为 x[n]=cos(2π·100n/800)+0.6cos(2π·250n/800) 的时域采样，下方为对应的双边 DFT 幅度谱，谱线位于频率栅格 k·800/N Hz 上；N 为 16 的倍数时谱峰恰好在 ±100 Hz 与 ±250 Hz，否则主峰在这两个频率附近并出现频谱泄漏"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
           <span><i class="legend-line dft-time" aria-hidden="true"></i>时域采样 $x[n]$</span>
           <span><i class="legend-line dft-mag" aria-hidden="true"></i>DFT 幅度谱 $|X[k]|/(N/2)$</span>
@@ -765,8 +773,8 @@
           <div class="stats-row">
             <div><span>采样点数 $N$</span><b data-stat="N">—</b></div>
             <div><span>频率间隔 $\Delta f=f_s/N$</span><b data-stat="deltaf">—</b></div>
-            <div><span>$100$ Hz 对应 $k$</span><b data-stat="k1">—</b></div>
-            <div><span>$250$ Hz 对应 $k$</span><b data-stat="k2">—</b></div>
+            <div><span>$100$ Hz 最近栅格</span><b data-stat="k1">—</b></div>
+            <div><span>$250$ Hz 最近栅格</span><b data-stat="k2">—</b></div>
           </div>
         </div>
         <div class="demo-note">
@@ -774,11 +782,18 @@
             <strong>图形说明：</strong>固定 $f_s=800$ Hz，信号为
             $x[n]=\cos(2\pi\cdot100n/800)+0.6\cos(2\pi\cdot250n/800)$。
             上方是 $N$ 点时域样本，下方是双边 DFT 幅度谱；
-            两个频率分量在谱上形成共轭对称的谱峰。
+            谱线只能落在 $f_k=k\Delta f=k\cdot800/N$ Hz 的频率栅格上，$k\gt N/2$ 的谱线对应负频率。
           </p>
           <p>
-            <strong>试一试：</strong>拖动 $N$ 从 16 到 64，观察频率间隔
-            $\Delta f=f_s/N$ 的变化和谱线的疏密；两个峰值对应的 $k$ 也随之改变，但峰值始终出现在 100 Hz 与 250 Hz。
+            当 $N$ 为 16 的倍数时，100 Hz 与 250 Hz 恰好落在栅格上（对应 $k=N/8$ 与 $k=5N/16$），
+            两个余弦各形成一对干净的共轭谱峰；否则栅格点偏离真实频率，能量散布到相邻谱线，即发生频谱泄漏（leakage），
+            主峰只在 100 Hz 与 250 Hz 附近。
+          </p>
+          <p>
+            <strong>试一试：</strong>自由拖动 $N$ 从 16 到 64，观察频率间隔
+            $\Delta f=f_s/N$ 和谱线疏密的变化；勾选“对齐栅格”后，滑块只取 16、32、48、64，
+            可以逐个比较栅格对齐时的干净谱线；取消勾选后拖到 $N=17$ 等非对齐值，
+            观察栅格偏移与频谱泄漏，并注意读数中最近栅格点对应的频率如何移动。
           </p>
         </div>
       </div>

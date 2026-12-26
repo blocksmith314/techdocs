@@ -112,7 +112,7 @@ export function initIdealLpfDemo(root) {
     ctx.fillStyle = p.muted;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("频域：理想低通 H(ω)（通带 / 阻带 / 过渡带宽度 0）", left, top1 - 20);
+    ctx.fillText("频域：理想低通 H(ω)（通带、阻带与零宽度过渡带）", left, top1 - 20);
 
     // 网格
     ctx.save();

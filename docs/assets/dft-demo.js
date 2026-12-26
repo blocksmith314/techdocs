@@ -31,12 +31,14 @@ const A2 = 0.6;
 const DEFAULT_N = 32;
 const N_MIN = 16;
 const N_MAX = 64;
+const ALIGN_STEP = 16;
 
 export function initDftDemo(root) {
   const canvas = root.querySelector("#dft-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const nEl = root.querySelector("[data-ctrl='N']");
+  const alignEl = root.querySelector("[data-ctrl='align']");
   const nOut = root.querySelector("[data-out='N']");
   const stN = root.querySelector("[data-stat='N']");
   const stDf = root.querySelector("[data-stat='deltaf']");
@@ -50,9 +52,30 @@ export function initDftDemo(root) {
     return PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
   }
 
+  function aligned() {
+    return !!(alignEl && alignEl.checked);
+  }
+
+  function snapToGrid(raw) {
+    const clamped = Math.max(N_MIN, Math.min(N_MAX, raw));
+    return N_MIN + Math.round((clamped - N_MIN) / ALIGN_STEP) * ALIGN_STEP;
+  }
+
   function nValue() {
     const raw = nEl ? parseFloat(nEl.value) : DEFAULT_N;
-    return Math.max(N_MIN, Math.min(N_MAX, Math.round(raw)));
+    const clamped = Math.max(N_MIN, Math.min(N_MAX, Math.round(raw)));
+    return aligned() ? snapToGrid(clamped) : clamped;
+  }
+
+  function applyAlignment() {
+    const on = aligned();
+    if (nEl) {
+      nEl.step = on ? String(ALIGN_STEP) : "1";
+      if (on) nEl.value = String(snapToGrid(nValue()));
+    }
+    if (nOut) nOut.textContent = String(nValue());
+    updateStats();
+    draw();
   }
 
   function compute() {
@@ -75,16 +98,18 @@ export function initDftDemo(root) {
     const deltaf = FS / N;
     const k1 = Math.round((F1 * N) / FS);
     const k2 = Math.round((F2 * N) / FS);
-    return { N, x, mag, deltaf, k1, k2 };
+    const f1grid = (k1 * FS) / N;
+    const f2grid = (k2 * FS) / N;
+    return { N, x, mag, deltaf, k1, k2, f1grid, f2grid };
   }
 
   function updateStats() {
-    const { N, deltaf, k1, k2 } = compute();
+    const { N, deltaf, k1, k2, f1grid, f2grid } = compute();
     if (nOut) nOut.textContent = String(N);
     if (stN) stN.textContent = String(N);
     if (stDf) stDf.textContent = `${deltaf.toFixed(1)} Hz`;
-    if (stK1) stK1.textContent = String(k1);
-    if (stK2) stK2.textContent = String(k2);
+    if (stK1) stK1.textContent = `k=${k1}（${f1grid.toFixed(1)} Hz）`;
+    if (stK2) stK2.textContent = `k=${k2}（${f2grid.toFixed(1)} Hz）`;
   }
 
   function resize() {
@@ -270,14 +295,27 @@ export function initDftDemo(root) {
 
   if (nEl) {
     nEl.addEventListener("input", () => {
+      if (aligned()) {
+        const snapped = snapToGrid(nValue());
+        if (Number(nEl.value) !== snapped) nEl.value = String(snapped);
+      }
       if (nOut) nOut.textContent = String(nValue());
       updateStats();
       draw();
     });
   }
+  if (alignEl) {
+    alignEl.addEventListener("change", applyAlignment);
+    alignEl.addEventListener("input", applyAlignment);
+  }
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
-      if (nEl) nEl.value = String(DEFAULT_N);
+      if (alignEl) alignEl.checked = false;
+      if (nEl) {
+        nEl.step = "1";
+        nEl.value = String(DEFAULT_N);
+      }
+      if (nOut) nOut.textContent = String(nValue());
       updateStats();
       draw();
     });
@@ -290,12 +328,23 @@ export function initDftDemo(root) {
   root._dftDemo = {
     N: () => nValue(),
     deltaf: () => compute().deltaf,
+    aligned,
     peaks: () => {
       const { mag, k1, k2 } = compute();
       return { k1, k2, m1: mag[k1], m2: mag[k2] };
     },
+    setAlign: (on) => {
+      if (alignEl) alignEl.checked = !!on;
+      applyAlignment();
+    },
     set: (v) => {
-      if (nEl) nEl.value = String(v);
+      if (nEl) {
+        if (aligned()) {
+          nEl.value = String(snapToGrid(v));
+        } else {
+          nEl.value = String(v);
+        }
+      }
       if (nOut) nOut.textContent = String(nValue());
       updateStats();
       draw();

@@ -361,7 +361,7 @@ export function initAliasingDemo(root) {
       2.1,
       0.95
     );
-    if (aliased && aliasFreq > 1e-9) {
+    if (aliased) {
       drawWaveform(
         (t) => Math.cos(2 * Math.PI * aliasFreq * t),
         1,
