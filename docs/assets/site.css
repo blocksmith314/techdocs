@@ -1048,6 +1048,37 @@ html[data-theme="light"] .property-num {
 .svg-point-q { fill: var(--accent2); }
 .svg-slope { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 4; }
 
+/* ── 三角函数图像 ── */
+.trig-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+.trig-grid .trig-card { margin: 0; min-width: 0; }
+.trig-grid .trig-card .demo-head {
+  padding: 8px 10px;
+  font-size: 11.5px;
+  min-height: 35px;
+}
+.trig-canvas { width: 100%; height: 200px; display: block; }
+.trig-canvas-inv { height: 230px; }
+.trig-grid .trig-note {
+  padding: 8px 10px 9px;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+@media (max-width: 760px) {
+  .trig-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .trig-grid,
+  .trig-grid-6,
+  .trig-grid-3 { grid-template-columns: 1fr; }
+  .trig-canvas { height: 230px; }
+  .trig-canvas-inv { height: 250px; }
+}
+
 /* ── 帕斯卡三角形 ── */
 .pascal-triangle {
   margin: 16px 0;
