@@ -1187,9 +1187,52 @@
         此时 $a>0$，指数因子 $e^{-av}$ 保证 $I(a)$ 以及求导后的积分都绝对收敛，
         满足 3.5.3 的使用条件。对 $a$ 求导，$e^{-av}$ 的导数是 $-v e^{-av}$，与分母的 $v$ 约掉：
       </p>
-      $$I'(a)=-\int_0^\infty e^{-av}\sin v\,dv=-\frac{1}{1+a^2}$$
+      $$I'(a)=-\int_0^\infty e^{-av}\sin v\,dv$$
       <p>
-        （最后一步是把 $\sin v$ 写成复指数或分部积分两次得到的普通积分。）
+        最后一步用到了积分 $\int_0^\infty e^{-av}\sin v\,dv=\dfrac{1}{1+a^2}$（$a>0$）。
+        记
+      </p>
+      $$J=\int_0^\infty e^{-av}\sin v\,dv,\qquad
+      K=\int_0^\infty e^{-av}\cos v\,dv$$
+      <p>
+        对 $J$ 分部积分：取 $u=\sin v$、$dv=e^{-av}\,dv$，则
+        $du=\cos v\,dv$、$v=-\dfrac{e^{-av}}{a}$，所以
+      </p>
+      $$\begin{aligned}
+      J
+      &=\left[-\frac{e^{-av}}{a}\sin v\right]_0^\infty
+      -\int_0^\infty\left(-\frac{e^{-av}}{a}\right)\cos v\,dv\\
+      &=\frac1a\int_0^\infty e^{-av}\cos v\,dv\\
+      &=\frac1a K
+      \end{aligned}$$
+      <p>
+        其中 $a>0$ 保证 $e^{-av}\to0$（$v\to\infty$），且 $\sin0=0$，所以边界项为 $0$。
+        再对 $K$ 分部积分：取 $u=\cos v$、$dv=e^{-av}\,dv$，则
+        $du=-\sin v\,dv$、$v=-\dfrac{e^{-av}}{a}$，所以
+      </p>
+      $$\begin{aligned}
+      K
+      &=\left[-\frac{e^{-av}}{a}\cos v\right]_0^\infty
+      -\int_0^\infty\left(-\frac{e^{-av}}{a}\right)(-\sin v)\,dv\\
+      &=\frac1a-\frac1a\int_0^\infty e^{-av}\sin v\,dv\\
+      &=\frac1a-\frac1a J
+      \end{aligned}$$
+      <p>
+        其中边界项为 $0-\left(-\dfrac1a\right)=\dfrac1a$。
+        把 $K=\dfrac1a-\dfrac1a J$ 代回 $J=\dfrac1a K$：
+      </p>
+      $$\begin{aligned}
+      J
+      &=\frac1a\left(\frac1a-\frac1a J\right)\\
+      &=\frac1{a^2}-\frac{J}{a^2}
+      \end{aligned}$$
+      <p>移项整理：</p>
+      $$\begin{aligned}
+      J\left(1+\frac1{a^2}\right)&=\frac1{a^2}\\
+      J&=\frac{1}{1+a^2}
+      \end{aligned}$$
+      <p>
+        因此 $I'(a)=-J=-\dfrac{1}{1+a^2}$。
         又因为 $a\to\infty$ 时 $e^{-av}$ 把被积函数压为 0，$I(\infty)=0$，于是
       </p>
       $$I(a)=-\int_a^\infty I'(s)\,ds
