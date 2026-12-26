@@ -106,13 +106,70 @@
         这是加权冲激串：第 $n$ 个冲激的权重就是样本 $x[n]$。
       </p>
 
+      <div class="demo-card" id="sampling-model-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 采样模型：连续信号到离散序列</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini sampling-model-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>采样周期 Ts</span>
+            <input type="range" min="0.1" max="0.5" step="0.05" value="0.25" data-ctrl="Ts" aria-label="采样周期 Ts，单位秒">
+            <output data-out="Ts">0.25 s</output>
+          </label>
+        </div>
+        <canvas id="sampling-model-canvas" role="img"
+          aria-label="采样模型：上图青色曲线是连续信号 x(t)=exp(-0.35t)cos(2πt)，橙色箭头是 t=nTs 处的加权冲激 x(nTs)；下图是离散序列 x[n]=x(nTs) 的杆状图"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line samp-model-x" aria-hidden="true"></i>连续信号 $x(t)$</span>
+          <span><i class="legend-line samp-model-s" aria-hidden="true"></i>采样 $x_s(t)$ / 序列 $x[n]$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>采样周期 $T_s$</span><b data-stat="Ts">—</b></div>
+            <div><span>采样率 $f_s=1/T_s$</span><b data-stat="fs">—</b></div>
+            <div><span>采样角频率 $\omega_s=2\pi f_s$</span><b data-stat="ws">—</b></div>
+            <div><span>样本数 $N$</span><b data-stat="N">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>上图青色曲线是连续信号
+            $x(t)=e^{-0.35t}\cos(2\pi t)$，橙色箭头的横坐标为采样时刻 $t=nT_s$，
+            高度是样本值 $x(nT_s)$，对应加权冲激串
+            $x_s(t)=\sum_n x(nT_s)\delta(t-nT_s)$ 的权重。
+            下图把这些权重依次排成离散序列 $x[n]=x(nT_s)$，横轴换成整数 $n$。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动采样周期 $T_s$（0.10–0.50 s），观察箭头怎样变稀或变密，
+            以及 $f_s$、$\omega_s$ 和样本数 $N$ 的变化；$T_s$ 越小，离散序列越密。
+          </p>
+        </div>
+      </div>
+
       <h3>8.1.2 采样信号的频谱</h3>
+      <p>
+        沿用第六章的连续傅里叶变换约定，原连续信号 $x(t)$ 的频谱是
+      </p>
+      $$X(\omega)=\int_{-\infty}^{\infty}x(t)e^{-j\omega t}\,dt$$
+      <p>
+        采样信号 $x_s(t)=\sum_n x(nT_s)\delta(t-nT_s)$ 仍定义在连续时间 $t$ 上，
+        只是由一串加权冲激组成；它的连续傅里叶变换记作
+      </p>
+      $$X_s(\omega)=\int_{-\infty}^{\infty}x_s(t)e^{-j\omega t}\,dt$$
+      <p>
+        注意 $X(\omega)$ 是采样前原信号的频谱，$X_s(\omega)$ 是采样后冲激串的频谱；
+        它们都是连续频率 $\omega$ 的函数，不要与后面离散序列的 DTFT $X_d(\Omega)$
+        和 DFT $X[k]$ 混淆。$P(\omega)$ 则是周期冲激串 $p(t)$ 的傅里叶变换。
+      </p>
       <p>
         由第七章的周期信号频谱，冲激串的傅里叶变换为
       </p>
       $$P(\omega)=\frac{2\pi}{T_s}\sum_{k=-\infty}^{\infty}\delta(\omega-k\omega_s)$$
       <p>
-        时域相乘对应频域卷积（带因子 $\dfrac1{2\pi}$），所以
+        时域相乘对应频域卷积（带因子 $\dfrac1{2\pi}$，$*$ 表示卷积），所以
       </p>
       $$\begin{aligned}
       X_s(\omega)
@@ -126,8 +183,25 @@
       </p>
       $$X_s(\omega)=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega nT_s},
       \qquad X_s(\omega+\omega_s)=X_s(\omega)$$
+      <div class="callout">
+        <strong>为什么 $X_s(\omega)$ 以 $\omega_s$ 为周期：</strong>
+        由 $\omega_s=2\pi f_s$、$f_s=1/T_s$，得 $\omega_s T_s=2\pi$。
+        对整数样本序号 $n$，
+        $$\omega_s nT_s=(\omega_s T_s)n=2\pi n$$
+        因此由欧拉公式
+        $$e^{-j\omega_s nT_s}=e^{-j2\pi n}
+        =\cos(2\pi n)-j\sin(2\pi n)=1$$
+        于是每个样本项都满足
+        $$e^{-j(\omega+\omega_s)nT_s}
+        =e^{-j\omega nT_s}\cdot e^{-j\omega_s nT_s}
+        =e^{-j\omega nT_s}$$
+        把求和中的每一项替换后总和不变，所以
+        $X_s(\omega+\omega_s)=X_s(\omega)$。
+      </div>
+
       <p>
-        因为 $e^{-j\omega_s nT_s}=e^{-j2\pi n}=1$。
+        下面用交互演示观察频谱延拓。设原信号的最高频率为 $f_m=\dfrac{\omega_m}{2\pi}$
+        （即 $X(\omega)=0$ 当 $|\omega|>\omega_m$），采样率为 $f_s$：
       </p>
 
       <div class="demo-card" id="sampling-spectrum-demo">
@@ -160,9 +234,20 @@
         </div>
         <div class="demo-note">
           <p>
-            <strong>图形说明：</strong>横轴以信号最高频率 $f_m$ 归一化，基带频谱占据 $[-1,1]$。
-            采样后，以每个 $k f_s$ 为中心都会出现一个同样宽的副本；
-            当 $f_s/f_m<2$ 时基带与相邻副本重叠，重叠部分用红色标出，这就是频谱混叠。
+            <strong>图形说明：</strong>本图对应 8.1.2 的公式
+            $X_s(\omega)=\dfrac1{T_s}\sum_k X(\omega-k\omega_s)$。
+            横轴以信号最高频率 $f_m$ 归一化，基带占 $[-1,1]$；
+            第 $k$ 个副本 $X(\omega-k\omega_s)$ 的中心位于
+            $\dfrac{k\omega_s}{\omega_m}=\dfrac{k f_s}{f_m}$，即横轴上的 $k(f_s/f_m)$。
+          </p>
+          <p>
+            <strong>归一化约定：</strong>图中把原频谱 $X(\omega)$ 简化为宽度 $2f_m$ 的矩形，
+            矩形高度统一画成 1，省略了整体缩放因子 $1/T_s$；副本重叠处不叠加高度，
+            而是用红色标出重叠区域。
+          </p>
+          <p>
+            <strong>混叠判断：</strong>当 $f_s/f_m<2$ 时，基带 $[-1,1]$ 与相邻副本相交，
+            这就是频谱混叠；当 $f_s/f_m>2$ 时，副本彼此分离。
           </p>
           <p>
             <strong>试一试：</strong>把 $f_s/f_m$ 从 1 拖到 5，观察副本如何从重叠变为分离；
@@ -191,25 +276,170 @@
         $2f_m$ 叫作 Nyquist 率，$f_s/2$ 叫作 Nyquist 频率。
         实际采样前通常先用抗混叠低通滤波器把信号限制在 $f_s/2$ 以下。
       </p>
+      <h3>8.2.2 理想低通滤波器</h3>
       <p>
-        满足条件时，$X_s(\omega)$ 在 $|\omega|<\omega_s/2$ 内只剩基带副本，
-        用通带增益为 $T_s$ 的理想低通滤波器就可以恢复
+        采样定理说明无混叠时各频谱副本彼此分离，但采样本身只给出离散样本 $x(nT_s)$。
+        要从这些样本恢复连续信号 $x(t)$，需要在频域只保留基带副本、滤除其余副本，
+        这就要用到<strong>理想低通滤波器</strong>（ideal low-pass filter）。
+        设截止频率 $\omega_c>0$、通带增益 $G>0$，其频率响应定义为
       </p>
-      $$X(\omega)=T_s X_s(\omega),\qquad |\omega|<\frac{\omega_s}{2}$$
+      $$H(\omega)=\begin{cases}
+      G,&|\omega|\le\omega_c,\\[4pt]
+      0,&|\omega|>\omega_c
+      \end{cases}$$
       <p>
-        对应的低通冲激响应为
-        $h(t)=\operatorname{sinc}\!\left(\dfrac{\pi t}{T_s}\right)$
-        （这里 $\operatorname{sinc}x=\dfrac{\sin x}{x}$），
-        与采样信号卷积得到重建公式
+        区间 $[-\omega_c,\omega_c]$ 称为<strong>通带</strong>（passband），
+        其中每个频率分量都乘以实常数 $G$（幅度放大为原来的 $G$ 倍、相位不变）；
+        $|\omega|>\omega_c$ 称为<strong>阻带</strong>（stopband），其中分量完全衰减为 $0$。
       </p>
-      $$x(t)=\sum_{n=-\infty}^{\infty}x(nT_s)
-      \operatorname{sinc}\!\left(\frac{\pi(t-nT_s)}{T_s}\right)$$
       <p>
-        这就是 sinc 插值。理想的矩形低通滤波器不是因果的，实际系统只能逼近它；
-        但它清楚说明了“采样率足够高时，离散样本包含原连续信号的全部信息”。
+        实际滤波器从通带降到阻带通常有一段逐渐下降的<strong>过渡带</strong>（transition band）；
+        理想低通滤波器在 $|\omega|=\omega_c$ 处从 $G$ 直接跳变到 $0$，过渡带宽度为 $0$，
+        因此也叫“砖墙”滤波器（brick-wall filter）。
+      </p>
+      <p>
+        边界 $|\omega|=\omega_c$ 上的取值不影响逆傅里叶积分，这里统一取通带值。
+        若需要整体时间延迟 $t_0$，可把通带响应改为 $G e^{-j\omega t_0}$，
+        此时输出会额外延迟 $t_0$；本章重建取 $t_0=0$。
+      </p>
+      <p>
+        由 8.1.2 的采样频谱公式，频域相乘对应时域卷积，
+        因此滤波器在时域的作用就是用冲激响应 $h(t)$ 与输入信号卷积。
+        求 $H(\omega)$ 的逆傅里叶变换：
+      </p>
+      $$\begin{aligned}
+      h(t)
+      &=\frac1{2\pi}\int_{-\infty}^{\infty}H(\omega)e^{j\omega t}\,d\omega\\
+      &=\frac{G}{2\pi}\int_{-\omega_c}^{\omega_c}e^{j\omega t}\,d\omega\\
+      &=\frac{G}{2\pi}\cdot\frac{e^{j\omega_c t}-e^{-j\omega_c t}}{jt}\\
+      &=\frac{G}{\pi t}\sin(\omega_c t)
+      =G\frac{\omega_c}{\pi}\operatorname{sinc}(\omega_c t)
+      \end{aligned}$$
+      <p>
+        这里采用 $\operatorname{sinc}x=\dfrac{\sin x}{x}$，并约定 $\operatorname{sinc}0=1$。
+        这个 $h(t)$ 是向正负时间两侧无限延伸的 sinc 函数，不是因果的；
+        因此理想低通滤波器在物理上不可实现，只能近似，但它给出了理论上的极限。
       </p>
 
-      <h3>8.2.2 混叠</h3>
+      <div class="demo-card" id="ideal-lpf-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 理想低通滤波器的频域与时域</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini lpf-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>截止频率 ωc</span>
+            <input type="range" min="0.5" max="3" step="0.1" value="2" data-ctrl="wc" aria-label="截止频率 ωc">
+            <output data-out="wc">2.0 rad/s</output>
+          </label>
+          <label class="ctrl-row">
+            <span>通带增益 G</span>
+            <input type="range" min="0.5" max="2.5" step="0.1" value="1" data-ctrl="G" aria-label="通带增益 G">
+            <output data-out="G">1.0</output>
+          </label>
+        </div>
+        <canvas id="ideal-lpf-canvas" role="img"
+          aria-label="理想低通滤波器的频域与时域特性：上图是矩形频率响应 H(ω)，-ωc 到 ωc 为通带，高度为 G，两侧为阻带，过渡带宽度为 0；下图是冲激响应 h(t)=(Gωc/π)sinc(ωc t)，中心为主瓣，两侧为振荡衰减的旁瓣，并向正负时间两侧无限延伸"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line lpf-freq" aria-hidden="true"></i>频率响应 $H(\omega)$</span>
+          <span><i class="legend-line lpf-impulse" aria-hidden="true"></i>冲激响应 $h(t)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>截止频率 $\omega_c$</span><b data-stat="wc">—</b></div>
+            <div><span>通带增益 $G$</span><b data-stat="G">—</b></div>
+            <div><span>峰值 $h(0)=G\omega_c/\pi$</span><b data-stat="h0">—</b></div>
+            <div><span>第一零点 $\pi/\omega_c$</span><b data-stat="zero">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>上图（频域）是频率响应 $H(\omega)$，
+            下图（时域）是冲激响应
+            $h(t)=G\dfrac{\omega_c}{\pi}\operatorname{sinc}(\omega_c t)$。
+          </p>
+          <p><strong>频域特性：</strong></p>
+          <ul>
+            <li>
+              <strong>通带：</strong>区间 $[-\omega_c,\omega_c]$，
+              其中每个频率分量乘以通带增益 $G$，幅度放大 $G$ 倍、相位不变。
+            </li>
+            <li>
+              <strong>阻带：</strong>区间 $|\omega|>\omega_c$，
+              其中频率分量完全衰减为 $0$。
+            </li>
+            <li>
+              <strong>过渡带：</strong>实际滤波器从通带到阻带通常有一段逐渐下降的过渡带；
+              理想低通滤波器在 $|\omega|=\omega_c$ 处从 $G$ 直接跳变到 $0$，
+              过渡带宽度为 $0$，因此也叫“砖墙”滤波器。
+            </li>
+          </ul>
+          <p><strong>时域特性：</strong></p>
+          <ul>
+            <li>
+              <strong>主瓣：</strong>中心 $t=0$ 附近的波峰，峰值 $h(0)=G\dfrac{\omega_c}{\pi}$；
+              两侧第一零点在 $t=\pm\dfrac{\pi}{\omega_c}$，主瓣宽度为 $\dfrac{2\pi}{\omega_c}$。
+            </li>
+            <li>
+              <strong>旁瓣：</strong>主瓣两侧交替正负、振幅逐渐衰减的波瓣；
+              零点位于 $t=\dfrac{k\pi}{\omega_c}$（$k=\pm1,\pm2,\dots$），包络大约按 $\dfrac1{|t|}$ 衰减。
+            </li>
+            <li>
+              <strong>双边无限延伸：</strong>$h(t)$ 向 $t\to+\infty$ 和 $t\to-\infty$ 两侧无限延伸，
+              在 $t<0$ 也有非零旁瓣；因此理想低通滤波器是非因果的，物理上只能近似实现。
+            </li>
+          </ul>
+          <p>
+            <strong>试一试：</strong>调小 $\omega_c$，观察主瓣变宽、第一零点变远；
+            调大 $G$，观察整个 $h(t)$ 按比例放大。注意 $h(t)$ 在 $t<0$ 也有非零值，
+            这正体现了它的双边无限延伸与非因果性。
+          </p>
+        </div>
+      </div>
+
+      <h3>8.2.3 信号重建</h3>
+      <p>
+        现在把 8.2.2 的理想低通滤波器用于采样信号。满足采样定理时，
+        $X_s(\omega)$ 在 $|\omega|<\omega_s/2$ 内只剩基带副本，
+        且 $X_s(\omega)=X(\omega)/T_s$。取截止频率 $\omega_c=\omega_s/2$、通带增益 $G=T_s$，
+        就有
+      </p>
+      $$X(\omega)=H(\omega)X_s(\omega)=T_sX_s(\omega),
+      \qquad |\omega|<\frac{\omega_s}{2}$$
+      <p>
+        代入上面的 $h(t)$：因 $G\omega_c/\pi=T_s\cdot\dfrac{\pi/T_s}{\pi}=1$，
+        且 $\omega_c t=\dfrac{\omega_s t}{2}=\dfrac{\pi t}{T_s}$，所以
+      </p>
+      $$h(t)=\operatorname{sinc}\!\left(\frac{\pi t}{T_s}\right)$$
+      <p>
+        滤波后的输出是采样信号与 $h(t)$ 的卷积 $x(t)=x_s(t)*h(t)$。
+        把 $x_s(t)=\sum_n x(nT_s)\delta(t-nT_s)$ 代入：
+      </p>
+      $$\begin{aligned}
+      x(t)
+      &=x_s(t)*h(t)\\
+      &=\int_{-\infty}^{\infty}x_s(\tau)h(t-\tau)\,d\tau\\
+      &=\sum_{n=-\infty}^{\infty}x(nT_s)
+      \int_{-\infty}^{\infty}\delta(\tau-nT_s)h(t-\tau)\,d\tau\\
+      &=\sum_{n=-\infty}^{\infty}x(nT_s)h(t-nT_s)
+      \end{aligned}$$
+      <p>代入 $h(t)$，得到只用离散样本表示的恢复公式</p>
+      $$x(t)=\sum_{n=-\infty}^{\infty}x(nT_s)
+      \operatorname{sinc}\!\left(\frac{\pi(t-nT_s)}{T_s}\right)$$
+      <div class="callout">
+        <strong>重建公式（sinc 插值，Whittaker–Shannon 重建）：</strong>
+        每个样本 $x(nT_s)$ 对应一个以 $t=nT_s$ 为中心的 sinc 脉冲，
+        所有脉冲叠加起来就是 $x(t)$。在采样时刻 $t=mT_s$，
+        只有 $n=m$ 的项不为零，因为 $m\ne n$ 时
+        $\operatorname{sinc}(\pi(m-n))=0$，所以重建信号准确经过每个采样点。
+      </div>
+      <p>
+        这也说明：只要采样率足够高，离散样本就包含原连续信号的全部信息。
+      </p>
+
+      <h3>8.2.4 混叠</h3>
       <p>
         若 $f_s\le2f_m$，相邻频谱副本重叠，高于 $f_s/2$ 的频率会折叠到低频，
         这种现象称为<strong>混叠</strong>（aliasing）。从离散序列看，
@@ -223,19 +453,26 @@
       </p>
       $$f_{\text{alias}}=\min_{m\in\mathbb Z}|f_0-mf_s|$$
       <p>
-        例如 $f_s=1000$ Hz 时，$f_0=200$、$800$、$1200$ Hz 给出完全相同的采样序列：
+        例如取 $f_s=10$ Hz，$f_0=2$、$8$、$12$ Hz 给出完全相同的采样序列
+        （下面演示默认的 $f_s=10$ Hz、$f_0=12$ Hz 就是其中一例）：
       </p>
-      $$\cos\!\left(2\pi\frac{200n}{1000}\right)
-      =\cos\!\left(2\pi\frac{800n}{1000}\right)
-      =\cos\!\left(2\pi\frac{1200n}{1000}\right)$$
+      $$\cos\!\left(2\pi\frac{2n}{10}\right)
+      =\cos\!\left(2\pi\frac{8n}{10}\right)
+      =\cos\!\left(2\pi\frac{12n}{10}\right)$$
       <p>
-        它们的混叠频率都是 200 Hz。
+        它们的混叠频率都是 2 Hz：2 Hz 本来就在 $[0,f_s/2]$ 内，
+        而 8 Hz 和 12 Hz 折叠到 2 Hz。把频率同比例放大时结论相同，
+        例如 $f_s=1000$ Hz 时，200、800、1200 Hz 都混叠为 200 Hz。
       </p>
 
       <div class="demo-card" id="alias-demo">
         <div class="demo-head">
           <span><span class="tag">交互演示</span> · 时域采样与混叠</span>
           <div class="demo-head-actions">
+            <div class="seg alias-mode" role="group" aria-label="演示模式">
+              <button type="button" data-mode="compare" class="active" aria-pressed="true">示例对比</button>
+              <button type="button" data-mode="free" aria-pressed="false">自由探索</button>
+            </div>
             <button class="btn-mini alias-reset" type="button">重置</button>
           </div>
         </div>
@@ -252,11 +489,11 @@
           </label>
         </div>
         <canvas id="alias-canvas" role="img"
-          aria-label="时域采样与混叠：横轴为时间 0 到 1 秒，青色曲线为原余弦信号，橙色杆状图为采样点，发生混叠时绿色曲线为通过同一组采样点的低频混叠波形"></canvas>
+          aria-label="时域采样与混叠：示例对比模式固定采样率 10 赫兹，三行分别显示 2、8、12 赫兹的余弦信号与完全相同的采样点，下方为共同的离散序列；自由探索模式显示可调频率的原信号、采样点与混叠波形"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
           <span><i class="legend-line alias-orig" aria-hidden="true"></i>原信号 $\cos(2\pi f_0t)$</span>
           <span><i class="legend-line alias-sample" aria-hidden="true"></i>采样点</span>
-          <span><i class="legend-line alias-alias" aria-hidden="true"></i>混叠后的波形</span>
+          <span class="alias-legend-alias"><i class="legend-line alias-alias" aria-hidden="true"></i>混叠后的波形</span>
         </div>
         <div class="demo-stats">
           <div class="stats-row">
@@ -268,13 +505,23 @@
         </div>
         <div class="demo-note">
           <p>
-            <strong>图形说明：</strong>横轴为时间 $t\in[0,1]$ 秒，青色曲线是原余弦，
-            竖杆和圆点是采样点。发生混叠时，绿色曲线是折叠到 $[0,f_s/2]$ 内的低频余弦，
-            它穿过与采样点完全相同的位置。
+            <strong>图形说明：</strong>演示分为“示例对比”和“自由探索”两种模式。
           </p>
+          <ul>
+            <li>
+              <strong>示例对比：</strong>固定 $f_s=10$ Hz，三行分别画
+              $f_0=2$、$8$、$12$ Hz 的连续余弦；橙色采样点在三行中的位置完全相同，
+              最下方是三者共同的离散序列 $x[n]=\cos(0.4\pi n)$（$n=0,\dots,9$）。
+            </li>
+            <li>
+              <strong>自由探索：</strong>可用滑块调节 $f_0$、$f_s$，
+              观察原信号、采样点与混叠波形，下方同步显示离散序列 $x[n]$。
+            </li>
+          </ul>
           <p>
-            <strong>试一试：</strong>默认 $f_0=12$ Hz、$f_s=10$ Hz，混叠频率为 2 Hz；
-            把 $f_s$ 调到 20 Hz 以上，或降低 $f_0$，观察混叠波形消失；思考为什么仅凭采样点无法分辨原信号频率。
+            <strong>试一试：</strong>在示例对比模式中观察三种频率穿过同一组采样点；
+            切换到自由探索模式，默认 $f_0=12$ Hz、$f_s=10$ Hz 混叠频率为 2 Hz，
+            再把 $f_s$ 调到 20 Hz 以上，或降低 $f_0$，观察混叠波形消失。
           </p>
         </div>
       </div>
@@ -544,10 +791,18 @@
   <script type="module" src="../assets/theme.js"></script>
 
   <script type="module">
+    import { initSamplingModelDemo } from "../assets/sampling-model-demo.js";
     import { initSamplingSpectrumDemo } from "../assets/sampling-spectrum-demo.js";
+    import { initIdealLpfDemo } from "../assets/ideal-lpf-demo.js";
     import { initAliasingDemo } from "../assets/aliasing-demo.js";
     import { initDftDemo } from "../assets/dft-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
+
+    const samplingModelDemo = document.getElementById("sampling-model-demo");
+    if (samplingModelDemo) initSamplingModelDemo(samplingModelDemo);
+
+    const idealLpfDemo = document.getElementById("ideal-lpf-demo");
+    if (idealLpfDemo) initIdealLpfDemo(idealLpfDemo);
 
     const samplingSpectrumDemo = document.getElementById("sampling-spectrum-demo");
     if (samplingSpectrumDemo) initSamplingSpectrumDemo(samplingSpectrumDemo);

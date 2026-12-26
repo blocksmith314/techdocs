@@ -727,8 +727,10 @@ html[data-theme="light"] .next-chapter {
 #spectrum-compare-canvas { width: 100%; height: 560px; display: block; }
 #ibp-canvas { width: 100%; height: 520px; display: block; }
 #accumulation-canvas { width: 100%; height: 430px; display: block; }
+#sampling-model-canvas { width: 100%; height: 480px; display: block; }
 #sampling-spectrum-canvas { width: 100%; height: 360px; display: block; }
-#alias-canvas { width: 100%; height: 380px; display: block; }
+#ideal-lpf-canvas { width: 100%; height: 480px; display: block; }
+#alias-canvas { width: 100%; height: 560px; display: block; }
 #dft-canvas { width: 100%; height: 480px; display: block; }
 #partial-canvas { width: 100%; height: 520px; display: block; touch-action: none; cursor: grab; }
 #partial-canvas:focus { outline: none; }
@@ -778,8 +780,10 @@ html[data-theme="light"] .next-chapter {
   #spectrum-compare-canvas { height: 520px; }
   #ibp-canvas { height: 380px; }
   #accumulation-canvas { height: 360px; }
+  #sampling-model-canvas { height: 430px; }
   #sampling-spectrum-canvas { height: 320px; }
-  #alias-canvas { height: 330px; }
+  #ideal-lpf-canvas { height: 430px; }
+  #alias-canvas { height: 600px; }
   #dft-canvas { height: 430px; }
   #partial-canvas { height: 400px; }
   #euler3d-canvas { height: 380px; }
@@ -870,6 +874,10 @@ html[data-theme="light"] .next-chapter {
 .legend-line.acc-area { border-top-color: var(--accent); }
 .legend-line.acc-strip { border-top-color: var(--accent2); }
 .legend-line.acc-curve { border-top-color: var(--text); }
+.legend-line.samp-model-x { border-top-color: var(--accent); }
+.legend-line.samp-model-s { border-top-color: var(--accent2); }
+.legend-line.lpf-freq { border-top-color: var(--accent); }
+.legend-line.lpf-impulse { border-top-color: var(--accent2); }
 .legend-line.samp-base { border-top-color: var(--accent); }
 .legend-line.samp-copy { border-top-color: var(--accent2); border-top-style: dashed; }
 .legend-line.samp-overlap { border-top-color: var(--err); }
