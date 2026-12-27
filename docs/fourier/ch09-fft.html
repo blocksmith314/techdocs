@@ -87,9 +87,12 @@
       $$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},
       \qquad k=0,1,\dots,N-1$$
       <p>
-        引入<strong>旋转因子</strong>（twiddle factor）
+        引入<strong>旋转因子</strong>（twiddle factor）$W_N=e^{-j2\pi/N}$。
+        对任意整数 $k$，定义它的幂
       </p>
-      $$W_N=e^{-j2\pi/N},\qquad X[k]=\sum_{n=0}^{N-1}x[n]W_N^{kn}$$
+      $$W_N^k=e^{-j2\pi k/N}$$
+      <p>于是 DFT 可以写成</p>
+      $$X[k]=\sum_{n=0}^{N-1}x[n]W_N^{kn}$$
       <p>
         对每一个 $k$，求和包含 $N$ 次复数乘法和 $N-1$ 次复数加法；
         共有 $N$ 个 $k$，所以直接计算大约需要 $N^2$ 次复数乘法和 $N(N-1)$ 次复数加法，
@@ -161,20 +164,79 @@
 
       <!-- ── 9.2 基 2 按时间抽取 FFT ─────────── -->
       <h2 id="radix2">9.2 基 2 按时间抽取 FFT</h2>
-      <h3>9.2.1 旋转因子与偶奇拆分</h3>
+      <h3>9.2.1 旋转因子与单位圆</h3>
       <p>
-        旋转因子定义成 $W_N=e^{-j2\pi/N}$，$W_N^k$ 的指数按模 $N$ 理解。常用的三条性质是
+        9.1.1 已经引入旋转因子 $W_N=e^{-j2\pi/N}$ 及其幂 $W_N^k=e^{-j2\pi k/N}$，
+        这里集中整理它的性质。由 $W_N^{k+N}=W_N^k$ 可知，$W_N^k$ 只取决于 $k\bmod N$，
+        所以下文统一把指数按模 $N$ 理解。
+        又因为 $|W_N|=1$、$\arg W_N=-2\pi/N$，所以 $W_N^k$ 是单位圆上角度为 $-2\pi k/N$ 的点：
+        $k$ 每增加 1，就沿顺时针方向转过 $2\pi/N$。
       </p>
-      $$W_N^{k+N}=W_N^k,\qquad
-      W_N^{k+N/2}=-W_N^k,\qquad
-      W_N^{2kn}=W_{N/2}^{kn}$$
+      <p>旋转因子常用的性质如下：</p>
+      <ul>
+        <li>
+          <strong>单位模与起点</strong>：$W_N^0=1$。由欧拉公式
+          $$W_N=e^{-j2\pi/N}=\cos\frac{2\pi}{N}-j\sin\frac{2\pi}{N}$$
+          可得
+          $$|W_N|=\sqrt{\cos^2\frac{2\pi}{N}+\sin^2\frac{2\pi}{N}}=1$$
+          因而对任意整数 $k$ 都有 $|W_N^k|=1$；同时
+          $\overline{W_N^k}=1/W_N^k$，共轭对应反向旋转相同的角度。
+        </li>
+        <li>
+          <strong>周期性</strong>：$W_N^{k+N}=W_N^k$，因为 $e^{-j2\pi}=1$。
+        </li>
+        <li>
+          <strong>半周期反号</strong>：$W_N^{N/2}=e^{-j\pi}=-1$，因此
+          $W_N^{k+N/2}=-W_N^k$。在单位圆上，$W_N^{k+N/2}$ 与 $W_N^k$ 关于原点对称。
+        </li>
+        <li>
+          <strong>共轭对称</strong>：$\overline{W_N^k}=e^{j2\pi k/N}=W_N^{-k}=W_N^{N-k}$。
+        </li>
+        <li>
+          <strong>降阶关系</strong>：$W_N^2=e^{-j4\pi/N}=e^{-j2\pi/(N/2)}=W_{N/2}$，
+          因此 $W_N^{2kr}=W_{N/2}^{kr}$。
+        </li>
+      </ul>
       <p>
-        第一条来自 $e^{-j2\pi}=1$；第二条由 $W_N^{N/2}=e^{-j\pi}=-1$ 得到；
-        第三条因为 $W_N^2=e^{-j4\pi/N}=e^{-j2\pi/(N/2)}=W_{N/2}$。
-        最后一条让我们可以把偶数下标样本的 $W_N$ 换成 $W_{N/2}$，从而得到 $N/2$ 点 DFT。
+        以 $N=8$ 为例，$W_8^k$ 的角度为 $-2\pi k/8=-k\pi/4$，$k=0,1,\dots,8$ 时的值为：
       </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>$k$</th><th>角度 $-2\pi k/8$</th><th>$W_8^k$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>$0$</td><td>$1$</td></tr>
+            <tr><td>1</td><td>$-\pi/4$</td><td>$\frac{\sqrt2}{2}-j\frac{\sqrt2}{2}$</td></tr>
+            <tr><td>2</td><td>$-\pi/2$</td><td>$-j$</td></tr>
+            <tr><td>3</td><td>$-3\pi/4$</td><td>$-\frac{\sqrt2}{2}-j\frac{\sqrt2}{2}$</td></tr>
+            <tr><td>4</td><td>$-\pi$</td><td>$-1$</td></tr>
+            <tr><td>5</td><td>$-5\pi/4$</td><td>$-\frac{\sqrt2}{2}+j\frac{\sqrt2}{2}$</td></tr>
+            <tr><td>6</td><td>$-3\pi/2$</td><td>$j$</td></tr>
+            <tr><td>7</td><td>$-7\pi/4$</td><td>$\frac{\sqrt2}{2}+j\frac{\sqrt2}{2}$</td></tr>
+            <tr><td>8</td><td>$-2\pi$</td><td>$1$</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        本节只考虑 $N=2^m$ 的基 2 情形。记偶数项和奇数项分别为
+        最后一行 $W_8^8=W_8^0=1$ 正好说明周期性；相邻两个旋转因子的角度相差 $45^\circ$（$\pi/4$）。
+        把 $k=0,\dots,7$ 这 8 个不同的值画在单位圆上：
+      </p>
+      <figure class="fft-roots-figure" id="fft-roots-figure">
+        <canvas id="fft-roots-canvas" role="img"
+          aria-label="单位圆上的 8 次单位根：W8^0=1 在实轴正方向，W8^1=√2/2−j√2/2，W8^2=−j，W8^3=−√2/2−j√2/2，W8^4=−1，W8^5=−√2/2+j√2/2，W8^6=j，W8^7=√2/2+j√2/2；k 增大时顺时针旋转，同色两点相差 4 且互为相反数，实轴上下镜像点互为共轭"></canvas>
+        <figcaption>
+          单位圆上的 8 个点 $W_8^0,\dots,W_8^7$（$W_8^8$ 与 $W_8^0$ 重合于 $1$）：
+          同色两点相差 $4$，互为相反数，即 $W_8^{k+4}=-W_8^k$；
+          关于实轴上下对称的两点互为共轭，即 $W_8^{8-k}=\overline{W_8^k}$。
+          $k$ 增大时点沿顺时针方向移动（因为角度为 $-2\pi k/8$）。
+        </figcaption>
+      </figure>
+
+      <h3>9.2.2 偶奇拆分</h3>
+      <p>
+        下面只考虑 $N=2^m$ 的基 2 情形，利用旋转因子的性质把 $N$ 点 DFT 拆成两个 $N/2$ 点 DFT。
+        记偶数项和奇数项分别为
         $x_e[r]=x[2r]$、$x_o[r]=x[2r+1]$（$r=0,\dots,N/2-1$），
         它们的 $N/2$ 点 DFT 记为
       </p>
@@ -231,7 +293,7 @@
         对两个 $N/2$ 点 DFT 继续递归拆分，直到 2 点 DFT 为止。
       </p>
 
-      <h3>9.2.2 蝶形运算</h3>
+      <h3>9.2.3 蝶形运算</h3>
       <p>
         记 $A=E[k]$、$B=O[k]$，合并一对输出时只需先计算 $U=W_N^kB$：
       </p>
@@ -253,7 +315,7 @@
         这与直接按定义计算 $x=[0,1,2,3]$ 的 4 点 DFT 完全一致，验证了偶奇拆分与蝶形合并。
       </div>
 
-      <h3>9.2.3 位反转与原地迭代</h3>
+      <h3>9.2.4 位反转与原地迭代</h3>
       <p>
         递归实现每次都要把偶数项、奇数项复制到新数组，内存和索引开销较大。
         实际常用迭代实现：按级长 $\ell=2,4,8,\dots,N$ 自底向上合并。
@@ -318,14 +380,14 @@
           </p>
           <p>
             <strong>试一试：</strong>对比 $N=4$ 与 $N=8$ 的列数、级数与蝶形数。$N=4$ 只有 2 级，
-            可对照 9.2.2 的手算结果 $[6,-2+2j,-2,-2-2j]$；$N=8$ 有 3 级共 12 个蝶形，
+            可对照 9.2.3 的手算结果 $[6,-2+2j,-2,-2-2j]$；$N=8$ 有 3 级共 12 个蝶形，
             三级依次使用 $W_2^0=1$；$W_4^0=1$、$W_4^1=-j$；$W_8^0=1$、$W_8^1$、$W_8^2=-j$、$W_8^3$。
             观察每一级如何只把相距 $\ell/2$ 的两行配对合并，最后一级才把前、后两半联系起来。
           </p>
         </div>
       </div>
 
-      <h3>9.2.4 运算量与复杂度</h3>
+      <h3>9.2.5 运算量与复杂度</h3>
       <p>
         每一级包含 $N/2$ 个蝶形；每个蝶形需要 1 次非平凡复数乘法和 2 次复数加/减。
         共有 $\log_2 N$ 级，因此
@@ -561,10 +623,14 @@
     import { initFftComplexityDemo } from "../assets/fft-complexity-demo.js";
     import { initFftButterflyDemo } from "../assets/fft-butterfly-demo.js";
     import { initFftZeroPadDemo } from "../assets/fft-zeropad-demo.js";
+    import { initFftRootsFigure } from "../assets/fft-roots-figure.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const complexityDemo = document.getElementById("fft-complexity-demo");
     if (complexityDemo) initFftComplexityDemo(complexityDemo);
+
+    const rootsFigure = document.getElementById("fft-roots-figure");
+    if (rootsFigure) initFftRootsFigure(rootsFigure);
 
     const butterflyDemo = document.getElementById("fft-butterfly-demo");
     if (butterflyDemo) initFftButterflyDemo(butterflyDemo);
