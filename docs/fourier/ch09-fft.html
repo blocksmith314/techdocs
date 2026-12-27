@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第九章 · 快速傅里叶变换（FFT） — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从直接 DFT 的 O(N²) 代价出发，推导基 2 Cooley–Tukey FFT 的偶奇拆分与蝶形运算，介绍位反转、O(N log N) 复杂度、逆 FFT、实数 FFT 与补零对频率栅格和分辨率的影响。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch09-fft.html" class="active">第九章 快速傅里叶变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#direct">9.1 直接 DFT 的代价</a>
+      <a href="#radix2">9.2 基 2 按时间抽取 FFT</a>
+      <a href="#inverse-real">9.3 逆 FFT、实数 FFT 与补零</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第九章 · 快速傅里叶变换</span>
+      </nav>
+      <p class="eyebrow">第九章 · CHAPTER 09</p>
+      <h1>快速傅里叶变换（FFT）</h1>
+      <p class="lead">
+        第 8 章定义了 DFT，并看到 $N$ 点 DFT 的直接求和需要 $O(N^2)$ 次运算。
+        本章不改变 DFT 的定义，而是利用旋转因子的对称性把大 DFT 拆成小 DFT，
+        通过蝶形运算把计算量降到 $O(N\log N)$；随后讨论位反转、逆 FFT、实数 FFT，
+        以及补零为什么只能加密频率栅格、不能提高真正的频率分辨率。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>偶奇拆分把 $N$ 点 DFT 化成两个 $N/2$ 点 DFT；蝶形运算 $X[k]=E[k]+W_N^kO[k]$、$X[k+N/2]=E[k]-W_N^kO[k]$ 用一次复数乘法和两次加减完成合并。</li>
+          <li>基 2 FFT 共有 $\log_2 N$ 级、每级 $N/2$ 个蝶形，复数乘法约 $\frac N2\log_2 N$ 次，总复杂度 $O(N\log_2 N)$；迭代实现需要先把输入按位反转重排。</li>
+          <li>逆变换可用共轭技巧调用同一个 FFT；实序列满足 $X[N-k]=\overline{X[k]}$，可用 `rfft` 只算一半；补零只加密频率栅格，不提高由观测时长决定的频率分辨率。</li>
+        </ul>
+      </div>
+
+      <!-- ── 9.1 直接 DFT 的代价 ─────────────── -->
+      <h2 id="direct">9.1 直接 DFT 的代价</h2>
+      <h3>9.1.1 运算量从哪里来</h3>
+      <p>
+        第 8 章的 DFT 定义为
+      </p>
+      $$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},
+      \qquad k=0,1,\dots,N-1$$
+      <p>
+        引入<strong>旋转因子</strong>（twiddle factor）
+      </p>
+      $$W_N=e^{-j2\pi/N},\qquad X[k]=\sum_{n=0}^{N-1}x[n]W_N^{kn}$$
+      <p>
+        对每一个 $k$，求和包含 $N$ 次复数乘法和 $N-1$ 次复数加法；
+        共有 $N$ 个 $k$，所以直接计算大约需要 $N^2$ 次复数乘法和 $N(N-1)$ 次复数加法，
+        时间复杂度是 $O(N^2)$。这里按一般情形统计，忽略与 $1$、$-j$ 等平凡因子的乘法不影响阶。
+      </p>
+      <p>
+        当 $N$ 稍大时这个代价增长得很快：$N=65536$ 时 $N^2\approx 4.29\times 10^9$，
+        直接求和在实时系统里几乎不可接受。但 DFT 的求和式里含有大量重复结构，
+        旋转因子之间也存在对称性，这正是 FFT 可以利用的地方。
+      </p>
+
+      <h3>9.1.2 分治思路</h3>
+      <p>
+        快速傅里叶变换（Fast Fourier Transform, FFT）不是一种新的变换，
+        而是计算同一个 DFT 的快速算法。最基本的是 Cooley–Tukey 算法：
+        当 $N$ 是 2 的幂时，把 $N$ 点 DFT 递归地拆成两个 $N/2$ 点 DFT，
+        再用少量额外运算合并；递归层数为 $\log_2 N$，每层总运算量为 $O(N)$，
+        于是复杂度从 $O(N^2)$ 降到 $O(N\log_2 N)$。
+      </p>
+      <p>
+        下图先用数值感受两种计算量的差距；具体怎么拆分与合并，将在 9.2 节推导。
+      </p>
+
+      <div class="demo-card" id="fft-complexity-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 直接 DFT 与 FFT 的运算量</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini fft-complexity-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>指数 m</span>
+            <input type="range" min="3" max="16" step="1" value="10" data-ctrl="m" aria-label="指数 m，采样点数 N 等于 2 的 m 次方">
+            <output data-out="m">10</output>
+          </label>
+        </div>
+        <canvas id="fft-complexity-canvas" role="img"
+          aria-label="直接 DFT 与基 2 FFT 的复数乘法次数随指数 m 变化的曲线：横轴 N=2 的 m 次方，纵轴为对数刻度，直接 DFT 为 N 平方，基 2 FFT 约为 N/2 乘 log2 N"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line fft-direct" aria-hidden="true"></i>直接 DFT：$N^2$</span>
+          <span><i class="legend-line fft-fast" aria-hidden="true"></i>基 2 FFT：$\frac N2\log_2 N$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>点数 $N=2^m$</span><b data-stat="N">—</b></div>
+            <div><span>直接 DFT $N^2$</span><b data-stat="direct">—</b></div>
+            <div><span>FFT $\frac N2\log_2 N$</span><b data-stat="fft">—</b></div>
+            <div><span>倍数</span><b data-stat="ratio">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>横轴是指数 $m$，点数 $N=2^m$（从 8 到 65536）；
+            纵轴采用对数刻度。橙色曲线是直接 DFT 的复数乘法次数 $N^2$，
+            青色曲线是基 2 FFT 的复数乘法次数 $\frac N2\log_2 N$。
+            这里只比较非平凡复数乘法；若把加减法也算进去，两者的复杂度阶不变。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动 $m$ 从 3 到 16，观察两条曲线在纵轴上越拉越开。
+            在 $N=1024$（$m=10$）时直接计算约需 1,048,576 次乘法，FFT 只需 5,120 次，倍数约 204.8；
+            到 $N=65536$（$m=16$）时倍数达到 8192。
+            两曲线之比为
+            $$\frac{N^2}{(N/2)\log_2 N}=\frac{2N}{\log_2 N}$$
+            随 $N$ 增大而迅速增大。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 9.2 基 2 按时间抽取 FFT ─────────── -->
+      <h2 id="radix2">9.2 基 2 按时间抽取 FFT</h2>
+      <h3>9.2.1 旋转因子与偶奇拆分</h3>
+      <p>
+        旋转因子定义成 $W_N=e^{-j2\pi/N}$，$W_N^k$ 的指数按模 $N$ 理解。常用的三条性质是
+      </p>
+      $$W_N^{k+N}=W_N^k,\qquad
+      W_N^{k+N/2}=-W_N^k,\qquad
+      W_N^{2kn}=W_{N/2}^{kn}$$
+      <p>
+        第一条来自 $e^{-j2\pi}=1$；第二条由 $W_N^{N/2}=e^{-j\pi}=-1$ 得到；
+        第三条因为 $W_N^2=e^{-j4\pi/N}=e^{-j2\pi/(N/2)}=W_{N/2}$。
+        最后一条让我们可以把偶数下标样本的 $W_N$ 换成 $W_{N/2}$，从而得到 $N/2$ 点 DFT。
+      </p>
+      <p>
+        本节只考虑 $N=2^m$ 的基 2 情形。记偶数项和奇数项分别为
+        $x_e[r]=x[2r]$、$x_o[r]=x[2r+1]$（$r=0,\dots,N/2-1$），
+        它们的 $N/2$ 点 DFT 记为
+      </p>
+      $$E[k]=\sum_{r=0}^{N/2-1}x[2r]W_{N/2}^{kr},
+      \qquad
+      O[k]=\sum_{r=0}^{N/2-1}x[2r+1]W_{N/2}^{kr}$$
+      <p>把 $n$ 按奇偶拆开，$N$ 点 DFT 可以写成</p>
+      $$\begin{aligned}
+      X[k]
+      &=\sum_{r=0}^{N/2-1}x[2r]W_N^{2kr}
+      +\sum_{r=0}^{N/2-1}x[2r+1]W_N^{k(2r+1)}\\
+      &=\sum_{r=0}^{N/2-1}x[2r]W_{N/2}^{kr}
+      +W_N^k\sum_{r=0}^{N/2-1}x[2r+1]W_{N/2}^{kr}\\
+      &=E[k]+W_N^kO[k],
+      \qquad k=0,1,\dots,N-1
+      \end{aligned}$$
+      <p>
+        注意 $E[k]$、$O[k]$ 是 $N/2$ 点 DFT，关于 $k$ 以 $N/2$ 为周期：
+        $$E[k+N/2]=E[k],\qquad O[k+N/2]=O[k]$$
+        这是因为 $W_{N/2}^{(k+N/2)r}=W_{N/2}^{kr}W_{N/2}^{(N/2)r}$，
+        而 $W_{N/2}^{(N/2)r}=e^{-j2\pi r}=1$。
+      </p>
+      <p>
+        再把 $k+N/2$ 代入 DFT 定义，按 $n$ 的奇偶拆开，推导 $X[k+N/2]$ 的连等式为
+      </p>
+      $$\begin{aligned}
+      X\!\left[k+\frac N2\right]
+      &=\sum_{n=0}^{N-1}x[n]W_N^{(k+N/2)n}\\
+      &=\sum_{r=0}^{N/2-1}x[2r]W_N^{(k+N/2)2r}
+      +\sum_{r=0}^{N/2-1}x[2r+1]W_N^{(k+N/2)(2r+1)}\\
+      &=\sum_{r=0}^{N/2-1}x[2r]W_N^{2kr}\underbrace{W_N^{Nr}}_{1}
+      +W_N^k\sum_{r=0}^{N/2-1}x[2r+1]W_N^{2kr}
+      \underbrace{W_N^{(N/2)(2r+1)}}_{-1}\\
+      &=\sum_{r=0}^{N/2-1}x[2r]W_{N/2}^{kr}
+      -W_N^k\sum_{r=0}^{N/2-1}x[2r+1]W_{N/2}^{kr}\\
+      &=E[k]-W_N^kO[k]
+      \end{aligned}$$
+      <p>
+        上面的连等式用到了 $W_N^{Nr}=1$、
+        $W_N^{(N/2)(2r+1)}=(W_N^{N/2})^{2r+1}=(-1)^{2r+1}=-1$
+        以及 $W_N^{2kr}=W_{N/2}^{kr}$。
+        也可以借助周期性直接看出：
+        $X[k+N/2]=E[k]+W_N^{k+N/2}O[k]=E[k]-W_N^kO[k]$。
+      </p>
+      <p>
+        因此对 $k=0,1,\dots,N/2-1$，同一对 $E[k]$、$O[k]$ 同时给出两个输出：
+      </p>
+      $$\begin{aligned}
+      X[k]&=E[k]+W_N^kO[k]\\
+      X[k+N/2]&=E[k]-W_N^kO[k]
+      \end{aligned}$$
+      <p>
+        这两式把一个 $N$ 点 DFT 化成两个 $N/2$ 点 DFT 加上 $O(N)$ 次合并；
+        对两个 $N/2$ 点 DFT 继续递归拆分，直到 2 点 DFT 为止。
+      </p>
+
+      <h3>9.2.2 蝶形运算</h3>
+      <p>
+        记 $A=E[k]$、$B=O[k]$，合并一对输出时只需先计算 $U=W_N^kB$：
+      </p>
+      $$U=W_N^kB,\qquad
+      X[k]=A+U,\qquad
+      X[k+N/2]=A-U$$
+      <p>
+        这种“一次复数乘法、一次加法、一次减法”的结构叫作<strong>蝶形运算</strong>
+        （butterfly）。每一级由 $N/2$ 个蝶形组成，把 $N/2$ 点 DFT 的结果两两合并成 $N$ 点 DFT。
+      </p>
+      <div class="callout">
+        <strong>例（4 点 FFT）：</strong>取 $x=[0,1,2,3]$。
+        偶数项 $x_e=[0,2]$，奇数项 $x_o=[1,3]$，它们的 2 点 DFT 为
+        $$E[0]=0+2=2,\quad E[1]=0-2=-2,\qquad
+        O[0]=1+3=4,\quad O[1]=1-3=-2$$
+        又有 $W_4^0=1$、$W_4^1=e^{-j\pi/2}=-j$，于是
+        $$X[0]=E[0]+O[0]=6,\qquad X[2]=E[0]-O[0]=-2$$
+        $$X[1]=E[1]+(-j)O[1]=-2+2j,\qquad X[3]=E[1]-(-j)O[1]=-2-2j$$
+        这与直接按定义计算 $x=[0,1,2,3]$ 的 4 点 DFT 完全一致，验证了偶奇拆分与蝶形合并。
+      </div>
+
+      <h3>9.2.3 位反转与原地迭代</h3>
+      <p>
+        递归实现每次都要把偶数项、奇数项复制到新数组，内存和索引开销较大。
+        实际常用迭代实现：按级长 $\ell=2,4,8,\dots,N$ 自底向上合并。
+        由于底层先处理相邻的偶数/奇数对，输入需要先按<strong>位反转</strong>
+        （bit reversal）顺序重排。
+      </p>
+      <p>
+        设 $N=2^m$，把下标 $n$ 写成 $m$ 位二进制，再把这 $m$ 位倒过来，就得到位反转下标 $\operatorname{bitrev}(n)$。
+        例如 $N=8$ 时原始下标与位反转下标为
+      </p>
+      $$0,1,2,3,4,5,6,7
+      \;\longrightarrow\;
+      0,4,2,6,1,5,3,7$$
+      <p>
+        也就是重排后的数组依次取 $x[0],x[4],x[2],x[6],x[1],x[5],x[3],x[7]$。
+        之后的迭代过程是：
+      </p>
+      <ol>
+        <li>把输入按位反转顺序放入数组 $a$；</li>
+        <li>对级长 $\ell=2,4,\dots,N$，把数组分成若干个长度为 $\ell$ 的块；</li>
+        <li>
+          每一块内取 $k=0,\dots,\ell/2-1$，令 $i=\text{块起点}+k$、$j=i+\ell/2$，
+          计算 $B=W_\ell^k a[j]$，再用临时变量保存旧值后更新
+          $a[i]\leftarrow a[i]+B$、$a[j]\leftarrow a[i]-B$。
+        </li>
+      </ol>
+      <p>
+        经过 $\log_2 N$ 级后，数组就是按自然顺序排列的 $X[k]$；
+        整个过程只需要 $O(N)$ 额外空间（旋转因子可以边算边用），称为原地计算。
+      </p>
+
+      <div class="demo-card" id="fft-butterfly-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 基 2 FFT：完整蝶形过程</span>
+          <div class="demo-head-actions">
+            <div class="seg fft-n-toggle" role="group" aria-label="选择点数 N">
+              <button type="button" data-n="4" aria-pressed="false">N=4</button>
+              <button type="button" data-n="8" class="active" aria-pressed="true">N=8</button>
+            </div>
+            <button class="btn-mini fft-butterfly-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="fft-butterfly-canvas" role="img"
+          aria-label="基 2 FFT 完整蝶形过程：最左列是位反转后的输入，向右依次是第 1 级到第 log2 N 级输出，相邻两列之间用彩色曲线连接每个蝶形，共用一对曲线的两行配对，最右列为 DFT 结果 X[k]"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>点数 $N$</span><b data-stat="N">—</b></div>
+            <div><span>级数 $\log_2 N$</span><b data-stat="levels">—</b></div>
+            <div><span>每级蝶形数 $N/2$</span><b data-stat="perstage">—</b></div>
+            <div><span>蝶形总数 $\frac N2\log_2 N$</span><b data-stat="total">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>输入固定为 $x[n]=n$（$N=4$ 时为 $[0,1,2,3]$，$N=8$ 时为 $[0,\dots,7]$）。
+            画布一次性展示完整流程：最左列是位反转后的输入（标出每个位置来自哪个 $x[n]$），
+            向右依次是第 1 级到第 $\log_2 N$ 级输出；相邻两列之间的彩色曲线连接该级的一个蝶形，
+            同色的两个输入与两个输出属于同一个蝶形。第 $s$ 级的级长为 $\ell=2^s$，
+            使用旋转因子 $W_\ell^k$（$k=0,\dots,\ell/2-1$），按
+            $a[i]\leftarrow a[i]+W_\ell^ka[j]$、$a[j]\leftarrow a[i]-W_\ell^ka[j]$
+            更新（实际计算时用临时变量保存旧的 $a[i]$）。最右列就是 $X[k]$，画布数值四舍五入到两位小数。
+          </p>
+          <p>
+            <strong>试一试：</strong>对比 $N=4$ 与 $N=8$ 的列数、级数与蝶形数。$N=4$ 只有 2 级，
+            可对照 9.2.2 的手算结果 $[6,-2+2j,-2,-2-2j]$；$N=8$ 有 3 级共 12 个蝶形，
+            三级依次使用 $W_2^0=1$；$W_4^0=1$、$W_4^1=-j$；$W_8^0=1$、$W_8^1$、$W_8^2=-j$、$W_8^3$。
+            观察每一级如何只把相距 $\ell/2$ 的两行配对合并，最后一级才把前、后两半联系起来。
+          </p>
+        </div>
+      </div>
+
+      <h3>9.2.4 运算量与复杂度</h3>
+      <p>
+        每一级包含 $N/2$ 个蝶形；每个蝶形需要 1 次非平凡复数乘法和 2 次复数加/减。
+        共有 $\log_2 N$ 级，因此
+      </p>
+      $$\text{复数乘法}\approx \frac N2\log_2 N,
+      \qquad
+      \text{复数加减}\approx N\log_2 N$$
+      <p>
+        与直接 DFT 的 $N^2$ 次复数乘法和 $N(N-1)$ 次复数加法相比，$N$ 越大优势越明显。
+        如果记 $T(N)$ 为基 2 FFT 的运算量，合并两个 $N/2$ 点 DFT 需要 $O(N)$ 次运算，
+        所以有递推式
+      </p>
+      $$T(N)=2T(N/2)+\Theta(N)
+      \quad\Longrightarrow\quad
+      T(N)=\Theta(N\log_2 N)$$
+      <p>
+        例如 $N=1024$ 时，直接 DFT 约 $1{,}048{,}576$ 次复数乘法，FFT 约 $5{,}120$ 次，相差约 205 倍；
+        $N=65536$ 时相差 8192 倍。若 $N$ 不是 2 的幂，可以使用混合基 FFT、Bluestein 算法，
+        或补零到 2 的幂再计算（补零的影响见 9.3.3）。
+      </p>
+
+      <!-- ── 9.3 逆 FFT、实数 FFT 与补零 ─────── -->
+      <h2 id="inverse-real">9.3 逆 FFT、实数 FFT 与补零</h2>
+      <h3>9.3.1 用同一个 FFT 计算逆变换</h3>
+      <p>第 8 章的 IDFT 为</p>
+      $$x[n]=\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}$$
+      <p>
+        它与正向 DFT 只差两点：旋转因子的指数取共轭，以及最后除以 $N$。
+        因此不必另写一套算法，只需用共轭技巧复用同一个正向 FFT。
+        令 $Z[k]=\overline{X[k]}$，先对 $Z$ 做正向 FFT：
+      </p>
+      $$Y[n]=\sum_{k=0}^{N-1}\overline{X[k]}e^{-j2\pi kn/N}$$
+      <p>两边取共轭，利用 $\overline{e^{-j2\pi kn/N}}=e^{j2\pi kn/N}$，得</p>
+      $$\overline{Y[n]}=\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}=Nx[n]$$
+      <p>所以</p>
+      $$x[n]=\frac1N\overline{\operatorname{FFT}\bigl(\overline{X}\bigr)[n]}$$
+      <p>
+        也就是说：先把频谱 $X$ 逐项取共轭，调用正向 FFT，再把输出逐项取共轭并除以 $N$。
+        对一般的复数序列同样成立。
+      </p>
+
+      <h3>9.3.2 实数 FFT 与共轭对称</h3>
+      <p>
+        实际信号大多是实序列。由 8.4.2 的共轭对称性，若 $x[n]\in\mathbb R$，则
+      </p>
+      $$X[N-k]=\overline{X[k]},\qquad |X[N-k]|=|X[k]|$$
+      <p>
+        所以 $k=0,\dots,N/2$ 这 $N/2+1$ 个频点已经包含全部信息（$N$ 为偶数时），
+        负频率部分可以由共轭对称恢复。特别地，$k=0$ 与 $k=N/2$ 的 DFT 值一定是实数。
+      </p>
+      <p>
+        实数 FFT（如 numpy 的 <code>np.fft.rfft</code>）只返回这 $N/2+1$ 个频点，
+        逆变换用 <code>np.fft.irfft</code>（需要给出原始长度 $N$）。
+        由于输出和计算量都约为普通 FFT 的一半，实数 FFT 在工程中非常常用；
+        许多库还会把实序列打包成一个 $N/2$ 点复序列，再调用一次 $N/2$ 点复数 FFT 来实现。
+      </p>
+
+      <h3>9.3.3 补零、栅格密度与分辨率</h3>
+      <p>
+        设原始记录长度为 $N_0$（即真正观测到 $x[0],\dots,x[N_0-1]$，其余视为 $0$），
+        在末尾补零使总点数变成 $N=P N_0$。补零后的 $N$ 点 DFT 为
+      </p>
+      $$X_N[k]=\sum_{n=0}^{N_0-1}x[n]e^{-j2\pi kn/N}
+      =X_d\!\left(\frac{2\pi k}{N}\right)$$
+      <p>
+        它并没有引入新的信号信息，只是把原 $N_0$ 点序列的 DTFT 放在更密的栅格
+        $f_k=k f_s/N$ 上取值；频率间隔变为
+      </p>
+      $$\Delta f=\frac{f_s}{N}=\frac{f_s}{P N_0}=\frac{\Delta f_0}{P}$$
+      <p>
+        谱线密了 $P$ 倍，但 DTFT 包络本身没有改变。包络的主瓣宽度由原观测时长
+        $T_0=N_0T_s$ 决定：矩形窗的第一零点在频偏约 $\pm 1/T_0$ 处，主瓣零点间距约为 $2/T_0$，
+        通常把 $1/T_0$ 作为分辨两个频率分量的尺度。补零不能把这个宽度变窄，
+        也不能减少截断造成的频谱泄漏。
+      </p>
+      <div class="callout">
+        <strong>补零的两个用途：</strong>一是把 FFT 长度凑成 2 的幂以便使用基 2 FFT；
+        二是对已有 DTFT 做更密的频率插值，便于观察谱峰位置。
+        真正要提高频率分辨率，必须增加有效观测时长 $T_0$（采集更长的数据），或配合窗函数等方法。
+      </div>
+
+      <div class="demo-card" id="fft-zeropad-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 补零只加密频率栅格</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini fft-zeropad-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>补零倍数 P</span>
+            <input type="range" min="1" max="8" step="1" value="4" data-ctrl="P" aria-label="补零倍数 P，FFT 点数 N 等于 P 乘 16">
+            <output data-out="P">4×</output>
+          </label>
+        </div>
+        <canvas id="fft-zeropad-canvas" role="img"
+          aria-label="补零演示：固定原记录长度 16、采样率 16 赫兹，信号为 2 赫兹余弦；青色曲线是原 16 点序列的 DTFT 包络，橙色谱线是补零后更高点数 DFT 在更密频率栅格上的取样，正频率范围 0 到 8 赫兹"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line zp-envelope" aria-hidden="true"></i>原序列 DTFT 包络 $|X_d(\Omega)|/(N_0/2)$</span>
+          <span><i class="legend-line zp-stem" aria-hidden="true"></i>补零后的 DFT 谱线</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>原记录长度 $N_0$</span><b data-stat="N0">—</b></div>
+            <div><span>补零后点数 $N$</span><b data-stat="N">—</b></div>
+            <div><span>频率间隔 $\Delta f$</span><b data-stat="deltaf">—</b></div>
+            <div><span>主瓣宽度（不变）</span><b data-stat="lobe">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>固定原记录长度 $N_0=16$、采样率 $f_s=16$ Hz，
+            信号为 $x[n]=\cos(2\pi\cdot2n/16)$（$n=0,\dots,15$）。
+            补零到 $N=P N_0$ 后做 $N$ 点 DFT；青色曲线是原 16 点序列的连续 DTFT 幅度包络
+            （按 $N_0/2$ 归一化，峰值约为 1），不随 $P$ 改变；
+            橙色谱线是补零后 DFT 在 $f_k=k f_s/N$ 处的取值。
+            图中只画正频率部分，实序列的负频率部分与之共轭对称。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动 $P$ 从 1 到 8，观察谱线越来越密并贴合同一条包络：
+            $\Delta f$ 从 1 Hz 降到 0.125 Hz，但主瓣宽度始终约为 2 Hz
+            （由原记录时长 $T_0=N_0/f_s=1$ s 决定）。
+            $P=1$ 时 2 Hz 恰好落在栅格上，谱线只在主峰处明显；
+            增大 $P$ 后，包络的旁瓣被更多栅格点采到。
+            想一想：补零能否让两个相隔 0.5 Hz 的频率变得可分？
+          </p>
+        </div>
+      </div>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        下面用 numpy 实现一个迭代基 2 FFT，并验证它与直接 DFT、<code>np.fft.fft</code> 的一致性，
+        用共轭技巧做逆变换，最后对比 <code>rfft</code> 与补零前后的频率间隔。
+        修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在蝶形演示里逐步观察，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · 手算 4 点 FFT：$x=[0,1,2,3]$，用偶奇拆分与蝶形运算求 $X[0],X[1],X[2],X[3]$</summary>
+        <div class="answer">
+          偶数项 $x_e=[0,2]$，奇数项 $x_o=[1,3]$，它们的 2 点 DFT 为
+          $$E[0]=0+2=2,\quad E[1]=0-2=-2,\qquad
+          O[0]=1+3=4,\quad O[1]=1-3=-2$$
+          旋转因子 $W_4^0=1$、$W_4^1=e^{-j\pi/2}=-j$。按蝶形配对：
+          $$X[0]=E[0]+W_4^0O[0]=2+4=6,\qquad
+          X[2]=E[0]-W_4^0O[0]=2-4=-2$$
+          $$X[1]=E[1]+W_4^1O[1]=-2+(-j)(-2)=-2+2j$$
+          $$X[3]=E[1]-W_4^1O[1]=-2-(-j)(-2)=-2-2j$$
+          因此 $X=[6,-2+2j,-2,-2-2j]$，与直接 DFT 结果一致。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 位反转与运算量：写出 $N=8$ 的位反转输入顺序，并估算 $N=1024$ 时基 2 FFT 相对直接 DFT 的提速倍数</summary>
+        <div class="answer">
+          $N=8$ 时下标用 3 位二进制表示，反转后得到顺序
+          $$0,4,2,6,1,5,3,7$$
+          即重排后的输入数组为
+          $$[x[0],x[4],x[2],x[6],x[1],x[5],x[3],x[7]]$$
+          $N=1024=2^{10}$ 时：
+          - 直接 DFT 复数乘法约 $N^2=1{,}048{,}576$ 次；
+          - 基 2 FFT 每级 $N/2=512$ 个蝶形、共 10 级，复数乘法约
+            $$\frac N2\log_2 N=512\times10=5{,}120$$
+          两者之比为 $1{,}048{,}576/5{,}120=204.8$，约提速 205 倍。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 补零与分辨率：$N_0=32$、$f_s=800$ Hz 的记录补零到 $N=128$ 后做 FFT，求 $\Delta f$；原记录能分辨相隔 12.5 Hz 的两个等幅频率吗？</summary>
+        <div class="answer">
+          补零后的频率间隔为
+          $$\Delta f=\frac{f_s}{N}=\frac{800}{128}=6.25\text{ Hz}$$
+          原记录的频率间隔与观测时长为
+          $$\Delta f_0=\frac{800}{32}=25\text{ Hz},\qquad
+          T_0=\frac{N_0}{f_s}=\frac{32}{800}=0.04\text{ s}$$
+          补零只把 $\Delta f$ 从 25 Hz 加密到 6.25 Hz，并没有增加有效观测时长；
+          按 $1/T_0=25$ Hz 的分辨率尺度，相隔 12.5 Hz 的两个分量落在同一主瓣内，仍无法可靠分辨。
+          要分辨它们，需要采集更长时间的数据（增大 $T_0$）。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>短时傅里叶变换（STFT）</b>
+        <p>用滑动窗口把信号切成短段，逐段做 FFT，得到随时间变化的频谱，并讨论窗口长度与时频分辨率的权衡。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第九章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initFftComplexityDemo } from "../assets/fft-complexity-demo.js";
+    import { initFftButterflyDemo } from "../assets/fft-butterfly-demo.js";
+    import { initFftZeroPadDemo } from "../assets/fft-zeropad-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const complexityDemo = document.getElementById("fft-complexity-demo");
+    if (complexityDemo) initFftComplexityDemo(complexityDemo);
+
+    const butterflyDemo = document.getElementById("fft-butterfly-demo");
+    if (butterflyDemo) initFftButterflyDemo(butterflyDemo);
+
+    const zeroPadDemo = document.getElementById("fft-zeropad-demo");
+    if (zeroPadDemo) initFftZeroPadDemo(zeroPadDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+def fft_radix2(x):
+    N = len(x); a = np.asarray(x, dtype=complex)
+    bits = N.bit_length() - 1
+    a = a[[int(format(i, f"0{bits}b")[::-1], 2) for i in range(N)]]
+    length = 2
+    while length <= N:
+        half = length // 2
+        w = np.exp(-2j * np.pi * np.arange(half) / length)
+        for start in range(0, N, length):
+            i = np.arange(start, start + half); t = w * a[i + half]
+            a[i + half], a[i] = a[i] - t, a[i] + t
+        length *= 2
+    return a
+
+# 1) 与直接 DFT、np.fft.fft 对比
+x = np.array([1+1j, 2-1j, 3, 4+2j, 5-1j, 6, 7+1j, 8]); N = len(x)
+k = np.arange(N); W = np.exp(-2j * np.pi * np.outer(k, k) / N)
+X = fft_radix2(x)
+print("DFT / np.fft 误差:", np.max(np.abs(X - W @ x)), np.max(np.abs(X - np.fft.fft(x))))
+
+# 2) 共轭技巧做逆变换
+x_back = np.conj(fft_radix2(np.conj(X))) / N
+print("逆变换误差:", np.max(np.abs(x_back - x)))
+
+# 3) 实序列 rfft 与补零后的频率间隔
+sig = np.cos(2 * np.pi * 2 * np.arange(16) / 16)
+print("rfft 误差:", np.max(np.abs(np.fft.rfft(sig) - np.fft.fft(sig)[:9])))
+for P in (1, 4): print(f"补零 P={P}: N_fft={16*P}, Δf={16/(16*P):.3f} Hz")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((link) => ({ link, el: document.querySelector(link.getAttribute("href")) }))
+      .filter((t) => t.el);
+    if (targets.length) {
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 120;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= offset) current = t;
+          else break;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom) current = targets[targets.length - 1];
+        for (const t of targets) {
+          t.link.classList.toggle("active", t === current);
+        }
+      };
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      updateActive();
+    }
+  </script>
+
+</body>
+</html>
