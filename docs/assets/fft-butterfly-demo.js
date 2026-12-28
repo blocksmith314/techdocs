@@ -44,6 +44,15 @@ function bitReverse(i, bits) {
   return r;
 }
 
+// 旋转因子 W_len^k 的值，显示在方块中 W 的右侧
+function twiddleValueSpec(len, k) {
+  if (k === 0) return { kind: "text", text: "(1)" };
+  if (4 * k === len) return { kind: "text", text: "(−j)" };
+  if (len === 8 && k === 1) return { kind: "frac", num: "1−j", den: "√2" };
+  if (len === 8 && k === 3) return { kind: "frac", num: "−1−j", den: "√2" };
+  return { kind: "text", text: "(1)" };
+}
+
 // 计算位反转后以及每一级蝶形后的数组快照；复数用 [re, im] 表示。
 function computeModel(N) {
   const bits = Math.log2(N);
@@ -107,6 +116,8 @@ export function initFftButterflyDemo(root) {
   let geom = null;
   let currentN = DEFAULT_N;
   let model = computeModel(DEFAULT_N);
+  let segments = [];
+  let selectedKey = null;
 
   function palette() {
     return PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
@@ -177,10 +188,11 @@ export function initFftButterflyDemo(root) {
     ctx.restore();
   }
 
-  // 旋转因子方块：在方块内部紧凑地绘制 W 与下标、上标
-  function drawTwiddleBox(cx, cy, len, k, p, boxW, boxH, size) {
+  // 旋转因子方块：左侧为 W 与下标、上标，右侧括号内为旋转因子的值
+  function drawTwiddleBox(cx, cy, len, k, p, boxW, boxH, size, valSize) {
     const x = cx - boxW / 2;
     const y = cy - boxH / 2;
+    const spec = twiddleValueSpec(len, k);
     ctx.save();
     ctx.fillStyle = p.boxFill;
     ctx.fillRect(x, y, boxW, boxH);
@@ -190,8 +202,12 @@ export function initFftButterflyDemo(root) {
     ctx.restore();
 
     const mainFont = `600 ${size}px ui-monospace, Menlo, monospace`;
-    const smallSize = Math.max(6.5, size * 0.72);
+    const smallSize = Math.max(6, size * 0.7);
     const smallFont = `600 ${smallSize}px ui-monospace, Menlo, monospace`;
+    const valFont = `600 ${valSize}px ui-monospace, Menlo, monospace`;
+    const gap = size * 0.06;
+    const gapValue = valSize * 0.5;
+
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.font = mainFont;
@@ -201,8 +217,23 @@ export function initFftButterflyDemo(root) {
       ctx.measureText(String(len)).width,
       ctx.measureText(String(k)).width
     );
-    const gap = size * 0.06;
-    const start = cx - (wW + gap + stackW) / 2;
+    const labelW = wW + gap + stackW;
+
+    ctx.font = valFont;
+    let valW;
+    let parenW = 0;
+    let fracW = 0;
+    const gapP = valSize * 0.22;
+    if (spec.kind === "frac") {
+      parenW = ctx.measureText("(").width;
+      fracW = Math.max(ctx.measureText(spec.num).width, ctx.measureText(spec.den).width);
+      valW = 2 * parenW + fracW + 2 * gapP;
+    } else {
+      valW = ctx.measureText(spec.text).width;
+    }
+
+    const total = labelW + gapValue + valW;
+    const start = cx - total / 2;
 
     ctx.fillStyle = p.boxText;
     ctx.font = mainFont;
@@ -210,6 +241,29 @@ export function initFftButterflyDemo(root) {
     ctx.font = smallFont;
     ctx.fillText(String(len), start + wW + gap, cy + size * 0.3);
     ctx.fillText(String(k), start + wW + gap, cy - size * 0.34);
+
+    const valStart = start + labelW + gapValue;
+    ctx.font = valFont;
+    if (spec.kind === "frac") {
+      const fracLeft = valStart + parenW + gapP;
+      const fracCenter = fracLeft + fracW / 2;
+      ctx.textAlign = "left";
+      ctx.fillText("(", valStart, cy);
+      ctx.textAlign = "center";
+      ctx.fillText(spec.num, fracCenter, cy - valSize * 0.56);
+      ctx.fillText(spec.den, fracCenter, cy + valSize * 0.56);
+      ctx.strokeStyle = p.boxText;
+      ctx.lineWidth = Math.max(0.9, valSize * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(fracLeft - 0.5, cy);
+      ctx.lineTo(fracLeft + fracW + 0.5, cy);
+      ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillText(")", fracLeft + fracW + gapP, cy);
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillText(spec.text, valStart, cy);
+    }
   }
 
   function draw() {
@@ -306,14 +360,50 @@ export function initFftButterflyDemo(root) {
 
     const lineWidth = mobile ? 1.05 : 1.25;
     const nodeR = mobile ? 3 : 3.4;
-    const boxW = mobile ? 29 : 37;
-    const boxH = mobile ? 18 : 21;
+    const boxH = mobile ? 22 : 24;
     const twiddleSize = mobile ? 9.5 : 11;
+    const valSize = mobile ? 6.5 : 7.8;
+    const boxPadX = mobile ? 2.5 : 4;
     const labelFont = mobile ? 8 : 9.5;
     const valueFont = mobile ? 9.2 : 11.5;
     const gapNode = mobile ? 5 : 6;
-    const boxCenterOffset = nodeR + gapNode + boxW / 2;
     const splitGap = mobile ? 4 : 6;
+
+    const twMainFont = `600 ${twiddleSize}px ui-monospace, Menlo, monospace`;
+    const twSmallSize = Math.max(6, twiddleSize * 0.7);
+    const twSmallFont = `600 ${twSmallSize}px ui-monospace, Menlo, monospace`;
+    const twValFont = `600 ${valSize}px ui-monospace, Menlo, monospace`;
+    const twiddleBoxWidth = (len, k) => {
+      const spec = twiddleValueSpec(len, k);
+      ctx.font = twMainFont;
+      const wW = ctx.measureText("W").width;
+      ctx.font = twSmallFont;
+      const stackW = Math.max(
+        ctx.measureText(String(len)).width,
+        ctx.measureText(String(k)).width
+      );
+      const labelW = wW + twiddleSize * 0.06 + stackW;
+      const gapValue = valSize * 0.5;
+      const gapP = valSize * 0.22;
+      ctx.font = twValFont;
+      let valW;
+      if (spec.kind === "frac") {
+        const parenW = ctx.measureText("(").width;
+        const fracW = Math.max(ctx.measureText(spec.num).width, ctx.measureText(spec.den).width);
+        valW = 2 * parenW + fracW + 2 * gapP;
+      } else {
+        valW = ctx.measureText(spec.text).width;
+      }
+      return Math.ceil(labelW + gapValue + valW + 2 * boxPadX);
+    };
+    const stageBoxW = [0];
+    for (let c = 1; c < cols; c++) {
+      let maxW = mobile ? 30 : 34;
+      for (const bt of stageInfo[c].list) {
+        maxW = Math.max(maxW, twiddleBoxWidth(bt.len, bt.k));
+      }
+      stageBoxW[c] = maxW;
+    }
 
     // 最左侧：原序列标签 → 位反转方块 → 位反转输入列
     const blockTop = rowY(0) - rowH * 0.34;
@@ -353,32 +443,62 @@ export function initFftButterflyDemo(root) {
     for (let c = 1; c < cols; c++) {
       const xL = colX(c - 1);
       const xR = colX(c);
-      const bx = xL + boxCenterOffset;
+      const boxW = stageBoxW[c];
+      const bx = xL + nodeR + gapNode + boxW / 2;
       const boxLeft = bx - boxW / 2;
       const boxRight = bx + boxW / 2;
       const xS = boxRight + splitGap;
-      stageGeom.push({ xL, xR, bx, boxLeft, boxRight, xS });
+      stageGeom.push({ xL, xR, bx, boxLeft, boxRight, xS, boxW });
     }
 
     // 绘制蝶形连线：左半区先进入 W 方块/分叉点，右半区从分叉点分成两路
     const trimAtNode = nodeR + 2.8;
     const trimAtSplit = nodeR + 2.8;
+    segments = [];
     for (let c = 1; c < cols; c++) {
       const info = stageInfo[c];
       const { xL, xR, boxLeft, boxRight, xS } = stageGeom[c];
-      for (const bt of info.list) {
+      info.list.forEach((bt, btIndex) => {
         const y0 = rowY(bt.i);
         const y1 = rowY(bt.j);
         const color = p.pairs[bt.colorIndex];
+        const keyBase = `${c}|${btIndex}`;
+        const addArrow = (x0, y0s, x1, y1s, idx, trim, alpha) => {
+          drawArrowSegment(x0, y0s, x1, y1s, color, alpha, lineWidth, trim, mobile);
+          segments.push({
+            key: `${keyBase}|${idx}`,
+            x0, y0: y0s, x1, y1: y1s,
+            color, alpha, width: lineWidth, trim, arrow: true,
+          });
+        };
+        const addLine = (x0, y0s, x1, y1s, idx, alpha) => {
+          drawSegment(x0, y0s, x1, y1s, color, alpha, lineWidth);
+          segments.push({
+            key: `${keyBase}|${idx}`,
+            x0, y0: y0s, x1, y1: y1s,
+            color, alpha, width: lineWidth, trim: null, arrow: false,
+          });
+        };
         // 左半区：上路输入到分叉点；下路输入经一条线进入 W 方块再到分叉点
-        drawArrowSegment(xL, y0, xS, y0, color, 0.6, lineWidth, trimAtSplit, mobile);
-        drawSegment(xL, y1, boxLeft, y1, color, 0.68, lineWidth);
-        drawArrowSegment(boxRight, y1, xS, y1, color, 0.68, lineWidth, trimAtSplit, mobile);
+        addArrow(xL, y0, xS, y0, 0, trimAtSplit, 0.6);
+        addLine(xL, y1, boxLeft, y1, 1, 0.68);
+        addArrow(boxRight, y1, xS, y1, 2, trimAtSplit, 0.68);
         // 右半区：从分叉点分两路到上下输出
-        drawArrowSegment(xS, y0, xR, y0, color, 0.6, lineWidth, trimAtNode, mobile);
-        drawArrowSegment(xS, y0, xR, y1, color, 0.68, lineWidth, trimAtNode, mobile);
-        drawArrowSegment(xS, y1, xR, y0, color, 0.68, lineWidth, trimAtNode, mobile);
-        drawArrowSegment(xS, y1, xR, y1, color, 0.68, lineWidth, trimAtNode, mobile);
+        addArrow(xS, y0, xR, y0, 3, trimAtNode, 0.6);
+        addArrow(xS, y0, xR, y1, 4, trimAtNode, 0.68);
+        addArrow(xS, y1, xR, y0, 5, trimAtNode, 0.68);
+        addArrow(xS, y1, xR, y1, 6, trimAtNode, 0.68);
+      });
+    }
+
+    // 高亮被点击的线段
+    const sel = selectedKey ? segments.find((s) => s.key === selectedKey) : null;
+    if (sel) {
+      drawSegment(sel.x0, sel.y0, sel.x1, sel.y1, sel.color, 0.28, sel.width + 5.5);
+      if (sel.arrow) {
+        drawArrowSegment(sel.x0, sel.y0, sel.x1, sel.y1, sel.color, 1, sel.width + 1.6, sel.trim, mobile);
+      } else {
+        drawSegment(sel.x0, sel.y0, sel.x1, sel.y1, sel.color, 1, sel.width + 1.6);
       }
     }
 
@@ -386,10 +506,10 @@ export function initFftButterflyDemo(root) {
     const minusFont = mobile ? 7.5 : 9;
     for (let c = 1; c < cols; c++) {
       const info = stageInfo[c];
-      const { bx, xR } = stageGeom[c];
+      const { bx, xR, boxW } = stageGeom[c];
       for (const bt of info.list) {
         const y1 = rowY(bt.j);
-        drawTwiddleBox(bx, y1, bt.len, bt.k, p, boxW, boxH, twiddleSize);
+        drawTwiddleBox(bx, y1, bt.len, bt.k, p, boxW, boxH, twiddleSize, valSize);
 
         // −1 标在下路输出节点的左下方，表明该输出支路取相减
         ctx.font = `600 ${minusFont}px ui-monospace, Menlo, monospace`;
@@ -457,9 +577,43 @@ export function initFftButterflyDemo(root) {
     }
   }
 
+  function distToSegment(px, py, x0, y0, x1, y1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 > 0 ? ((px - x0) * dx + (py - y0) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x0 + t * dx), py - (y0 + t * dy));
+  }
+
+  canvas.addEventListener("click", (ev) => {
+    if (!geom || !segments.length) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const mx = ((ev.clientX - rect.left) * geom.w) / rect.width;
+    const my = ((ev.clientY - rect.top) * geom.h) / rect.height;
+    let best = null;
+    let bestDist = Infinity;
+    for (const seg of segments) {
+      const d = distToSegment(mx, my, seg.x0, seg.y0, seg.x1, seg.y1);
+      if (d < bestDist) {
+        bestDist = d;
+        best = seg;
+      }
+    }
+    const threshold = geom.w < 520 ? 9 : 6;
+    if (best && bestDist <= threshold) {
+      selectedKey = selectedKey === best.key ? null : best.key;
+    } else {
+      selectedKey = null;
+    }
+    draw();
+  });
+
   function setN(N) {
     currentN = Number(N) === 4 ? 4 : 8;
     model = computeModel(currentN);
+    selectedKey = null;
     updateToggle();
     updateStats();
     draw();
@@ -482,6 +636,10 @@ export function initFftButterflyDemo(root) {
     maxStage: () => model.bits,
     finalValues: () => model.levels[model.bits].map((z) => [z[0], z[1]]),
     bitrevOrder: () => model.bitrevOrder.slice(),
+    selected: () => selectedKey,
+    lines: () => segments.map((s) => ({
+      key: s.key, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1,
+    })),
     setN: (N) => setN(N),
     set: (N) => setN(N),
   };
