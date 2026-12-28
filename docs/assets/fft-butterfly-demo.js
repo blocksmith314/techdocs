@@ -12,6 +12,9 @@ const PALETTES = {
     boxFill: "#123245",
     boxStroke: "#4cc9f0",
     boxText: "#bfefff",
+    scrambleFill: "#e6b422",
+    scrambleStroke: "#ffe08a",
+    scrambleText: "#231a00",
     pairs: ["#4cc9f0", "#ffb703", "#35d07f", "#c084fc"],
   },
   light: {
@@ -24,6 +27,9 @@ const PALETTES = {
     boxFill: "#e6f2f5",
     boxStroke: "#0e7490",
     boxText: "#0e7490",
+    scrambleFill: "#f4c542",
+    scrambleStroke: "#b45309",
+    scrambleText: "#3b2a00",
     pairs: ["#0e7490", "#b45309", "#15803d", "#7c3aed"],
   },
 };
@@ -141,6 +147,36 @@ export function initFftButterflyDemo(root) {
     ctx.restore();
   }
 
+  // 带箭头的有向线段；箭头终点距离 (x1, y1) 为 trim 像素，避免盖住节点
+  function drawArrowSegment(x0, y0, x1, y1, color, alpha, width, trim, mobile) {
+    drawSegment(x0, y0, x1, y1, color, alpha, width);
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    const usable = len - trim;
+    if (usable < 3) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const tipX = x1 - ux * trim;
+    const tipY = y1 - uy * trim;
+    const headLen = Math.min(mobile ? 4.4 : 5.2, usable * 0.55);
+    const headW = headLen * 0.52;
+    const baseX = tipX - ux * headLen;
+    const baseY = tipY - uy * headLen;
+    const px = -uy;
+    const py = ux;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = Math.min(1, alpha + 0.2);
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(baseX + px * headW, baseY + py * headW);
+    ctx.lineTo(baseX - px * headW, baseY - py * headW);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   // 旋转因子方块：在方块内部紧凑地绘制 W 与下标、上标
   function drawTwiddleBox(cx, cy, len, k, p, boxW, boxH, size) {
     const x = cx - boxW / 2;
@@ -187,9 +223,14 @@ export function initFftButterflyDemo(root) {
 
     ctx.clearRect(0, 0, w, h);
 
-    const leftPad = mobile ? 34 : 44;
-    const span = Math.min(w - 2 * leftPad, 660);
-    const xStart = (w - span) / 2;
+    const origX = mobile ? 13 : 28;
+    const scrambleLeft = mobile ? 30 : 52;
+    const scrambleW = mobile ? 24 : 36;
+    const scrambleRight = scrambleLeft + scrambleW;
+    const leftPad = scrambleRight + (mobile ? 12 : 16);
+    const rightPad = mobile ? 34 : 44;
+    const span = Math.min(w - leftPad - rightPad, 660);
+    const xStart = leftPad;
     const colX = (c) => (cols <= 1 ? w / 2 : xStart + (c / (cols - 1)) * span);
     const rowsTop = 74;
     const bottom = h - 24;
@@ -206,6 +247,14 @@ export function initFftButterflyDemo(root) {
     // 列标题
     const headFont = mobile ? 8.5 : 10.5;
     const subFont = mobile ? 8 : 9.5;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.font = `600 ${headFont}px ui-monospace, Menlo, monospace`;
+    ctx.fillStyle = p.muted;
+    ctx.fillText("原序列", origX, 36);
+    ctx.font = `600 ${subFont}px ui-monospace, Menlo, monospace`;
+    ctx.fillStyle = p.tick;
+    ctx.fillText("x[n]", origX, 51);
     for (let c = 0; c < cols; c++) {
       const cx = colX(c);
       let head;
@@ -260,9 +309,44 @@ export function initFftButterflyDemo(root) {
     const boxW = mobile ? 29 : 37;
     const boxH = mobile ? 18 : 21;
     const twiddleSize = mobile ? 9.5 : 11;
+    const labelFont = mobile ? 8 : 9.5;
+    const valueFont = mobile ? 9.2 : 11.5;
     const gapNode = mobile ? 5 : 6;
     const boxCenterOffset = nodeR + gapNode + boxW / 2;
     const splitGap = mobile ? 4 : 6;
+
+    // 最左侧：原序列标签 → 位反转方块 → 位反转输入列
+    const blockTop = rowY(0) - rowH * 0.34;
+    const blockBottom = rowY(N - 1) + rowH * 0.34;
+    for (let r = 0; r < N; r++) {
+      const y = rowY(r);
+      const label = `x[${r}]`;
+      ctx.font = `600 ${labelFont}px ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = p.text;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, origX, y);
+      const labelRight = origX + ctx.measureText(label).width / 2 + 2;
+      drawArrowSegment(labelRight, y, scrambleLeft, y, p.muted, 0.65, lineWidth, 0.8, mobile);
+      drawArrowSegment(scrambleRight, y, colX(0), y, p.muted, 0.65, lineWidth, nodeR + 1.5, mobile);
+    }
+    ctx.save();
+    ctx.fillStyle = p.scrambleFill;
+    ctx.fillRect(scrambleLeft, blockTop, scrambleW, blockBottom - blockTop);
+    ctx.strokeStyle = p.scrambleStroke;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(scrambleLeft + 0.5, blockTop + 0.5, scrambleW - 1, blockBottom - blockTop - 1);
+    ctx.fillStyle = p.scrambleText;
+    ctx.font = `600 ${mobile ? 10 : 12}px ui-monospace, Menlo, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const blockMidY = (blockTop + blockBottom) / 2;
+    const charStep = mobile ? 12 : 14;
+    const chars = ["位", "反", "转"];
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], scrambleLeft + scrambleW / 2, blockMidY + (i - 1) * charStep);
+    }
+    ctx.restore();
 
     // 每一级的几何位置：W 方块靠近左侧输入，方块右侧设分叉点 xS
     const stageGeom = [null];
@@ -277,6 +361,8 @@ export function initFftButterflyDemo(root) {
     }
 
     // 绘制蝶形连线：左半区先进入 W 方块/分叉点，右半区从分叉点分成两路
+    const trimAtNode = nodeR + 2.8;
+    const trimAtSplit = nodeR + 2.8;
     for (let c = 1; c < cols; c++) {
       const info = stageInfo[c];
       const { xL, xR, boxLeft, boxRight, xS } = stageGeom[c];
@@ -285,14 +371,14 @@ export function initFftButterflyDemo(root) {
         const y1 = rowY(bt.j);
         const color = p.pairs[bt.colorIndex];
         // 左半区：上路输入到分叉点；下路输入经一条线进入 W 方块再到分叉点
-        drawSegment(xL, y0, xS, y0, color, 0.6, lineWidth);
+        drawArrowSegment(xL, y0, xS, y0, color, 0.6, lineWidth, trimAtSplit, mobile);
         drawSegment(xL, y1, boxLeft, y1, color, 0.68, lineWidth);
-        drawSegment(boxRight, y1, xS, y1, color, 0.68, lineWidth);
+        drawArrowSegment(boxRight, y1, xS, y1, color, 0.68, lineWidth, trimAtSplit, mobile);
         // 右半区：从分叉点分两路到上下输出
-        drawSegment(xS, y0, xR, y0, color, 0.6, lineWidth);
-        drawSegment(xS, y0, xR, y1, color, 0.68, lineWidth);
-        drawSegment(xS, y1, xR, y0, color, 0.68, lineWidth);
-        drawSegment(xS, y1, xR, y1, color, 0.68, lineWidth);
+        drawArrowSegment(xS, y0, xR, y0, color, 0.6, lineWidth, trimAtNode, mobile);
+        drawArrowSegment(xS, y0, xR, y1, color, 0.68, lineWidth, trimAtNode, mobile);
+        drawArrowSegment(xS, y1, xR, y0, color, 0.68, lineWidth, trimAtNode, mobile);
+        drawArrowSegment(xS, y1, xR, y1, color, 0.68, lineWidth, trimAtNode, mobile);
       }
     }
 
@@ -304,42 +390,38 @@ export function initFftButterflyDemo(root) {
       for (const bt of info.list) {
         const y1 = rowY(bt.j);
         drawTwiddleBox(bx, y1, bt.len, bt.k, p, boxW, boxH, twiddleSize);
+
+        // −1 标在下路输出节点的左下方，表明该输出支路取相减
         ctx.font = `600 ${minusFont}px ui-monospace, Menlo, monospace`;
         ctx.fillStyle = p.pairs[bt.colorIndex];
         ctx.textAlign = "right";
-        ctx.textBaseline = "bottom";
-        ctx.fillText("−1", xR - (mobile ? 30 : 36), y1 - 5);
+        ctx.textBaseline = "middle";
+        ctx.fillText("−1", xR - (mobile ? 5 : 6), y1 + 6);
       }
     }
 
-    // 节点：各级分叉点与各列节点
+    // 节点：各级分叉点与各列节点，统一大小
+    ctx.save();
+    ctx.fillStyle = p.node;
     for (let c = 1; c < cols; c++) {
       const xS = stageGeom[c].xS;
-      ctx.save();
-      ctx.globalAlpha = 0.75;
-      ctx.fillStyle = p.node;
       for (let r = 0; r < N; r++) {
         ctx.beginPath();
-        ctx.arc(xS, rowY(r), nodeR * 0.68, 0, Math.PI * 2);
+        ctx.arc(xS, rowY(r), nodeR, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
     }
     for (let c = 0; c < cols; c++) {
       const x = colX(c);
       for (let r = 0; r < N; r++) {
-        ctx.save();
-        ctx.fillStyle = p.node;
         ctx.beginPath();
         ctx.arc(x, rowY(r), nodeR, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
     }
+    ctx.restore();
 
     // 节点数值与首尾下标
-    const labelFont = mobile ? 8 : 9.5;
-    const valueFont = mobile ? 9.2 : 11.5;
     for (let c = 0; c < cols; c++) {
       const x = colX(c);
       const arr = model.levels[c];
@@ -354,15 +436,15 @@ export function initFftButterflyDemo(root) {
         } else if (c === bits) {
           ctx.font = `600 ${labelFont}px ui-monospace, Menlo, monospace`;
           ctx.fillStyle = p.muted;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          ctx.fillText(`k=${r}`, x, y - 8);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`k=${r}`, x + nodeR + 4, y);
         }
         ctx.font = `600 ${valueFont}px ui-monospace, Menlo, monospace`;
         ctx.fillStyle = p.text;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.fillText(fmtComplex(arr[r]), x, y + 9);
+        ctx.fillText(fmtComplex(arr[r]), x, y + 12);
       }
     }
   }
