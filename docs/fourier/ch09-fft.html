@@ -193,8 +193,35 @@
           <strong>共轭对称</strong>：$\overline{W_N^k}=e^{j2\pi k/N}=W_N^{-k}=W_N^{N-k}$。
         </li>
         <li>
-          <strong>降阶关系</strong>：$W_N^2=e^{-j4\pi/N}=e^{-j2\pi/(N/2)}=W_{N/2}$，
+          <strong>可约性（降阶关系）</strong>：若正整数 $d$ 同时整除 $N$ 和 $k$，则
+          $$W_N^k=W_{N/d}^{k/d}$$
+          更一般地，对正整数 $m$ 与整数 $n$ 有 $W_{mN}^{mn}=W_N^n$。特别地，取 $d=2$ 得
+          $W_N^2=e^{-j4\pi/N}=e^{-j2\pi/(N/2)}=W_{N/2}$，
           因此 $W_N^{2kr}=W_{N/2}^{kr}$。
+        </li>
+        <li>
+          <strong>正交性</strong>：对 $0\le k,l\le N-1$，
+          $$\frac1N\sum_{n=0}^{N-1}W_N^{n(k-l)}
+          =\begin{cases}
+          1,& k=l\\
+          0,& k\ne l
+          \end{cases}$$
+          当 $k=l$ 时求和为 $N$（除以 $N$ 后为 $1$）；当 $k\ne l$ 时，
+          求和为公比 $W_N^{k-l}\ne1$ 的等比数列，分子 $1-W_N^{N(k-l)}=0$，故总和为零。
+        </li>
+        <li>
+          <strong>求和性质</strong>：对整数 $k$，
+          $$\sum_{n=0}^{N-1}W_N^{kn}
+          =\begin{cases}
+          N,&N\mid k\\
+          0,&N\nmid k
+          \end{cases}$$
+          其中 $N\mid k$ 表示 $N$ 整除 $k$（即 $k$ 是 $N$ 的整数倍），
+          $N\nmid k$ 表示 $N$ 不能整除 $k$。
+          当 $N\mid k$ 时每一项都是 $1$；否则 $W_N^k\ne1$，由等比数列求和公式
+          $$\sum_{n=0}^{N-1}W_N^{kn}=\frac{1-W_N^{kN}}{1-W_N^k}
+          =\frac{1-1}{1-W_N^k}=0$$
+          把 $k$ 换成 $k-l$ 就得到上面的正交性。
         </li>
       </ul>
       <p>
