@@ -587,29 +587,108 @@
       </p>
       $$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},
       \qquad k=0,1,\dots,N-1$$
-      <p>逆离散傅里叶变换（IDFT）为</p>
+      <p>
+        为了把求和写成紧凑的矩阵乘积形式，把 $x[n]$、$X[k]$ 分别排成 $N\times1$ 的列矩阵（列向量）：
+      </p>
+      $$x=\begin{bmatrix}
+      x[0]\\
+      x[1]\\
+      x[2]\\
+      \vdots\\
+      x[N-1]
+      \end{bmatrix},
+      \qquad
+      X=\begin{bmatrix}
+      X[0]\\
+      X[1]\\
+      X[2]\\
+      \vdots\\
+      X[N-1]
+      \end{bmatrix}$$
+      <p>
+        定义 $N\times N$ 的 DFT 矩阵 $F$，其第 $k$ 行第 $n$ 列元素为
+        $F_{kn}=e^{-j2\pi kn/N}$（$k,n=0,1,\dots,N-1$），则正变换可以写成矩阵乘积
+      </p>
+      $$X=Fx$$
+      <p>即</p>
+      $$\begin{bmatrix}
+      X[0]\\
+      X[1]\\
+      X[2]\\
+      \vdots\\
+      X[N-1]
+      \end{bmatrix}
+      =
+      \begin{bmatrix}
+      1&1&1&\cdots&1\\
+      1&e^{-j2\pi/N}&e^{-j4\pi/N}&\cdots&e^{-j2\pi(N-1)/N}\\
+      1&e^{-j4\pi/N}&e^{-j8\pi/N}&\cdots&e^{-j4\pi(N-1)/N}\\
+      \vdots&\vdots&\vdots&\ddots&\vdots\\
+      1&e^{-j2\pi(N-1)/N}&e^{-j4\pi(N-1)/N}&\cdots&e^{-j2\pi(N-1)^2/N}
+      \end{bmatrix}
+      \begin{bmatrix}
+      x[0]\\
+      x[1]\\
+      x[2]\\
+      \vdots\\
+      x[N-1]
+      \end{bmatrix}$$
+      <p>
+        反过来，从 $X[k]$ 还原 $x[n]$ 的<strong>逆离散傅里叶变换</strong>
+        （Inverse DFT, IDFT）为
+      </p>
       $$x[n]=\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N},
       \qquad n=0,1,\dots,N-1$$
       <p>
-        把正变换代入逆变换右边：
+        记 $F$ 的共轭转置为 $F^*=\overline{F^{\,T}}$。
+        把 IDFT 写成矩阵乘积，其矩阵正是 $\dfrac1N F^*$：
       </p>
-      $$\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}
-      =\sum_{m=0}^{N-1}x[m]\left(
-      \frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}\right)$$
+      $$\begin{bmatrix}
+      x[0]\\
+      x[1]\\
+      x[2]\\
+      \vdots\\
+      x[N-1]
+      \end{bmatrix}
+      =
+      \frac1N
+      \begin{bmatrix}
+      1&1&1&\cdots&1\\
+      1&e^{j2\pi/N}&e^{j4\pi/N}&\cdots&e^{j2\pi(N-1)/N}\\
+      1&e^{j4\pi/N}&e^{j8\pi/N}&\cdots&e^{j4\pi(N-1)/N}\\
+      \vdots&\vdots&\vdots&\ddots&\vdots\\
+      1&e^{j2\pi(N-1)/N}&e^{j4\pi(N-1)/N}&\cdots&e^{j2\pi(N-1)^2/N}
+      \end{bmatrix}
+      \begin{bmatrix}
+      X[0]\\
+      X[1]\\
+      X[2]\\
+      \vdots\\
+      X[N-1]
+      \end{bmatrix}$$
       <p>
+        下面验证 IDFT 确实是 DFT 的逆变换（即 $F^{-1}=\dfrac1N F^*$）。
+      </p>
+
+      <div class="callout">
+        <strong>逆变换为什么成立：</strong>把 DFT 定义代入 IDFT 右边：
+        $$\frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}
+        =\sum_{m=0}^{N-1}x[m]\left(
+        \frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}\right)$$
         括号里的和由正交性给出：
-      </p>
-      $$\frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}
-      =\begin{cases}
-      1,& n=m\\
-      0,& n\ne m
-      \end{cases}
-      =\delta_{nm},\qquad 0\le n,m\lt N$$
-      <p>
+        $$\frac1N\sum_{k=0}^{N-1}e^{j2\pi k(n-m)/N}
+        =\begin{cases}
+        1,& n=m\\
+        0,& n\ne m
+        \end{cases}
+        =\delta_{nm},\qquad 0\le n,m\lt N$$
         当 $n\ne m$ 时，它是公比 $e^{j2\pi(n-m)/N}\ne1$ 的等比数列，
         求和为 $\dfrac{1-e^{j2\pi(n-m)}}{1-e^{j2\pi(n-m)/N}}=0$。
         因此右边只剩 $m=n$ 项，正好还原 $x[n]$，逆变换成立。
-      </p>
+        把这组正交性关系写成矩阵形式，就是
+        $$FF^*=NI_N$$
+        所以 $F^{-1}=\dfrac1N F^*$，与上面的矩阵乘积形式一致。
+      </div>
 
       <h3>8.4.2 例子与性质</h3>
       <div class="callout">
