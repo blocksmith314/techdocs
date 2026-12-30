@@ -877,6 +877,87 @@
         </div>
       </div>
 
+      <h3>8.4.3 DFT 矩阵的实部图像</h3>
+      <p>
+        8.4.1 已把 DFT 写成矩阵乘法 $X=Fx$，其中第 $k$ 行、第 $n$ 列的元素是
+      </p>
+      $$F_{kn}=e^{-j2\pi kn/N},\qquad k,n=0,1,\dots,N-1$$
+      <p>
+        这些元素是复数，直接画出整个矩阵并不方便；常用的可视化方法是只看它的实部：
+      </p>
+      $$\operatorname{Re}(F_{kn})=\cos\left(\frac{2\pi kn}{N}\right)$$
+      <p>
+        每个像素对应矩阵的一个元素：第 $k$ 行、第 $n$ 列，颜色表示该元素实部的数值。
+        黄色接近 $+1$，深紫色接近 $-1$，青绿色表示接近 $0$（与 matplotlib 的 viridis 配色一致）。
+        这里画的是变换矩阵本身，不是某个信号的频谱；它描述的是计算 $X[k]$ 时每个样本 $x[n]$ 所乘的权重。
+        用 numpy 可视化时常见的 <code>np.real(F)</code> 只是取实部用于显示，实际做变换仍要使用完整的复数矩阵 $F$。
+      </p>
+
+      <div class="demo-card" id="dft-matrix-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · DFT 矩阵的实部热图</span>
+          <div class="demo-head-actions">
+            <div class="seg dft-matrix-n" role="group" aria-label="选择矩阵阶数 N">
+              <button type="button" data-n="32" aria-pressed="false">32×32</button>
+              <button type="button" data-n="64" class="active" aria-pressed="true">64×64</button>
+              <button type="button" data-n="128" aria-pressed="false">128×128</button>
+            </div>
+            <button class="btn-mini dft-matrix-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="dft-matrix-canvas" role="img"
+          aria-label="64 乘 64 的 DFT 矩阵实部热图：第 k 行第 n 列的颜色表示 cos(2πkn/N)，取值从 −1 到 +1；第 0 行与第 0 列全为 +1，图形关于主对角线对称，第 k 行与第 N−k 行相同、第 n 列与第 N−n 列相同"></canvas>
+        <div class="dft-matrix-legend">
+          <span>实部取值</span>
+          <span class="dft-matrix-scale" role="img" aria-label="viridis 颜色刻度：−1 为深紫色，0 为青绿色，+1 为亮黄色">
+            <i class="dft-matrix-bar" aria-hidden="true"></i>
+            <span class="dft-matrix-ticks" aria-hidden="true">
+              <span>−1</span><span>0</span><span>+1</span>
+            </span>
+          </span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row cols-3">
+            <div><span>矩阵阶数 $N$</span><b data-stat="size">—</b></div>
+            <div><span>元素总数 $N^2$</span><b data-stat="count">—</b></div>
+            <div><span>实部取值范围</span><b data-stat="range">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>画布是一张 $N\times N$ 的矩阵热图，横轴 $n$ 是输入样本下标（向右增大），
+            纵轴 $k$ 是频率下标（向下增大）；第 $k$ 行、第 $n$ 列的像素颜色表示
+            $\operatorname{Re}(F_{kn})=\cos(2\pi kn/N)$。
+            颜色只表示矩阵元素的实部，不代表信号幅度；完整的 $F$ 还有虚部
+            $\operatorname{Im}(F_{kn})=-\sin(2\pi kn/N)$ 这一项，实际运算时不能丢掉。
+          </p>
+          <div class="note-points">
+            <p class="note-points-title"><strong>观察要点：</strong></p>
+            <p class="note-point">
+              第 0 行与第 0 列全是 $+1$，因为 $kn=0$ 时余弦为 1：
+              $X[0]$ 把所有样本以权重 1 相加，而每个 $X[k]$ 都包含权重为 1 的 $x[0]$。
+            </p>
+            <p class="note-point">
+              图形关于主对角线对称：$k$ 与 $n$ 互换时 $F_{kn}$ 不变，因此 $F$ 本身也是对称矩阵。
+              并且第 $k$ 行与第 $N-k$ 行相同、第 $n$ 列与第 $N-n$ 列相同（余弦是偶函数，下标按周期 $N$ 循环），
+              第 $k=N/2$ 行是 $(-1)^n$ 形式的正负交替。
+            </p>
+            <p class="note-point">
+              沿第 $k$ 行从左到右看，$n$ 每增加 1，相位 $2\pi kn/N$ 增加 $2\pi k/N$；
+              列下标按周期 $N$ 循环，绕一圈相位变化 $2\pi k$ 并回到起点，所以整行正好包含 $k$ 个余弦周期（$0\lt k\le N/2$）。
+              $k$ 越大，颜色交替越频繁，条纹越细密。例如 $N=64$ 时，第 1 行是 1 个周期，第 4 行是 4 个周期；
+              第 $k=N/2=32$ 行是 $(-1)^n$，相邻两列一正一负，条纹最密。
+              $k\gt N/2$ 时第 $k$ 行与第 $N-k$ 行相同，图案只是镜像回来。
+            </p>
+          </div>
+          <p>
+            <strong>试一试：</strong>在 $32\times32$、$64\times64$、$128\times128$ 之间切换，比较矩阵阶数、元素总数 $N^2$（每翻一倍变为原来的 4 倍）
+            与条纹细密程度的变化；先找到全为 $+1$ 的第 0 行和第 0 列，再找正负交替的第 $N/2$ 行，
+            最后对照主对角线以及第 $k$ 行与第 $N-k$ 行，验证对称性。
+          </p>
+        </div>
+      </div>
+
       <!-- ── Python 实验 ───────────────────── -->
       <h2 id="python">Python 实验</h2>
       <p>
@@ -980,6 +1061,7 @@
     import { initDftDemo } from "../assets/dft-demo.js";
     import { initDftConstantDemo } from "../assets/dft-constant-demo.js";
     import { initDftCosineDemo } from "../assets/dft-cosine-demo.js";
+    import { initDftMatrixDemo } from "../assets/dft-matrix-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const samplingModelDemo = document.getElementById("sampling-model-demo");
@@ -1002,6 +1084,9 @@
 
     const dftCosineDemo = document.getElementById("dft-cosine-demo");
     if (dftCosineDemo) initDftCosineDemo(dftCosineDemo);
+
+    const dftMatrixDemo = document.getElementById("dft-matrix-demo");
+    if (dftMatrixDemo) initDftMatrixDemo(dftMatrixDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {
