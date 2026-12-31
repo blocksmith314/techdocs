@@ -859,12 +859,12 @@ html[data-theme="light"] .next-chapter {
   font-size: 11.5px;
   color: var(--muted);
 }
-.demo-legend span {
+.demo-legend > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.demo-legend span[hidden] { display: none; }
+.demo-legend > span[hidden] { display: none; }
 .dft-matrix-legend {
   display: flex;
   align-items: center;

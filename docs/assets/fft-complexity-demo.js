@@ -21,11 +21,31 @@ const PALETTES = {
 };
 
 const M_MIN = 3;
-const M_MAX = 16;
+const M_MAX = 32;
 const DEFAULT_M = 10;
+const SCI_THRESHOLD = 1e12;
+const SUP_DIGITS = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+
+function superscript(n) {
+  return String(n)
+    .split("")
+    .map((d) => SUP_DIGITS[Number(d)])
+    .join("");
+}
+
+function fmtSci(v) {
+  const [mant, exp] = v.toExponential(2).split("e");
+  return `${mant}×10${superscript(Number(exp))}`;
+}
 
 function fmtInt(v) {
+  if (v >= SCI_THRESHOLD) return fmtSci(v);
   return Math.round(v).toLocaleString("en-US");
+}
+
+function fmtRatio(v) {
+  if (v >= 1e10) return fmtSci(v);
+  return v.toLocaleString("en-US", { maximumFractionDigits: 1 });
 }
 
 export function initFftComplexityDemo(root) {
@@ -65,7 +85,7 @@ export function initFftComplexityDemo(root) {
     if (stN) stN.textContent = fmtInt(N);
     if (stDirect) stDirect.textContent = fmtInt(direct);
     if (stFft) stFft.textContent = fmtInt(fft);
-    if (stRatio) stRatio.textContent = ratio.toFixed(1);
+    if (stRatio) stRatio.textContent = fmtRatio(ratio);
   }
 
   function resize() {
@@ -98,12 +118,13 @@ export function initFftComplexityDemo(root) {
     const { w, h, left, right, top, bottom } = geom;
     const plotW = right - left;
     const plotH = bottom - top;
-    const Y_MIN = 1;
-    const Y_MAX = 10;
+    const Y_MIN = 0;
+    const Y_MAX = 20;
+    const xStep = 4;
+    const yTicks = [0, 5, 10, 15, 20];
 
     const tx = (mm) => left + ((mm - M_MIN) / (M_MAX - M_MIN)) * plotW;
     const ty = (logv) => bottom - ((logv - Y_MIN) / (Y_MAX - Y_MIN)) * plotH;
-    const sup = { 2: "²", 4: "⁴", 6: "⁶", 8: "⁸", 10: "¹⁰" };
 
     ctx.clearRect(0, 0, w, h);
 
@@ -118,13 +139,14 @@ export function initFftComplexityDemo(root) {
     ctx.save();
     ctx.strokeStyle = p.grid;
     ctx.lineWidth = 1;
-    for (let mm = 4; mm <= M_MAX; mm += 2) {
+    for (let mm = Math.ceil(M_MIN / xStep) * xStep; mm <= M_MAX; mm += xStep) {
       ctx.beginPath();
       ctx.moveTo(tx(mm), top);
       ctx.lineTo(tx(mm), bottom);
       ctx.stroke();
     }
-    for (const lv of [2, 4, 6, 8, 10]) {
+    for (const lv of yTicks) {
+      if (lv === Y_MIN) continue;
       ctx.beginPath();
       ctx.moveTo(left, ty(lv));
       ctx.lineTo(right, ty(lv));
@@ -163,7 +185,7 @@ export function initFftComplexityDemo(root) {
     for (const s of series) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(left, top, plotW, plotH);
+      ctx.rect(left - 8, top - 8, plotW + 16, plotH + 16);
       ctx.clip();
       ctx.strokeStyle = s.color;
       ctx.lineWidth = 2.2;
@@ -178,10 +200,11 @@ export function initFftComplexityDemo(root) {
       }
       ctx.stroke();
       ctx.fillStyle = s.color;
+      const dotR = Math.max(1.2, Math.min(2.1, (plotW / (M_MAX - M_MIN)) * 0.28));
       for (let mm = M_MIN; mm <= M_MAX; mm++) {
         const cur = mm === m;
         ctx.beginPath();
-        ctx.arc(tx(mm), ty(s.fn(mm)), cur ? 4.2 : 2.1, 0, Math.PI * 2);
+        ctx.arc(tx(mm), ty(s.fn(mm)), cur ? 4.2 : dotR, 0, Math.PI * 2);
         ctx.fill();
         if (cur) {
           ctx.strokeStyle = p.axis;
@@ -200,13 +223,13 @@ export function initFftComplexityDemo(root) {
     ctx.fillStyle = p.tick;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    for (let mm = 4; mm <= M_MAX; mm += 2) {
+    for (let mm = Math.ceil(M_MIN / xStep) * xStep; mm <= M_MAX; mm += xStep) {
       ctx.fillText(String(mm), tx(mm), bottom + 6);
     }
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    for (const lv of [2, 4, 6, 8, 10]) {
-      ctx.fillText("10" + sup[lv], left - 7, ty(lv));
+    for (const lv of yTicks) {
+      ctx.fillText("10" + superscript(lv), left - 7, ty(lv));
     }
     ctx.fillStyle = p.muted;
     ctx.textAlign = "right";
