@@ -51,6 +51,7 @@
       <a href="#pulse">6.3 矩形脉冲与 sinc</a>
       <a href="#periodic-pulse">6.4 周期性矩形脉冲</a>
       <a href="#properties">6.5 傅里叶变换的性质</a>
+      <a href="#convolution">6.6 卷积与卷积定理</a>
       <a href="#python">Python 实验</a>
       <a href="#exercises">小练习</a>
     </aside>
@@ -77,7 +78,7 @@
         <ul>
           <li>复指数级数用正交性求系数；让周期趋于无穷，傅里叶级数变成傅里叶变换：$F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$。</li>
           <li>矩形脉冲的频谱是 sinc 函数：时域脉冲越窄，频域主瓣越宽；周期重复后，归一化谱线 $Tc_n=P_\tau(n\omega_0)$ 是单脉冲频谱的等间隔采样，周期越大谱线越密。</li>
-          <li>实信号满足 $F(-\omega)=\overline{F(\omega)}$；Parseval 等式把时域能量与频域能量联系起来。</li>
+          <li>实信号满足 $F(-\omega)=\overline{F(\omega)}$；Parseval 等式把时域能量与频域能量联系起来；时域卷积对应频域乘积，时域乘积对应频域卷积（带因子 $\frac{1}{2\pi}$）。</li>
         </ul>
       </div>
 
@@ -882,6 +883,169 @@
       <p>
         它说明时域能量与频域能量相等；$|F(\omega)|^2/(2\pi)$ 可以看成
         能量在频率上的密度。
+      </p>
+
+      <!-- ── 6.6 卷积与卷积定理 ─────────────── -->
+      <h2 id="convolution">6.6 卷积与卷积定理</h2>
+      <p>
+        第 7、8 章会用卷积描述冲激响应、采样和滤波。这里先给出连续卷积的定义与卷积定理；
+        有了它，第 8 章采样信号的频谱可以直接由频域卷积推出。
+      </p>
+
+      <h3>6.6.1 卷积的定义</h3>
+      <p>
+        两个连续函数 $f(t)$ 与 $h(t)$ 的<strong>卷积</strong>（convolution）定义为
+      </p>
+      $$ (f*h)(t)=\int_{-\infty}^{\infty}f(\tau)h(t-\tau)\,d\tau$$
+      <p>
+        其中 $\tau$ 是积分哑元，只用于积分计算；$t$ 是卷积结果的自变量。
+        固定 $t$ 后，$h(t-\tau)$ 关于 $\tau$ 的图形是先把 $h(\tau)$ 关于纵轴翻转为 $h(-\tau)$，
+        再平移 $t$ 个单位得到 $h(t-\tau)$。因此卷积的操作是“翻转—平移—相乘—积分”：
+        把 $f(\tau)$ 与翻转平移后的 $h(t-\tau)$ 逐点相乘，再对 $\tau$ 求积分。
+        在通常的可积条件下，卷积满足交换律、结合律和分配律。
+      </p>
+
+      <h3>6.6.2 卷积定理</h3>
+      <p>
+        本节统一采用角频率约定 $F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,dt$。
+        在此约定下，<strong>时域卷积对应频域乘积</strong>：
+      </p>
+      $$ (f*h)(t)\;\longleftrightarrow\;F(\omega)H(\omega)$$
+      <p>证明如下：</p>
+      $$\begin{aligned}
+      \mathcal{F}\{(f*h)(t)\}
+      &=\int_{-\infty}^{\infty}\left[\int_{-\infty}^{\infty}f(\tau)h(t-\tau)\,d\tau\right]e^{-j\omega t}\,dt\\
+      &=\int_{-\infty}^{\infty}f(\tau)\left[\int_{-\infty}^{\infty}h(t-\tau)e^{-j\omega t}\,dt\right]d\tau\\
+      &=\int_{-\infty}^{\infty}f(\tau)e^{-j\omega\tau}
+      \left[\int_{-\infty}^{\infty}h(x)e^{-j\omega x}\,dx\right]d\tau\\
+      &=H(\omega)\int_{-\infty}^{\infty}f(\tau)e^{-j\omega\tau}\,d\tau
+      =F(\omega)H(\omega)
+      \end{aligned}$$
+      <p>
+        第二步交换积分次序，需要 $f$、$h$ 绝对可积（或满足相应的收敛条件，在广义函数意义下理解）；
+        第三步对内层积分做变量代换 $x=t-\tau$，于是 $t=x+\tau$、$dt=dx$，内层积分变成
+        $e^{-j\omega\tau}H(\omega)$。
+      </p>
+      <p>
+        对偶形式同样重要：<strong>时域乘积对应频域卷积</strong>。在角频率约定下，
+      </p>
+      $$\mathcal{F}\{f(t)h(t)\}
+      =\frac{1}{2\pi}(F*H)(\omega)
+      =\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\tau)H(\omega-\tau)\,d\tau$$
+      <p>证明过程与卷积定理类似：把 $f(t)$ 写成逆变换，再交换积分次序。</p>
+      $$\begin{aligned}
+      \mathcal{F}\{f(t)h(t)\}
+      &=\int_{-\infty}^{\infty}
+      \left[\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\eta)e^{j\eta t}\,d\eta\right]
+      h(t)e^{-j\omega t}\,dt\\
+      &=\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\eta)
+      \left[\int_{-\infty}^{\infty}h(t)e^{-j(\omega-\eta)t}\,dt\right]d\eta\\
+      &=\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\eta)H(\omega-\eta)\,d\eta\\
+      &=\frac{1}{2\pi}(F*H)(\omega)
+      \end{aligned}$$
+      <p>
+        其中第三步把内层积分识别为 $h(t)$ 的傅里叶变换在 $\omega-\eta$ 处的取值 $H(\omega-\eta)$，
+        最后一步令 $\tau=\eta$ 就得到卷积的定义式。
+        这里的因子 $\dfrac{1}{2\pi}$ 来自角频率约定下逆变换的系数；
+        如果改用普通频率 $\mu=\omega/(2\pi)$，并约定
+        $F(\mu)=\int f(t)e^{-j2\pi\mu t}\,dt$，则时域乘积对应的频域卷积写成
+        $\mathcal{F}\{f(t)h(t)\}=(F*H)(\mu)$，没有 $\dfrac{1}{2\pi}$ 因子。
+        两种写法只是频率变量不同，不能混用。
+      </p>
+      <p>
+        卷积定理的物理意义有两条：
+      </p>
+      <ul>
+        <li><strong>时域卷积 = 频域乘积</strong>：复杂卷积可以变成频域乘法，这是快速卷积和 LTI 滤波的基础；</li>
+        <li><strong>频域卷积 = 时域乘积</strong>：时域相乘（如加窗、调制、采样）会在频域产生卷积，第 8 章将用它推导采样频谱。</li>
+      </ul>
+
+      <h3>6.6.3 冲激函数的卷积性质</h3>
+      <div class="callout">
+        <strong>关于 $\delta$ 函数：</strong>本节先使用 $\delta(t)$ 及其筛选性质
+        $\int_{-\infty}^{\infty}g(\tau)\delta(\tau-t_0)\,d\tau=g(t_0)$；
+        第 7 章会从窄脉冲极限正式引入 $\delta$ 函数并推导这些性质。
+        这里可以先把 $\delta(t)$ 理解为宽度趋于零、面积保持 1 的脉冲。
+      </div>
+      <ul>
+        <li>
+          <strong>与单位冲激卷积：</strong>
+          $$f(t)*\delta(t)=\int_{-\infty}^{\infty}f(\tau)\delta(t-\tau)\,d\tau=f(t)$$
+          由筛选性质（并利用 $\delta$ 的偶对称性）直接得到。$\delta(t)$ 是卷积运算的单位元，
+          相当于乘法中的 $1$。
+        </li>
+        <li>
+          <strong>与时移冲激卷积：</strong>
+          $$f(t)*\delta(t-t_0)
+          =\int_{-\infty}^{\infty}f(\tau)\delta(t-t_0-\tau)\,d\tau
+          =f(t-t_0)$$
+          即把 $f(t)$ 向右平移 $t_0$；同理，与 $\delta(t+t_0)$ 卷积则向左平移 $t_0$。
+        </li>
+        <li>
+          <strong>时移信号与时移冲激卷积：</strong>利用卷积交换律和上一条性质，
+          $$f(t-t_1)*\delta(t-t_2)
+          =\delta(t-t_2)*f(t-t_1)
+          =f(t-t_1-t_2)$$
+          多个时移冲激依次卷积，结果等价于把信号平移这些时移之和。
+        </li>
+        <li>
+          <strong>冲激与自身卷积：</strong>
+          $$\delta(t)*\delta(t)
+          =\int_{-\infty}^{\infty}\delta(\tau)\delta(t-\tau)\,d\tau
+          =\delta(t)$$
+          这是 $\delta(t)$ 作为卷积单位元的直接体现。
+        </li>
+      </ul>
+
+      <h3>6.6.4 应用预告：采样信号的频谱</h3>
+      <p>
+        作为卷积定理的应用，先看第 8 章采样定理的核心计算。
+        设待采样的信号为 $f(t)$，其频谱为 $F(\omega)$；
+        周期冲激串 $p(t)=\displaystyle\sum_{n=-\infty}^{\infty}\delta(t-nT_s)$，
+        采样周期为 $T_s$、采样角频率为 $\omega_s=\dfrac{2\pi}{T_s}=2\pi f_s$。
+        由第 7 章 7.3.2 节的周期冲激串变换（下一章会推导），
+      </p>
+      $$P(\omega)=\omega_s\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_s)$$
+      <p>
+        采样后的信号 $f(t)p(t)$ 是时域乘积，其频谱记为 $F_s(\omega)$。利用上面对偶形式的卷积定理：
+      </p>
+      $$\begin{aligned}
+      F_s(\omega)
+      &=\mathcal{F}\{f(t)p(t)\}\\
+      &=\frac{1}{2\pi}(F*P)(\omega)
+      =\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\tau)P(\omega-\tau)\,d\tau\\
+      &=\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\tau)\,
+      \omega_s\sum_{n=-\infty}^{\infty}\delta(\omega-\tau-n\omega_s)\,d\tau\\
+      &=\frac{\omega_s}{2\pi}\sum_{n=-\infty}^{\infty}
+      \int_{-\infty}^{\infty}F(\tau)\delta(\omega-\tau-n\omega_s)\,d\tau\\
+      &=\frac{\omega_s}{2\pi}\sum_{n=-\infty}^{\infty}F(\omega-n\omega_s)\\
+      &=\frac{1}{T_s}\sum_{n=-\infty}^{\infty}F(\omega-n\omega_s)
+      =f_s\sum_{n=-\infty}^{\infty}F(\omega-n\omega_s)
+      \end{aligned}$$
+      <p>
+        其中第四步交换积分与求和（在线性运算/广义函数意义下），第五步使用 $\delta$ 函数的筛选性质
+        $\int F(\tau)\delta(\omega-\tau-n\omega_s)\,d\tau=F(\omega-n\omega_s)$，
+        最后一步用到 $\dfrac{\omega_s}{2\pi}=\dfrac{1}{T_s}=f_s$。
+        由此得到几条关键结论：
+      </p>
+      <ul>
+        <li>
+          <strong>周期延拓：</strong>采样信号的频谱 $F_s(\omega)$ 是原频谱 $F(\omega)$ 以 $\omega_s=2\pi f_s$ 为周期的无限延拓
+          （若用普通频率 $\mu$，周期为 $f_s$，即延拓副本间隔为 $f_s$）。
+        </li>
+        <li>
+          <strong>幅度缩放：</strong>每个延拓副本的幅度都是原频谱的 $\dfrac{1}{T_s}=f_s$ 倍。
+        </li>
+        <li>
+          <strong>混叠条件：</strong>若 $f_s\lt 2f_m$（$f_m$ 为原信号最高频率，最高角频率为 $\omega_m=2\pi f_m$），
+          相邻频谱副本会重叠，产生混叠；只有 $f_s\ge 2f_m$ 时副本互不重叠，
+          才能用低通滤波器从采样信号中恢复原信号。详细讨论见第 8 章 8.2 节。
+        </li>
+      </ul>
+      <p>
+        如果采用普通频率 $\mu=\omega/(2\pi)$，上面的结果写成
+        $F_s(\mu)=f_s\sum_n F(\mu-nf_s)$，形式更短；它与角频率写法只差变量代换，
+        这也是为什么许多教材在采样定理中喜欢使用普通频率 $\mu$。
       </p>
 
       <!-- ── Python 实验 ───────────────────── -->
