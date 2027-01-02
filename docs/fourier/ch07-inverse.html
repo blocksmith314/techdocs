@@ -447,6 +447,49 @@
       \;\longleftrightarrow\;
       \omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0),
       \qquad \omega_0=\frac{2\pi}{T}$$
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>对比项</th><th>时域冲激串 $s(t)$</th><th>频域频谱 $S(\omega)$</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>表达式</td>
+              <td>$\displaystyle s(t)=\sum_{k=-\infty}^{\infty}\delta(t-kT)$</td>
+              <td>$\displaystyle S(\omega)=\omega_0\sum_{n=-\infty}^{\infty}\delta(\omega-n\omega_0)$，$\omega_0=\dfrac{2\pi}{T}$</td>
+            </tr>
+            <tr>
+              <td>周期与位置</td>
+              <td>时域周期为 $T$，冲激位于 $t=kT$</td>
+              <td>相邻冲激的频域间隔（频域周期）为 $\omega_0=\dfrac{2\pi}{T}$，冲激位于 $\omega=n\omega_0$</td>
+            </tr>
+            <tr>
+              <td>冲激权重</td>
+              <td>每个冲激的权重（积分面积）为 $1$</td>
+              <td>每个冲激的权重为 $\omega_0=\dfrac{2\pi}{T}$；若整体乘以 $A$，权重同乘 $A$</td>
+            </tr>
+            <tr>
+              <td>函数类型</td>
+              <td>连续时间轴上的广义函数，非零支撑在离散时刻</td>
+              <td>连续频率变量 $\omega$ 上的广义函数，非零支撑在离散频点</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        这里 $\delta$ 是广义函数，没有普通函数意义下的“点值”或“高度”；
+        有意义的是冲激的权重（积分面积）。频谱是定义在连续频率变量 $\omega$ 上、
+        支撑在离散频点上的冲激串，不要把它与离散序列的 DFT/DTFT 混为一谈。
+        本节统一使用角频率 $\omega$；若改用普通频率 $\mu=\omega/(2\pi)$ 并约定
+        $S(\mu)=\int s(t)e^{-j2\pi\mu t}\,dt$，则同一频谱写成
+        $S(\mu)=\dfrac1T\sum_{n=-\infty}^{\infty}\delta\!\left(\mu-\dfrac nT\right)$，
+        权重数值的变化来自 $\delta$ 的缩放性质，并不是两套不同的结论。
+      </p>
+      <p>
+        这也体现了时域与频域的反比关系：$T$ 越小，频域冲激间隔 $\omega_0=2\pi/T$ 越大，频域谱线越稀疏。
+        对应到采样，采样间隔 $T_s$ 越小，采样率 $f_s=1/T_s$ 越高，频谱周期延拓的重复间隔
+        $\omega_s=2\pi/T_s$ 越大，混叠风险越小。
+      </p>
       <p>
         第 8 章会看到：用这个冲激串去乘一个连续信号实现时域采样，
         在频域就相当于与冲激串卷积，得到“时域周期采样对应频域周期延拓”；
