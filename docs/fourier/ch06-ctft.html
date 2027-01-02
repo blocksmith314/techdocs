@@ -904,6 +904,88 @@
         把 $f(\tau)$ 与翻转平移后的 $h(t-\tau)$ 逐点相乘，再对 $\tau$ 求积分。
         在通常的可积条件下，卷积满足交换律、结合律和分配律。
       </p>
+      <p>
+        下面用两个矩形脉冲建立卷积的几何直觉。取
+      </p>
+      $$f(\tau)=\begin{cases}
+      1,&|\tau|\le1,\\
+      0,&|\tau|\gt1,
+      \end{cases}
+      \qquad
+      h(\tau)=\begin{cases}
+      1,&|\tau|\le0.5,\\
+      0,&|\tau|\gt0.5
+      \end{cases}$$
+      <p>
+        $f$ 是宽度为 2 的矩形脉冲，$h$ 是宽度为 1 的矩形脉冲。
+        固定 $t$ 后，$h(t-\tau)$ 是中心在 $\tau=t$、宽度为 1 的窗口
+        （$h$ 是偶函数，翻转后形状不变；平移把窗口中心移到 $t$）。
+        两脉冲的高度都为 1，因此卷积值
+        $(f*h)(t)=\int_{-\infty}^{\infty}f(\tau)h(t-\tau)\,d\tau$
+        正好等于窗口与 $f$ 的<strong>重叠长度</strong>：
+      </p>
+      $$g(t)=(f*h)(t)=\begin{cases}
+      0,&|t|\ge1.5,\\
+      1.5-|t|,&0.5\lt|t|\lt1.5,\\
+      1,&|t|\le0.5
+      \end{cases}$$
+      <p>
+        这条曲线是梯形：$|t|\le0.5$ 时小窗完全落在宽脉冲内，重叠长度为 1；
+        $0.5\lt|t|\lt1.5$ 时重叠长度线性减小；$|t|\ge1.5$ 后两脉冲不再重叠。
+        卷积结果的面积为 $2\times1=2$，等于两个脉冲面积之积。
+        如果两个脉冲宽度相同，中间的平台消失，结果退化为三角形。
+      </p>
+
+      <div class="demo-card" id="convolution-rect-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 矩形脉冲卷积：重叠长度</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini conv-rect-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>平移量 t</span>
+            <input type="range" min="-2.2" max="2.2" step="0.05" value="-2.2" data-ctrl="t" aria-label="卷积平移量 t，范围负 2.2 到正 2.2">
+            <output data-out="t">−2.20</output>
+          </label>
+        </div>
+        <canvas id="convolution-rect-canvas" role="img"
+          aria-label="两个矩形脉冲的卷积演示：输入脉冲 f(τ) 在 −1 到 1 之间高度为 1，宽度为 1 的窗口 h(t−τ) 位于 −2.70 到 −1.70，当前 t = −2.20，重叠长度为 0.00；下方显示当前卷积值柱子和拖动过程中积累的轨迹"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line conv-rect-input" aria-hidden="true"></i>输入脉冲 $f(\tau)$</span>
+          <span><i class="legend-line conv-rect-kernel" aria-hidden="true"></i>窗口 $h(t-\tau)$</span>
+          <span><i class="legend-line conv-rect-overlap" aria-hidden="true"></i>重叠区域（面积 = $g(t)$）</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>当前 $t$</span><b data-stat="t">—</b></div>
+            <div><span>$h(t-\tau)$ 区间</span><b data-stat="window">—</b></div>
+            <div><span>重叠区间</span><b data-stat="overlap">—</b></div>
+            <div><span>卷积值 $g(t)$</span><b data-stat="g">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>上方面板显示输入脉冲 $f(\tau)$、宽度为 1 的窗口 $h(t-\tau)$ 以及两者的绿色重叠区域。
+            $h$ 是偶函数，翻转后形状不变；随着 $t$ 变化，窗口中心平移到 $\tau=t$。
+            绿色重叠区域的面积就是这个 $t$ 对应的卷积值 $g(t)$（两个脉冲高度都为 1，所以数值上等于重叠宽度）。
+          </p>
+          <p>
+            <strong>下方面板：</strong>不再直接给出完整的梯形曲线，而是显示当前 $t$ 对应的一根绿色高度柱，
+            柱高就是 $g(t)$；橙色圆点是柱顶。拖动滑块 $t$ 时，访问过的位置会按 $\Delta t=0.05$ 记录下来并连成浅绿色轨迹，
+            轨迹会随你的拖动逐步显现出完整形状。点击“重置”会清空轨迹并回到 $t=-2.2$。
+          </p>
+          <p>
+            <strong>试一试：</strong>从 $t=-2.2$ 开始向右慢慢拖动到 $2.2$：
+            $t\le-1.5$ 时两脉冲还没有重叠，柱子高度为 0；
+            $-1.5\lt t\lt-0.5$ 时重叠长度线性增加，轨迹斜向上升；
+            $-0.5\le t\le0.5$ 时小窗完全落在宽脉冲内，$g(t)=1$ 形成水平平台；
+            之后对称地线性下降，到 $t\ge1.5$ 重新变为 0。
+            对照上方绿色重叠宽度与下方柱子高度，它们始终相等。
+          </p>
+        </div>
+      </div>
 
       <h3>6.6.2 卷积定理</h3>
       <p>
@@ -996,6 +1078,65 @@
           这是 $\delta(t)$ 作为卷积单位元的直接体现。
         </li>
       </ul>
+
+      <div class="demo-card" id="convolution-delta-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 冲激卷积：筛选与平移</span>
+          <div class="demo-head-actions">
+            <div class="seg conv-delta-mode" role="group" aria-label="选择演示模式">
+              <button type="button" data-mode="screen" class="active" aria-pressed="true">筛选 f*δ</button>
+              <button type="button" data-mode="shift" aria-pressed="false">平移 f*δ(t−t₀)</button>
+            </div>
+            <button class="btn-mini conv-delta-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span data-ctrl-label>t</span>
+            <input type="range" min="-2.5" max="2.5" step="0.05" value="0" data-ctrl="val" aria-label="筛选性质中的观察时刻 t">
+            <output data-out="val">0.00</output>
+          </label>
+        </div>
+        <canvas id="convolution-delta-canvas" role="img"
+          aria-label="冲激卷积的筛选性质演示：上方是示意波形 f(τ) 与位于 τ = 0.00 的强度为 1 的冲激箭头，下方是卷积结果 g(t)=f(t)，当前读数 f(t) = 0.35"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line conv-delta-input" aria-hidden="true"></i>输入信号 $f$</span>
+          <span data-legend="impulse"><i class="legend-line conv-delta-impulse" aria-hidden="true"></i>冲激 $\delta$（强度 1，示意）</span>
+          <span><i class="legend-line conv-delta-output" aria-hidden="true"></i>卷积结果 $f*\delta$ / $f(t-t_0)$</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>模式</span><b data-stat="mode">—</b></div>
+            <div><span>滑块参数</span><b data-stat="param">—</b></div>
+            <div><span>读数</span><b data-stat="read">—</b></div>
+            <div><span>卷积结果</span><b data-stat="result">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>用两个不同宽度、高度的高斯峰叠加出一个不对称示意波形 $f(t)$，
+            便于观察平移后的形状变化。由于 $\delta$ 是广义函数，画布中用一个强度为 1 的竖直箭头示意
+            （正式定义见第 7 章）。
+          </p>
+          <p>
+            <strong>筛选模式：</strong>上方面板是 $f(\tau)$ 与位于 $\tau=t$ 的冲激 $\delta(t-\tau)$，
+            下方面板是卷积结果 $g(t)=f(t)$。拖动滑块 $t$ 时，上方冲激箭头与高亮圆点沿 $f(\tau)$ 移动，
+            下方输出曲线保持不变，圆点始终落在 $f(t)$ 上；下方统计卡片的“读数”$f(t)$ 就是该点高度。
+          </p>
+          <p>
+            <strong>平移模式：</strong>上方面板显示原输入波形 $f(\tau)$；
+            下方面板同时画出原波形 $f(t)$（淡色虚线）与卷积结果 $f(t-t_0)$（高亮实线），
+            箭头标出主峰的平移方向与距离。$t_0>0$ 表示向右平移，$t_0<0$ 表示向左平移；
+            回到 $t_0=0$ 时两条曲线完全重合。
+          </p>
+          <p>
+            <strong>试一试：</strong>先在筛选模式下把 $t$ 从 $-2.5$ 拖到 $2.5$，确认下方输出曲线与输入波形完全一致，
+            只有高亮圆点与 $f(t)$ 读数在变化——这正是 $f(t)*\delta(t)=f(t)$。
+            再切换到平移模式，把 $t_0$ 从 $-2$ 拖到 $2$，观察高亮波形只是整体平移、形状和峰值完全不变；
+            回到 $t_0=0$ 时两条曲线重合，对应 $f(t)*\delta(t)=f(t)$。
+          </p>
+        </div>
+      </div>
 
       <h3>6.6.4 应用预告：采样信号的频谱</h3>
       <p>
@@ -1180,6 +1321,8 @@
     import { initSincDemo } from "../assets/sinc-demo.js";
     import { initShiftDemo } from "../assets/shift-demo.js";
     import { initModulationDemo } from "../assets/modulation-demo.js";
+    import { initConvolutionDeltaDemo } from "../assets/convolution-delta-demo.js";
+    import { initConvolutionRectDemo } from "../assets/convolution-rect-demo.js";
     import { initPyRunner } from "../assets/pyrunner.js";
 
     const demo = document.getElementById("ctft-demo");
@@ -1196,6 +1339,12 @@
 
     const modulationDemo = document.getElementById("modulation-demo");
     if (modulationDemo) initModulationDemo(modulationDemo);
+
+    const convolutionDeltaDemo = document.getElementById("convolution-delta-demo");
+    if (convolutionDeltaDemo) initConvolutionDeltaDemo(convolutionDeltaDemo);
+
+    const convolutionRectDemo = document.getElementById("convolution-rect-demo");
+    if (convolutionRectDemo) initConvolutionRectDemo(convolutionRectDemo);
 
     const runner = document.getElementById("py-runner");
     if (runner) {

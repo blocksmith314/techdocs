@@ -738,6 +738,8 @@ html[data-theme="light"] .next-chapter {
 #sinc-canvas { width: 100%; height: 480px; display: block; }
 #shift-canvas { width: 100%; height: 500px; display: block; }
 #modulation-canvas { width: 100%; height: 460px; display: block; }
+#convolution-delta-canvas { width: 100%; height: 430px; display: block; }
+#convolution-rect-canvas { width: 100%; height: 430px; display: block; }
 #delta-canvas { width: 100%; height: 420px; display: block; }
 #inverse-canvas { width: 100%; height: 520px; display: block; }
 #spectrum-compare-canvas { width: 100%; height: 560px; display: block; }
@@ -809,6 +811,8 @@ html[data-theme="light"] .next-chapter {
   #sinc-canvas { height: 420px; }
   #shift-canvas { height: 440px; }
   #modulation-canvas { height: 400px; }
+  #convolution-delta-canvas { height: 420px; }
+  #convolution-rect-canvas { height: 420px; }
   #delta-canvas { height: 380px; }
   #inverse-canvas { height: 480px; }
   #spectrum-compare-canvas { height: 520px; }
@@ -997,6 +1001,12 @@ html[data-theme="light"] .next-chapter {
 .legend-line.stft-window { border-top-color: var(--accent); }
 .legend-line.stft-response { border-top-color: var(--accent2); }
 .legend-line.stft-test { border-top-color: var(--ok); }
+.legend-line.conv-delta-input { border-top-color: var(--accent); }
+.legend-line.conv-delta-impulse { border-top-color: var(--accent2); }
+.legend-line.conv-delta-output { border-top-color: var(--ok); }
+.legend-line.conv-rect-input { border-top-color: var(--accent); }
+.legend-line.conv-rect-kernel { border-top-color: var(--accent2); }
+.legend-line.conv-rect-overlap { border-top-color: var(--ok); }
 .legend-line.zp-envelope { border-top-color: var(--accent); }
 .legend-line.zp-stem { border-top-color: var(--accent2); }
 .legend-line.partial-surface { border-top-color: var(--muted); }
