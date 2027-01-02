@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>第十章 · 短时傅里叶变换（STFT） — 傅里叶变换 · 交互式讲义</title>
+<meta name="description" content="从全局傅里叶变换缺少时间信息的局限出发，引入短时傅里叶变换（STFT）：滑动窗、逐帧 FFT、窗函数与泄漏、语谱图，以及窗长、帧移与时频分辨率的权衡。">
+<script>
+  (function () {
+    try {
+      var KEY = "techdocs-theme";
+      var OLD_KEY = "fft-notes-theme";
+      var t = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (!t && old) {
+        t = old;
+        localStorage.setItem(KEY, old);
+      }
+      if (old) localStorage.removeItem(OLD_KEY);
+      document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../index.html">技术文档 · TechDocs<em>交互式教程</em></a>
+      <nav class="site-nav">
+        <a href="../index.html">目录</a>
+        <a href="./index.html">傅里叶变换</a>
+        <a href="./ch10-stft.html" class="active">第十章 短时傅里叶变换</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">☾ 深色</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <aside class="toc">
+      <div class="toc-title">本页目录</div>
+      <a href="#why">10.1 为什么需要时频分析</a>
+      <a href="#stft">10.2 STFT 的定义与计算</a>
+      <a href="#window">10.3 窗函数与泄漏</a>
+      <a href="#tf">10.4 语谱图与分辨率权衡</a>
+      <a href="#python">Python 实验</a>
+      <a href="#exercises">小练习</a>
+    </aside>
+
+    <article>
+      <nav class="crumbs">
+        <a href="../index.html">首页</a>
+        <span class="sep">/</span>
+        <a href="./index.html">傅里叶变换</a>
+        <span class="sep">/</span>
+        <span>第十章 · 短时傅里叶变换</span>
+      </nav>
+      <p class="eyebrow">第十章 · CHAPTER 10</p>
+      <h1>短时傅里叶变换（STFT）</h1>
+      <p class="lead">
+        傅里叶变换能把信号分解成不同频率，但全局变换只告诉我们“有哪些频率”，不告诉我们“频率在什么时候出现”。
+        本章用滑动窗口把信号切成许多短段，对每一段做 FFT，得到随时间变化的频谱——语谱图（spectrogram），
+        并讨论窗函数、窗长与帧移如何共同决定时间分辨率和频率分辨率。
+      </p>
+      <div class="takeaways">
+        <p class="takeaways-title">本章要点</p>
+        <ul>
+          <li>全局 FFT 对非平稳信号只给出平均频谱；STFT 用窗函数 $w$ 沿时间滑动，对每帧做 FFT，得到二维的时间—频率表示 $X[m,k]$。</li>
+          <li>窗长 $L$ 决定时间分辨率与频率分辨率的基本尺度：$T_w=L/f_s$、$\Delta f\sim 1/T_w$；帧移 $R$ 只改变时间方向的采样密度，不改变窗本身的时频分辨率。</li>
+          <li>Hann、Hamming 等窗函数压低旁瓣、减少频谱泄漏，但会让主瓣变宽；固定窗长的 STFT 在全时频平面上分辨率相同，这是下一章小波变换要改进的地方。</li>
+        </ul>
+      </div>
+
+      <!-- ── 10.1 为什么需要时频分析 ────────── -->
+      <h2 id="why">10.1 为什么需要时频分析</h2>
+      <p>
+        第 6 章到第 9 章的傅里叶变换、DFT 与 FFT 都建立在同一个思想之上：把信号分解到不同频率上。
+        但全局变换对每个频率只给出一个综合结果，它回答“信号里有哪些频率”，却不回答“这些频率在什么时候出现”。
+        对于语音、音乐、雷达回波和机械振动这类<strong>非平稳</strong>（non-stationary）信号，
+        频率成分本身会随时间变化，只看一整段信号的频谱往往不够。
+      </p>
+      <p>
+        例如下面这个 1 秒的示意信号：$0\sim0.5$ s 是 150 Hz 余弦，$0.5\sim1$ s 是 350 Hz 余弦。
+        它的全局 FFT 会在 150 Hz 与 350 Hz 同时出现两个峰，却无法说明哪一个先出现。
+        如果把一段窗函数滑到信号上，只对窗口覆盖的短段做 FFT，就能在时间轴上分辨这两个频率：
+      </p>
+
+      <div class="demo-card" id="stft-localize-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 全局 FFT 与滑动窗</span>
+          <div class="demo-head-actions">
+            <button class="btn-mini stft-localize-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>窗口中心 τ</span>
+            <input type="range" min="64" max="936" step="1" value="300" data-ctrl="pos" aria-label="窗口中心位置，单位毫秒">
+            <output data-out="pos">0.30 s</output>
+          </label>
+        </div>
+        <canvas id="stft-localize-canvas" role="img"
+          aria-label="滑动窗口演示：该信号采样率 1000 赫兹、时长 1 秒，前半段为 150 赫兹余弦，后半段为 350 赫兹余弦；最上方是时域波形与覆盖其上的滑动窗，中间是整个信号的全局 FFT 幅度谱，同时出现 150 赫兹和 350 赫兹两个峰，最下方是当前窗口内信号的局部 FFT 幅度谱，拖动窗口中心位置时局部谱的主峰随窗口所在半段在 150 赫兹与 350 赫兹之间切换"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line stft-signal" aria-hidden="true"></i>时域信号与当前窗口</span>
+          <span><i class="legend-line stft-global" aria-hidden="true"></i>全局 FFT 幅度谱</span>
+          <span><i class="legend-line stft-local" aria-hidden="true"></i>当前窗口内 FFT 幅度谱</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗长 $L$</span><b data-stat="L">—</b></div>
+            <div><span>窗口区间</span><b data-stat="range">—</b></div>
+            <div><span>全局 FFT 峰值</span><b data-stat="global">—</b></div>
+            <div><span>局部 FFT 主峰</span><b data-stat="local">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>信号 $x[n]$ 以 $f_s=1000$ Hz 采样，长度 1 s（1000 个样本）：
+            前 500 个样本是 150 Hz 余弦，后 500 个样本是 350 Hz 余弦。
+            窗口采用 128 点 Hann 窗（时长 0.128 s），在信号上左右滑动；
+            中间面板是整个信号的全局 FFT 幅度谱，固定显示 150 Hz 与 350 Hz 两个峰，
+            下面板是当前窗口内加窗信号的 FFT 幅度谱。两个频谱都按单边幅度归一化，
+            单位幅度余弦的峰值约为 1；全局谱中每个频率只持续半个信号长度，所以两个峰值约为 0.5。
+          </p>
+          <p>
+            <strong>试一试：</strong>拖动窗口中心 $\tau$ 从左到右移动：窗口在 0.5 s 之前时，
+            下面板只在 150 Hz 附近有一个峰；移到 0.5 s 之后，主峰切换到 350 Hz；
+            当窗口恰好跨过 0.5 s 时，两个频率会同时出现。
+            对照中间面板不变的两个峰，体会全局频谱丢失了“频率出现的时间顺序”。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 10.2 STFT 的定义与计算 ─────────── -->
+      <h2 id="stft">10.2 STFT 的定义与计算</h2>
+      <h3>10.2.1 连续时间 STFT</h3>
+      <p>
+        把窗函数 $w(t)$ 移到时间位置 $\tau$，与信号 $x(t)$ 相乘后再做傅里叶变换，
+        就得到<strong>短时傅里叶变换</strong>（Short-Time Fourier Transform, STFT）：
+      </p>
+      $$X(\tau,\omega)=\int_{-\infty}^{\infty}x(t)w(t-\tau)e^{-j\omega t}\,dt$$
+      <p>
+        这里 $\tau$ 是窗口中心（或窗口位置），$\omega$ 仍是角频率。
+        固定 $\tau$ 看 $X(\tau,\omega)$ 随 $\omega$ 的变化，得到 $\tau$ 附近一小段信号的局部频谱；
+        固定 $\omega$ 看 $X(\tau,\omega)$ 随 $\tau$ 的变化，则能看到这个频率成分随时间的强弱变化。
+        若采用 $e^{-j\omega(t-\tau)}$ 的相位约定，结果只多一个相位因子 $e^{-j\omega\tau}$，不影响幅度谱。
+      </p>
+      <h3>10.2.2 离散 STFT 与语谱图</h3>
+      <p>
+        实际计算时，信号是采样得到的离散序列 $x[n]$（采样率 $f_s$），窗函数也取有限长 $w[n]$。
+        设窗长为 $L$、帧移（hop size）为 $R$，第 $m$ 帧从样本 $mR$ 开始，
+        FFT 点数为 $N_{\mathrm{fft}}\ge L$，则离散 STFT 为
+      </p>
+      $$X[m,k]=\sum_{n=0}^{L-1}x[mR+n]w[n]e^{-j2\pi kn/N_{\mathrm{fft}}}$$
+      <p>
+        其中 $m=0,1,\dots,M-1$ 是帧序号，$k=0,1,\dots,N_{\mathrm{fft}}-1$ 是频率下标。
+        只取完整落在信号内的帧时，帧数为
+      </p>
+      $$M=\left\lfloor\frac{N_{\mathrm{sig}}-L}{R}\right\rfloor+1$$
+      <p>
+        第 $k$ 个频点对应的频率与数字角频率分别为
+      </p>
+      $$f_k=\frac{k f_s}{N_{\mathrm{fft}}},
+      \qquad
+      \Omega_k=\frac{2\pi k}{N_{\mathrm{fft}}}$$
+      <p>
+        对实信号只需保留 $k=0,\dots,N_{\mathrm{fft}}/2$ 的一半频点（如第 9 章的实数 FFT）。
+        每个 $(m,k)$ 的复数结果给出该时刻、该频率的幅度和相位；把幅度取平方就得到<strong>语谱图</strong>（spectrogram）：
+      </p>
+      $$S[m,k]=|X[m,k]|^2$$
+      <p>
+        实际显示时通常取对数，用分贝（dB）压缩动态范围：
+      </p>
+      $$S_{\mathrm{dB}}[m,k]=20\log_{10}\frac{|X[m,k]|}{\max_{m',k'}|X[m',k']|}$$
+      <p>
+        或者按窗函数直流增益归一化幅度：$\tilde X[m,k]=X[m,k]/\sum_n w[n]$，
+        再对单边谱乘以 2（直流与 Nyquist 频点除外），这样单位幅度余弦的峰值约为 1，便于比较不同窗长和不同窗函数。
+        注意：固定 $m$ 沿 $k$ 看是一帧的局部频谱，固定 $k$ 沿 $m$ 看是某个频率分量随时间的包络。
+      </p>
+      <div class="callout">
+        <strong>与 DFT/FFT 的关系：</strong>每一帧就是对加窗后的 $L$ 个样本做一次 $N_{\mathrm{fft}}$ 点 DFT；
+        把所有帧按列拼起来，就是 STFT 矩阵。因此第 9 章的 FFT 可以直接复用，STFT 并不需要新的变换理论。
+        当窗函数和帧移选得合适时，STFT 是可逆的，可以用重叠相加（overlap-add）重建原信号；
+        本章主要关注分析与语谱图显示。
+      </div>
+
+      <!-- ── 10.3 窗函数与泄漏 ──────────────── -->
+      <h2 id="window">10.3 窗函数与泄漏</h2>
+      <h3>10.3.1 三种常用窗</h3>
+      <p>
+        从信号中截取一帧，相当于乘以一个有限长窗。最直接的矩形窗在帧两端突然截断，
+        会在频域产生较大的旁瓣，把强频率分量的能量泄漏到附近频点（第 9.3.3 节已经见过这种截断效应）。
+        为了让帧两端平滑衰减，实际 STFT 常用 Hann 或 Hamming 窗。下面都按周期形式定义（$n=0,\dots,L-1$）：
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>窗函数</th><th>$w[n]$</th><th>主瓣零到零宽度</th><th>最高旁瓣</th><th>特点</th><th>适用场景</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>矩形窗</td><td>$1$</td><td>$\approx 2$ 个 bin</td><td>约 $-13$ dB</td><td>主瓣最窄，泄漏最大</td><td>整周期/相干采样、FFT 卷积、需分辨紧邻频率且泄漏不严重时</td></tr>
+            <tr><td>Hann 窗</td><td>$\frac12\left(1-\cos\frac{2\pi n}{L}\right)$</td><td>$\approx 4$ 个 bin</td><td>约 $-31$ dB</td><td>旁瓣低且衰减快，主瓣较宽</td><td>通用语谱图、强音旁远处的弱分量、需要低泄漏的频谱分析</td></tr>
+            <tr><td>Hamming 窗</td><td>$0.54-0.46\cos\frac{2\pi n}{L}$</td><td>$\approx 4$ 个 bin</td><td>约 $-43$ dB</td><td>近旁瓣最低，远旁瓣衰减较慢</td><td>强音附近近距离弱分量、邻道抑制、语音与声学频谱分析</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        表中的 bin 指窗函数对应的频率单位 $f_s/L$（一个窗口长度对应的频率尺度），不是补零后的 FFT 栅格间隔。
+        主瓣越宽，两个相邻频率越难分开；旁瓣越高，强频率越容易盖住附近的弱分量。
+        因此选择窗函数本质上是在<strong>主瓣宽度</strong>与<strong>旁瓣泄漏</strong>之间做权衡：
+        Hann/Hamming 用更宽的主瓣换取更低的旁瓣，矩形窗则相反。
+      </p>
+      <ul>
+        <li>
+          <strong>主瓣越窄，分辨率越高：</strong>矩形窗的主瓣最窄，
+          以 $L=64$ 为例，首个零点在归一化频率 $f/f_s=1/L\approx0.0156$ 处（即 1 个 bin），
+          能分清最接近的频率。
+        </li>
+        <li>
+          <strong>旁瓣越低，抗泄漏越强：</strong>矩形窗第一旁瓣高达 $-13.3$ dB，极易淹没旁边的弱信号；
+          Hann 窗（汉宁窗）降至 $-31.5$ dB，Hamming 窗（海明窗）在第一旁瓣处压到了约 $-43$ dB。
+        </li>
+      </ul>
+
+      <div class="demo-card" id="stft-window-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 窗函数与频域响应</span>
+          <div class="demo-head-actions">
+            <div class="seg stft-win-toggle" role="group" aria-label="选择窗函数">
+              <button type="button" data-win="rect" aria-pressed="false">矩形</button>
+              <button type="button" data-win="hann" class="active" aria-pressed="true">Hann</button>
+              <button type="button" data-win="hamming" aria-pressed="false">Hamming</button>
+            </div>
+            <button class="btn-mini stft-window-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="stft-window-canvas" role="img"
+          aria-label="窗函数演示：上方是 64 点窗函数的时域形状，中间是归一化幅度响应分贝曲线，横轴为以窗函数 bin 为单位的归一化频率，范围负 8 到正 8 个 bin；矩形窗主瓣宽度约 2 个 bin、最高旁瓣约负 13 分贝，Hann 窗主瓣约 4 个 bin、旁瓣约负 31 分贝，Hamming 窗主瓣约 4 个 bin、旁瓣约负 43 分贝；最下方是实际测试信号的加窗频谱，信号为 250 赫兹强音与幅度 0.03 的 350 赫兹弱音，矩形窗的旁瓣泄漏会盖住弱音，Hann 和 Hamming 窗能压低旁瓣、让弱音峰显现，但主瓣更宽"></canvas>
+        <div class="demo-legend" role="group" aria-label="图例">
+          <span><i class="legend-line stft-window" aria-hidden="true"></i>时域窗函数 $w[n]$</span>
+          <span><i class="legend-line stft-response" aria-hidden="true"></i>归一化幅度响应（dB）</span>
+          <span><i class="legend-line stft-test" aria-hidden="true"></i>实际测试信号频谱（dB）</span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗函数</span><b data-stat="win">—</b></div>
+            <div><span>窗长 $L$</span><b data-stat="L">—</b></div>
+            <div><span>主瓣宽度（零到零）</span><b data-stat="lobe">—</b></div>
+            <div><span>最高旁瓣</span><b data-stat="sidelobe">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>窗长固定为 $L=64$ 个样本，采用周期定义。
+            上方画窗函数 $w[n]$ 的时域形状；中间画它的归一化幅度响应
+            $|W(\nu)|/|W(0)|$ 的分贝值，横轴以窗函数 bin $f_s/L$ 为单位（从 $-8$ 到 $+8$ 个 bin）；
+            下方是同一段实际测试信号的加窗频谱：$f_s=1024$ Hz，信号由 250 Hz 强音（幅度 1）
+            与 350 Hz 弱音（幅度 0.03，约 $-30.5$ dB）组成，画的是加窗后补零到 2048 点的单边幅度谱（dB）。
+            虚线标出强音、弱音的位置以及弱音电平。
+          </p>
+          <p>
+            <strong>试一试：</strong>依次切换矩形、Hann、Hamming 窗：
+            观察矩形窗的主瓣最窄但旁瓣最高——在下方实际频谱中，250 Hz 强音的旁瓣泄漏会铺满 350 Hz 附近，
+            把 $-30.5$ dB 的弱音淹没；切到 Hann 或 Hamming 窗后，旁瓣大幅降低，350 Hz 处的小峰显现出来，
+            但强音的主瓣也随之变宽。Hamming 窗的主瓣与 Hann 接近，旁瓣进一步降低。
+            想一想：如果两个所需频率靠得很近，应该优先选主瓣窄的矩形窗还是旁瓣低的 Hann 窗？
+          </p>
+        </div>
+      </div>
+
+      <h3>10.3.2 三个典型场景</h3>
+      <p>
+        下面三个交互演示分别以矩形窗、Hann 窗、Hamming 窗的典型长处为出发点；
+        每个演示顶部都可以切换三种窗函数，便于直接对比同一测试信号下的差异。
+      </p>
+
+      <div class="demo-card stft-case" id="stft-case-rect" data-case="rect">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 矩形窗：分辨紧邻双音</span>
+          <div class="demo-head-actions">
+            <div class="seg stft-case-win" role="group" aria-label="选择窗函数">
+              <button type="button" data-win="rect" class="active" aria-pressed="true">矩形</button>
+              <button type="button" data-win="hann" aria-pressed="false">Hann</button>
+              <button type="button" data-win="hamming" aria-pressed="false">Hamming</button>
+            </div>
+            <button class="btn-mini stft-case-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="stft-case-rect-canvas" class="stft-case-canvas" role="img"
+          aria-label="矩形窗场景：250 赫兹与 280 赫兹两个等幅音的加窗频谱，横轴频率 0 到 512 赫兹，纵轴为相对幅度分贝；当前窗函数为矩形窗，主瓣宽度约 2.0 bin，最高旁瓣约 -13.3 分贝，双峰分辨：能分辨"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗函数</span><b data-stat="win">—</b></div>
+            <div><span>主瓣宽度</span><b data-stat="lobe">—</b></div>
+            <div><span>最高旁瓣</span><b data-stat="sidelobe">—</b></div>
+            <div><span>双峰分辨</span><b data-stat="result">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>信号为 250 Hz 与 280 Hz 两个等幅余弦之和，$f_s=1024$ Hz、$L=64$ 点（1 bin $=f_s/L=16$ Hz）。
+            两个频率只相隔 30 Hz（约 1.875 个 bin），纵向虚线标出它们的位置。
+            曲线是加窗后补零到 4096 点的单边幅度谱（dB）。
+            读数中的“双峰分辨”按两峰之间的谷值是否比低峰低至少 3 dB 判定。
+          </p>
+          <p>
+            <strong>试一试：</strong>保持矩形窗时，主瓣宽度约 2 bin，两个峰之间有明显深谷，能够分辨；
+            切换到 Hann 或 Hamming 窗后，主瓣变宽到约 4 bin，两个峰之间的谷被填平，合成一个宽峰。
+            这说明矩形窗适合需要最窄主瓣、分辨紧邻频率（且截断泄漏不严重）的场景。
+          </p>
+        </div>
+      </div>
+
+      <div class="demo-card stft-case" id="stft-case-hann" data-case="hann">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · Hann 窗：发现远处弱音</span>
+          <div class="demo-head-actions">
+            <div class="seg stft-case-win" role="group" aria-label="选择窗函数">
+              <button type="button" data-win="rect" aria-pressed="false">矩形</button>
+              <button type="button" data-win="hann" class="active" aria-pressed="true">Hann</button>
+              <button type="button" data-win="hamming" aria-pressed="false">Hamming</button>
+            </div>
+            <button class="btn-mini stft-case-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="stft-case-hann-canvas" class="stft-case-canvas" role="img"
+          aria-label="Hann 窗场景：250 赫兹强音与 410 赫兹弱音的加窗频谱，横轴频率 0 到 512 赫兹，纵轴为相对幅度分贝；当前窗函数为 Hann 窗，主瓣宽度约 4.0 bin，最高旁瓣约 -31.5 分贝，弱音可见性：可见"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗函数</span><b data-stat="win">—</b></div>
+            <div><span>主瓣宽度</span><b data-stat="lobe">—</b></div>
+            <div><span>最高旁瓣</span><b data-stat="sidelobe">—</b></div>
+            <div><span>弱音可见性</span><b data-stat="result">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>信号为 250 Hz 强音（幅度 1）加 410 Hz 极弱音（幅度 0.003，约 $-50.5$ dB），$f_s=1024$ Hz、$L=64$ 点。
+            两音相隔 160 Hz（10 个 bin），纵向虚线标出位置，水平虚线标出弱音电平。
+            若强音单独存在时在 410 Hz 附近的泄漏峰值比弱音电平低 3 dB 以上，就判定弱音“可见”。
+          </p>
+          <p>
+            <strong>试一试：</strong>Hann 窗的旁瓣随远离主瓣快速衰减，在 10 个 bin 外的泄漏已降到约 $-70$ dB，410 Hz 的小峰清晰可见；
+            切换到矩形窗时旁瓣泄漏约 $-27$ dB，远高于弱音，弱音被淹没；
+            切换到 Hamming 窗时远旁瓣形成约 $-44$ dB 的平台，仍高于 $-50.5$ dB 的弱音。
+            这说明 Hann 窗适合需要低泄漏、从强音旁提取远处弱分量的通用频谱分析。
+          </p>
+        </div>
+      </div>
+
+      <div class="demo-card stft-case" id="stft-case-hamming" data-case="hamming">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · Hamming 窗：压低近旁瓣泄漏</span>
+          <div class="demo-head-actions">
+            <div class="seg stft-case-win" role="group" aria-label="选择窗函数">
+              <button type="button" data-win="rect" aria-pressed="false">矩形</button>
+              <button type="button" data-win="hann" aria-pressed="false">Hann</button>
+              <button type="button" data-win="hamming" class="active" aria-pressed="true">Hamming</button>
+            </div>
+            <button class="btn-mini stft-case-reset" type="button">重置</button>
+          </div>
+        </div>
+        <canvas id="stft-case-hamming-canvas" class="stft-case-canvas" role="img"
+          aria-label="Hamming 窗场景：256 赫兹单频强音在邻道 296 赫兹处的泄漏频谱，横轴频率 0 到 512 赫兹，纵轴为相对幅度分贝；当前窗函数为 Hamming 窗，主瓣宽度约 4.0 bin，最高旁瓣约 -42.4 分贝，邻道 296 赫兹泄漏约 -45.8 分贝"></canvas>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗函数</span><b data-stat="win">—</b></div>
+            <div><span>主瓣宽度</span><b data-stat="lobe">—</b></div>
+            <div><span>最高旁瓣</span><b data-stat="sidelobe">—</b></div>
+            <div><span>邻道泄漏（296 Hz）</span><b data-stat="result">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>信号为 256 Hz 单频强音（幅度 1），$f_s=1024$ Hz、$L=64$ 点。
+            淡绿色带和纵向虚线标出邻近的 296 Hz（距强音 2.5 个 bin，即 40 Hz）。
+            读数“邻道泄漏（296 Hz）”直接给出该频点的加窗幅度（dB）。
+          </p>
+          <p>
+            <strong>试一试：</strong>Hamming 窗在近旁瓣处压得最低，296 Hz 的泄漏约为 $-45.8$ dB；
+            Hann 窗在同一位置约为 $-32.3$ dB，矩形窗约为 $-17.8$ dB。
+            如果 296 Hz 附近有一个约 $-44$ dB 的弱信号，Hamming 窗的泄漏低于它，最不容易把弱信号淹没。
+            这说明 Hamming 窗适合强音附近近距离（几个 bin 内）有弱分量、需要极低近旁瓣的邻道抑制场景。
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 10.4 语谱图与分辨率权衡 ─────────── -->
+      <h2 id="tf">10.4 语谱图与分辨率权衡</h2>
+      <h3>10.4.1 时频分辨率的权衡</h3>
+      <p>
+        把 STFT 的每一列按时间排列、每一行按频率排列，并以颜色表示幅度，就得到语谱图：
+        横轴是时间，纵轴是频率，颜色越亮表示该时间、该频率的幅度越大。
+        对窗长为 $L$、采样率为 $f_s$ 的窗，窗口覆盖的时间长度约为
+      </p>
+      $$T_w=\frac{L}{f_s}$$
+      <p>
+        它决定两个基本分辨率尺度：
+      </p>
+      $$T_w=\frac{L}{f_s}\ \text{（时间分辨率尺度）},
+      \qquad
+      \Delta f\sim\frac{1}{T_w}=\frac{f_s}{L}\ \text{（频率分辨率尺度）}$$
+      <p>
+        窗越长，时间窗口越长，频率分辨率越好，但相邻事件在时间上越容易被糊在一起；
+        窗越短，时间定位越清楚，但频率方向越模糊。
+        Hann 窗的主瓣约 4 个 bin，实际频率分辨率还会比 $f_s/L$ 更宽一些；
+        更重要的是，二者的乘积存在下界，不能同时任意小——这是傅里叶分析中的时频不确定性。
+      </p>
+      <p>
+        需要区分两个容易混淆的量：
+      </p>
+      <ul>
+        <li>
+          <strong>窗口长度 $L$</strong>决定真实的时频分辨率尺度（$f_s/L$ 与 $L/f_s$）；
+        </li>
+        <li>
+          <strong>FFT 点数 $N_{\mathrm{fft}}$</strong>决定频率栅格间隔 $f_s/N_{\mathrm{fft}}$。
+          当 $N_{\mathrm{fft}}\gt L$ 时，相当于对每一帧补零，只会把谱线画得更密，不会提高真实频率分辨率。
+        </li>
+      </ul>
+      <h3>10.4.2 语谱图与帧移</h3>
+      <p>
+        帧移 $R$ 决定语谱图在时间方向上的采样间隔 $R/f_s$：$R$ 越小，时间方向的谱线越密，
+        相邻帧重叠越多，语谱图看起来越平滑；但帧移不会改变窗长所决定的时频分辨率，
+        就像补零不会改变频率分辨率一样。实际中常用 50% 或 75% 的重叠（$R=L/2$ 或 $L/4$），
+        既让时间变化更连续，也配合窗函数使重叠相加更平滑。
+      </p>
+      <p>
+        下面固定采样率 $f_s=1600$ Hz、信号时长 2 s、帧移 $R=32$ 个样本（20 ms）、FFT 点数 $N_{\mathrm{fft}}=512$，
+        只改变窗长 $L$（32～512 个样本），观察同一段信号在短窗与长窗下的语谱图：
+      </p>
+
+      <div class="demo-card" id="stft-spectrogram-demo">
+        <div class="demo-head">
+          <span><span class="tag">交互演示</span> · 语谱图与窗长</span>
+          <div class="demo-head-actions">
+            <div class="seg stft-signal-toggle" role="group" aria-label="选择信号">
+              <button type="button" data-signal="chirp" class="active" aria-pressed="true">线性调频</button>
+              <button type="button" data-signal="switch" aria-pressed="false">双音切换</button>
+            </div>
+            <button class="btn-mini stft-spectrogram-reset" type="button">重置</button>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <label class="ctrl-row">
+            <span>窗长 L</span>
+            <input type="range" min="32" max="512" step="32" value="128" data-ctrl="L" aria-label="STFT 窗长 L，单位样本，从 32 到 512">
+            <output data-out="L">128</output>
+          </label>
+          <div class="stft-inline-ctrl">
+            <span>窗函数</span>
+            <div class="seg stft-spectrogram-win" role="group" aria-label="选择窗函数">
+              <button type="button" data-win="rect" aria-pressed="false">矩形</button>
+              <button type="button" data-win="hann" class="active" aria-pressed="true">Hann</button>
+              <button type="button" data-win="hamming" aria-pressed="false">Hamming</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="stft-spectrogram-canvas" role="img"
+          aria-label="STFT 语谱图演示：固定采样率 1600 赫兹、时长 2 秒、帧移 32 样本、FFT 点数 512，窗函数可切换矩形、Hann 或 Hamming（默认 Hann）；上方是选中的时域信号，下方是语谱图，横轴为时间 0 到 2 秒，纵轴为频率 0 到 800 赫兹，颜色从深紫到亮黄表示 -60 到 0 分贝的归一化幅度；线性调频信号呈现一条随时间上升的亮脊，双音切换信号呈现前后两段不同频率的亮带；缩短窗长会加宽频率方向的模糊、提高时间定位，增长窗长则相反，切换矩形窗会看到更明显的旁瓣泄漏条纹"></canvas>
+        <div class="stft-colorbar" role="group" aria-label="语谱图颜色刻度">
+          <span>幅度（dB）</span>
+          <span class="stft-colorbar-scale" role="img" aria-label="颜色刻度：深紫色为 −60 分贝，青绿色为 −30 分贝，亮黄色为 0 分贝">
+            <i class="stft-colorbar-bar" aria-hidden="true"></i>
+            <span class="stft-colorbar-ticks" aria-hidden="true">
+              <span>−60</span><span>−30</span><span>0</span>
+            </span>
+          </span>
+        </div>
+        <div class="demo-stats">
+          <div class="stats-row">
+            <div><span>窗长 $L$</span><b data-stat="L">—</b></div>
+            <div><span>窗时长 $T_w$</span><b data-stat="tw">—</b></div>
+            <div><span>频率分辨率尺度 $f_s/L$</span><b data-stat="df">—</b></div>
+            <div><span>帧数 $M$</span><b data-stat="frames">—</b></div>
+          </div>
+        </div>
+        <div class="demo-note">
+          <p>
+            <strong>图形说明：</strong>固定 $f_s=1600$ Hz、信号时长 2 s、帧移 $R=32$ 样本、FFT 点数 $N_{\mathrm{fft}}=512$，
+            窗函数可切换矩形、Hann、Hamming（默认 Hann），并调节窗长 $L$（32～512 个样本）。
+            上方是选中的时域信号，下方是语谱图，颜色按单边幅度归一化后取 dB，显示范围 $-60\sim0$ dB
+            （深紫到亮黄，与第 8 章的 viridis 色带一致）。
+            <strong>线性调频</strong>信号的瞬时频率从 100 Hz 线性升到 700 Hz，语谱图上是一条斜亮脊；
+            <strong>双音切换</strong>信号在 1 s 处由 150 Hz 切到 600 Hz，语谱图上呈前后两段水平亮带。
+            在语谱图上移动鼠标或手指可读出对应的时间、频率与 dB 值。
+          </p>
+          <p>
+            <strong>试一试：</strong>保持信号不变，把窗长 $L$ 从 32 拖到 512：
+            短窗时亮脊或双音切换的时间边界更清楚，但频率方向更宽（模糊）；
+            长窗时频率方向变窄、两个频率更容易分开，但 1 s 附近的切换在时间上被拉宽。
+            再切换“线性调频”和“双音切换”，观察它们的亮脊形状有何不同。
+            把窗函数从 Hann 切到矩形，会看到亮脊周围出现更多旁瓣泄漏条纹；Hamming 窗则与 Hann 接近、旁瓣更低。
+            注意 FFT 点数固定为 512，所以频率栅格间隔 $1600/512=3.125$ Hz 不变，变化的只是窗函数与窗长决定的真实效果。
+          </p>
+        </div>
+      </div>
+
+      <h3>10.4.3 固定窗的局限</h3>
+      <p>
+        STFT 的最大特点是<strong>整张语谱图使用同一个窗长</strong>：无论分析低频还是高频，
+        时间分辨率和频率分辨率在所有位置都相同。分析语音时，我们往往希望低频（基频、元音）有好的频率分辨率，
+        高频（爆破音、瞬态）有好的时间分辨率；固定窗长无法同时满足。
+        第 11 章的小波变换将让窗随频率缩放：低频用长窗、高频用短窗，从而得到多分辨率分析。
+      </p>
+
+      <!-- ── Python 实验 ───────────────────── -->
+      <h2 id="python">Python 实验</h2>
+      <p>
+        下面用 numpy 对一段双音切换信号计算离散 STFT，比较全局 FFT 与首尾帧的主峰，
+        并核对帧数和频率间隔。修改代码后按 <code>⌘/Ctrl + Enter</code> 重新运行：
+      </p>
+
+      <div class="py-runner" id="py-runner">
+        <div class="py-head">
+          <span>PYTHON · 在浏览器中运行</span>
+          <span>numpy · 按需加载</span>
+        </div>
+        <textarea class="py-code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python 代码"></textarea>
+        <div class="py-bar">
+          <button class="py-run" type="button">运行 ⌘⏎</button>
+          <span class="py-status">点击运行后按需加载</span>
+        </div>
+        <pre class="py-out">首次运行会下载 Pyodide 与 numpy（约 10–15 MB），之后使用浏览器缓存。</pre>
+      </div>
+
+      <!-- ── 小练习 ───────────────────────── -->
+      <h2 id="exercises">小练习</h2>
+      <p>三道小题：可以先在演示里调节参数观察，再展开答案对照。</p>
+
+      <details class="exercise">
+        <summary>练习 1 · STFT 参数：$N=1024$、$f_s=1000$ Hz，窗长 $L=128$，帧移 $R=32$，只取完整帧。求帧数、窗时长、帧移时间和频率栅格间隔；若补零到 $N_{\mathrm{fft}}=512$，栅格间隔如何变化，真实频率分辨率是否提高？</summary>
+        <div class="answer">
+          帧数为
+          $$M=\left\lfloor\frac{1024-128}{32}\right\rfloor+1=29$$
+          窗时长与帧移时间分别为
+          $$T_w=\frac{L}{f_s}=\frac{128}{1000}=0.128\text{ s}=128\text{ ms}$$
+          $$\Delta t_{\mathrm{hop}}=\frac{R}{f_s}=\frac{32}{1000}=0.032\text{ s}=32\text{ ms}$$
+          当 $N_{\mathrm{fft}}=L=128$ 时，频率栅格间隔为
+          $$\Delta f_{\mathrm{grid}}=\frac{f_s}{N_{\mathrm{fft}}}=\frac{1000}{128}=7.8125\text{ Hz}$$
+          若补零到 $N_{\mathrm{fft}}=512$，栅格间隔变为 $1000/512\approx1.953$ Hz，谱线更密；
+          但真实频率分辨率尺度仍由窗长决定，约为 $f_s/L=7.8125$ Hz（Hann 窗主瓣更宽），补零不会提高真实分辨率。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 2 · 窗长权衡：$f_s=1000$ Hz，分别使用 $L=64$ 与 $L=256$ 的 Hann 窗。求窗时长与频率分辨率尺度；若信号含相隔 30 Hz 的两个等幅音，以及相隔 100 ms 的两个短脉冲，各应选哪种窗长？</summary>
+        <div class="answer">
+          $L=64$ 时，
+          $$T_w=\frac{64}{1000}=64\text{ ms},\qquad
+          \Delta f\sim\frac{f_s}{L}=\frac{1000}{64}=15.625\text{ Hz}$$
+          $L=256$ 时，
+          $$T_w=\frac{256}{1000}=256\text{ ms},\qquad
+          \Delta f\sim\frac{f_s}{L}=\frac{1000}{256}=3.90625\text{ Hz}$$
+          Hann 窗主瓣零到零宽度约为 $4f_s/L$：$L=64$ 时约 62.5 Hz，$L=256$ 时约 15.6 Hz。
+          因此相隔 30 Hz 的两个音应选 $L=256$（$30\gt15.6$ 能分开，$30\lt62.5$ 在 $L=64$ 下会糊在一起）；
+          相隔 100 ms 的两个短脉冲应选 $L=64$（64 ms 的窗能分辨 100 ms 的先后，256 ms 的窗会把它们混在同一帧里）。
+        </div>
+      </details>
+
+      <details class="exercise">
+        <summary>练习 3 · 读语谱图：$f_s=1600$ Hz、$L=128$、$N_{\mathrm{fft}}=512$、帧移 $R=32$，窗口从 $mR$ 开始，第 $m$ 帧的显示时刻取帧中心 $(mR+L/2)/f_s$。若语谱图在频点 $k=64$ 处出现峰值，并先后在帧 $m=10$ 与 $m=30$ 出现，求该峰值频率、相邻频点间隔、两个显示时刻和窗长对应的频率分辨率尺度。</summary>
+        <div class="answer">
+          频点 $k=64$ 对应的频率为
+          $$f_{64}=\frac{64\times1600}{512}=200\text{ Hz}$$
+          相邻频点间隔为
+          $$\Delta f_{\mathrm{grid}}=\frac{1600}{512}=3.125\text{ Hz}$$
+          帧 $m=10$ 与 $m=30$ 的显示时刻分别为
+          $$t_{10}=\frac{10\times32+64}{1600}=0.24\text{ s},
+          \qquad
+          t_{30}=\frac{30\times32+64}{1600}=0.64\text{ s}$$
+          窗时长为 $L/f_s=128/1600=0.08$ s，频率分辨率尺度为
+          $$\Delta f\sim\frac{f_s}{L}=\frac{1600}{128}=12.5\text{ Hz}$$
+          相邻频点间隔 3.125 Hz 只是补零后的 FFT 栅格密度，真实分辨率尺度仍由 128 点窗长决定。
+        </div>
+      </details>
+
+      <div class="next-chapter">
+        <span class="kicker">下一章 · 筹备中</span>
+        <b>小波变换（Wavelet Transform）</b>
+        <p>用可缩放、可平移的小波基做多分辨率分析：低频有好的频率分辨率，高频有好的时间分辨率，是固定窗 STFT 的进一步发展。</p>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>内容改编自《傅里叶变换公式推导》笔记本 · 第十章</span>
+      <span>TechDocs</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.renderMathInElement) return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <script type="module" src="../assets/theme.js"></script>
+
+  <script type="module">
+    import { initStftLocalizeDemo } from "../assets/stft-localize-demo.js";
+    import { initStftWindowDemo } from "../assets/stft-window-demo.js";
+    import { initStftWindowCaseDemo } from "../assets/stft-window-cases-demo.js";
+    import { initStftSpectrogramDemo } from "../assets/stft-spectrogram-demo.js";
+    import { initPyRunner } from "../assets/pyrunner.js";
+
+    const localizeDemo = document.getElementById("stft-localize-demo");
+    if (localizeDemo) initStftLocalizeDemo(localizeDemo);
+
+    const windowDemo = document.getElementById("stft-window-demo");
+    if (windowDemo) initStftWindowDemo(windowDemo);
+
+    const windowCaseDemos = [...document.querySelectorAll(".stft-case")];
+    for (const el of windowCaseDemos) initStftWindowCaseDemo(el);
+
+    const spectrogramDemo = document.getElementById("stft-spectrogram-demo");
+    if (spectrogramDemo) initStftSpectrogramDemo(spectrogramDemo);
+
+    const runner = document.getElementById("py-runner");
+    if (runner) {
+      initPyRunner(runner, `import numpy as np
+
+fs = 800
+t = np.arange(800) / fs
+x = np.where(t < 0.5, np.cos(2 * np.pi * 150 * t),
+                       np.cos(2 * np.pi * 350 * t))
+
+def stft(x, L, hop, win):
+    win = win / win.sum()
+    M = 1 + (len(x) - L) // hop
+    frames = np.stack([x[m * hop:m * hop + L] * win for m in range(M)])
+    return np.abs(np.fft.rfft(frames, n=L)) * 2
+
+L, hop = 128, 32
+win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(L) / L)
+S = stft(x, L, hop, win)
+freqs = np.fft.rfftfreq(L, 1 / fs)
+fg = np.fft.rfftfreq(len(x), 1 / fs)
+G = np.abs(np.fft.rfft(x)) * 2 / len(x)
+print("全局 FFT 主峰:", np.round(np.sort(fg[np.argsort(G)[-2:]])))
+print("STFT 帧数 / 频率点数:", S.shape, " 频率间隔:", fs / L, "Hz")
+for m in (0, S.shape[0] - 1):
+    k = np.argmax(S[m])
+    print(f"第 {m} 帧主峰: {freqs[k]:.0f} Hz")`);
+    }
+
+    // 侧边目录高亮
+    const tocLinks = [...document.querySelectorAll(".toc a")];
+    const targets = tocLinks
+      .map((link) => ({ link, el: document.querySelector(link.getAttribute("href")) }))
+      .filter((t) => t.el);
+    if (targets.length) {
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 120;
+        let current = targets[0];
+        for (const t of targets) {
+          if (t.el.getBoundingClientRect().top <= offset) current = t;
+          else break;
+        }
+        const atBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom) current = targets[targets.length - 1];
+        for (const t of targets) {
+          t.link.classList.toggle("active", t === current);
+        }
+      };
+      const scheduleUpdate = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("hashchange", scheduleUpdate);
+      updateActive();
+    }
+  </script>
+
+</body>
+</html>
