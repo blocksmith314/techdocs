@@ -134,7 +134,7 @@
           </label>
         </div>
         <canvas id="fft-complexity-canvas" role="img"
-          aria-label="直接 DFT 与基 2 FFT 的复数乘法次数随指数 m 变化的曲线：横轴 N=2 的 m 次方，纵轴为对数刻度，直接 DFT 为 N 平方，基 2 FFT 约为 N/2 乘 log2 N"></canvas>
+          aria-label="直接 DFT 与基 2 FFT 的复数乘法次数随指数 m 变化的曲线：横轴为指数 m（N 等于 2 的 m 次方），纵轴为对数刻度，直接 DFT 为 N 平方，基 2 FFT 约为 N/2 乘 log2 N"></canvas>
         <div class="demo-legend" role="group" aria-label="图例">
           <span><i class="legend-line fft-direct" aria-hidden="true"></i>直接 DFT：$N^2$</span>
           <span><i class="legend-line fft-fast" aria-hidden="true"></i>基 2 FFT：$\frac N2\log_2 N$</span>
@@ -143,13 +143,13 @@
           <div class="stats-row">
             <div><span>点数 $N=2^m$</span><b data-stat="N">—</b></div>
             <div><span>直接 DFT $N^2$</span><b data-stat="direct">—</b></div>
-            <div><span>FFT $\frac N2\log_2 N$</span><b data-stat="fft">—</b></div>
+            <div><span>FFT 复数乘法 $\frac N2\log_2 N$</span><b data-stat="fft">—</b></div>
             <div><span>倍数</span><b data-stat="ratio">—</b></div>
           </div>
         </div>
         <div class="demo-note">
           <p>
-            <strong>图形说明：</strong>横轴是指数 $m$（从 3 到 32），点数 $N=2^m$ 从 8 到约 $4.29\times10^{9}$；
+            <strong>图形说明：</strong>横轴是指数 $m$（从 3 到 32，线性刻度，等价于以 2 为底的 $\log_2 N$ 轴），点数 $N=2^m$ 从 8 到约 $4.29\times10^{9}$；
             纵轴采用对数刻度。橙色曲线是直接 DFT 的复数乘法次数 $N^2$，
             青色曲线是基 2 FFT 的复数乘法次数 $\frac N2\log_2 N$。
             这里只比较非平凡复数乘法；若把加减法也算进去，两者的复杂度阶不变。
@@ -334,7 +334,8 @@
       X[k+N/2]=A-U$$
       <p>
         这种“一次复数乘法、一次加法、一次减法”的结构叫作<strong>蝶形运算</strong>
-        （butterfly）。每一级由 $N/2$ 个蝶形组成，把 $N/2$ 点 DFT 的结果两两合并成 $N$ 点 DFT。
+        （butterfly）。每一级包含 $N/2$ 个蝶形；第 $s$ 级（级长 $\ell=2^s$）把两个 $\ell/2$ 点 DFT
+        合并为一个 $\ell$ 点 DFT，最后一级得到完整的 $N$ 点 DFT。
       </p>
       <div class="callout">
         <strong>例（4 点 FFT）：</strong>取 $x=[0,1,2,3]$。
@@ -369,14 +370,15 @@
         <li>把输入按位反转顺序放入数组 $a$；</li>
         <li>对级长 $\ell=2,4,\dots,N$，把数组分成若干个长度为 $\ell$ 的块；</li>
         <li>
-          每一块内取 $k=0,\dots,\ell/2-1$，令 $i=\text{块起点}+k$、$j=i+\ell/2$，
-          计算 $B=W_\ell^k a[j]$，再用临时变量保存旧值后更新
-          $a[i]\leftarrow a[i]+B$、$a[j]\leftarrow a[i]-B$。
+          每一块内取 $k=0,\dots,\ell/2-1$，令 $i=\text{块起点}+k$、$j=i+\ell/2$。
+          先保存 $A=a[i]$，计算 $B=W_\ell^k a[j]$，再更新
+          $a[i]\leftarrow A+B$、$a[j]\leftarrow A-B$。
         </li>
       </ol>
       <p>
-        经过 $\log_2 N$ 级后，数组就是按自然顺序排列的 $X[k]$；
-        整个过程只需要 $O(N)$ 额外空间（旋转因子可以边算边用），称为原地计算。
+        经过 $\log_2 N$ 级后，数组就是按自然顺序排列的 $X[k]$。
+        计算时数据数组原地更新，不需要另开长度为 $N$ 的输出数组（旋转因子表或临时向量另需 $O(N)$ 工作空间），
+        因此称为原地计算。
       </p>
 
       <div class="callout">
@@ -673,7 +675,7 @@
 
       <!-- ── 小练习 ───────────────────────── -->
       <h2 id="exercises">小练习</h2>
-      <p>三道小题：可以先在蝶形演示里逐步观察，再展开答案对照。</p>
+      <p>三道小题：可以先在蝶形演示里对照各级信号流，再展开答案对照。</p>
 
       <details class="exercise">
         <summary>练习 1 · 手算 4 点 FFT：$x=[0,1,2,3]$，用偶奇拆分与蝶形运算求 $X[0],X[1],X[2],X[3]$</summary>
@@ -698,9 +700,13 @@
           即重排后的输入数组为
           $$[x[0],x[4],x[2],x[6],x[1],x[5],x[3],x[7]]$$
           $N=1024=2^{10}$ 时：
-          - 直接 DFT 复数乘法约 $N^2=1{,}048{,}576$ 次；
-          - 基 2 FFT 每级 $N/2=512$ 个蝶形、共 10 级，复数乘法约
-            $$\frac N2\log_2 N=512\times10=5{,}120$$
+          <ul>
+            <li>直接 DFT 复数乘法约 $N^2=1{,}048{,}576$ 次；</li>
+            <li>
+              基 2 FFT 每级 $N/2=512$ 个蝶形、共 10 级，复数乘法约
+              $$\frac N2\log_2 N=512\times10=5{,}120$$
+            </li>
+          </ul>
           两者之比为 $1{,}048{,}576/5{,}120=204.8$，约提速 205 倍。
         </div>
       </details>

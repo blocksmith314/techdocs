@@ -452,6 +452,12 @@ th { background: rgba(139, 160, 192, .07); color: var(--text); font-weight: 600;
   line-height: 1.8;
   color: var(--muted);
 }
+.exercise .answer ul {
+  margin: 8px 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
 
 .proof-appendix {
   margin: 16px 0;
